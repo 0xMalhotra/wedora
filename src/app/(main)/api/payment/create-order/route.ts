@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import Razorpay from "razorpay";
+
+const razorpay = new Razorpay({
+  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
+  key_secret: process.env.RAZORPAY_KEY_SECRET!,
+});
 
 // POST /api/payment/create-order
 export async function POST(req: NextRequest) {
@@ -17,15 +23,14 @@ export async function POST(req: NextRequest) {
     // Generate a unique order ID
     const orderId = `PI-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
 
-    // In production, create order via Razorpay SDK:
-    // const razorpayOrder = await razorpay.orders.create({
-    //   amount,
-    //   currency: "INR",
-    //   receipt: orderId,
-    // });
+    // Create order via Razorpay SDK:
+    const razorpayOrder = await razorpay.orders.create({
+      amount,
+      currency: "INR",
+      receipt: orderId,
+    });
 
-    // For demo purposes, simulate order creation
-    const razorpayOrderId = `order_demo_${Date.now()}`;
+    const razorpayOrderId = razorpayOrder.id;
 
     // In production, also create order in Supabase:
     // await supabase.from('orders').insert({
