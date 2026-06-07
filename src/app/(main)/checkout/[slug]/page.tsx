@@ -114,6 +114,24 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         theme: {
           color: "#C9A84C",
         },
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: "Pay using UPI",
+                instruments: [
+                  {
+                    method: "upi"
+                  }
+                ]
+              }
+            },
+            sequence: ["block.upi"],
+            preferences: {
+              show_default_blocks: true
+            }
+          }
+        },
         modal: {
           ondismiss: () => setLoading(false),
         },
