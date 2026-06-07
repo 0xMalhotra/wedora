@@ -10,7 +10,8 @@ import { Shield, Clock, Check, CreditCard } from "lucide-react";
 
 declare global {
   interface Window {
-    Razorpay: unknown;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Razorpay: any;
   }
 }
 
