@@ -1,26 +1,293 @@
-@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ═══════════════════════════════════════════════════════════
+   PUNYA INVITES — Design System
+   Premium Wedding Aesthetic · Cream, White, Gold Palette
+   ═══════════════════════════════════════════════════════════ */
+
+
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono);
+  --font-heading: 'Playfair Display', 'Cormorant Garamond', serif;
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+
+  /* Wedding color palette */
+  --color-gold: #C9A84C;
+  --color-gold-light: #E8D48B;
+  --color-gold-shimmer: #F5E6B8;
+  --color-gold-dark: #A08630;
+  --color-ivory: #FFF8E7;
+  --color-cream: #FDF6EC;
+  --color-champagne: #F7ECDE;
+  --color-blush: #F5E6E0;
+  --color-rose: #E8C4B8;
+  --color-sage: #B8C5B0;
+  --color-warm-white: #FEFCF9;
+  --color-warm-gray: #8A8580;
+  --color-charcoal: #2C2825;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ─── Punya Invites — Light Theme (Only) ─── */
+:root {
+  --background: oklch(0.99 0.005 85);
+  --foreground: oklch(0.22 0.01 50);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.01 50);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.01 50);
+  --primary: oklch(0.65 0.12 85);
+  --primary-foreground: oklch(0.15 0.01 50);
+  --secondary: oklch(0.96 0.01 80);
+  --secondary-foreground: oklch(0.30 0.02 50);
+  --muted: oklch(0.96 0.008 80);
+  --muted-foreground: oklch(0.55 0.02 50);
+  --accent: oklch(0.93 0.02 80);
+  --accent-foreground: oklch(0.30 0.02 50);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.01 80);
+  --input: oklch(0.92 0.01 80);
+  --ring: oklch(0.65 0.12 85);
+  --chart-1: oklch(0.65 0.12 85);
+  --chart-2: oklch(0.75 0.08 80);
+  --chart-3: oklch(0.55 0.06 150);
+  --chart-4: oklch(0.70 0.06 30);
+  --chart-5: oklch(0.80 0.04 80);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.98 0.005 80);
+  --sidebar-foreground: oklch(0.22 0.01 50);
+  --sidebar-primary: oklch(0.65 0.12 85);
+  --sidebar-primary-foreground: oklch(0.15 0.01 50);
+  --sidebar-accent: oklch(0.95 0.01 80);
+  --sidebar-accent-foreground: oklch(0.30 0.02 50);
+  --sidebar-border: oklch(0.92 0.01 80);
+  --sidebar-ring: oklch(0.65 0.12 85);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Typography Utilities ─── */
+.font-heading {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+}
+
+.font-serif {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+}
+
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
+
+/* ─── Gold Gradient Text ─── */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #C9A84C 0%, #E8D48B 50%, #C9A84C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Gold Shimmer Button ─── */
+.btn-gold {
+  background: linear-gradient(135deg, #C9A84C 0%, #DFC06E 50%, #C9A84C 100%);
+  color: #1a1510;
+  font-weight: 500;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transition: left 0.6s ease;
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(201, 168, 76, 0.35);
+}
+
+.btn-gold:hover::after {
+  left: 100%;
+}
+
+/* ─── Gold Outline Button ─── */
+.btn-gold-outline {
+  border: 1.5px solid #C9A84C;
+  color: #C9A84C;
+  background: transparent;
+  transition: all 0.3s ease;
+}
+
+.btn-gold-outline:hover {
+  background: rgba(201, 168, 76, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ─── Decorative Gold Divider ─── */
+.gold-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.gold-divider::before,
+.gold-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #C9A84C, transparent);
+}
+
+/* ─── Section styling ─── */
+.section-padding {
+  padding: 96px 24px;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding: 120px 40px;
+  }
+}
+
+/* ─── Cream card with gold border ─── */
+.card-premium {
+  background: linear-gradient(135deg, #FEFCF9 0%, #FDF6EC 100%);
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.card-premium:hover {
+  border-color: rgba(201, 168, 76, 0.4);
+  box-shadow: 0 12px 40px rgba(201, 168, 76, 0.12);
+  transform: translateY(-4px);
+}
+
+/* ─── Subtle background pattern ─── */
+.bg-pattern {
+  background-image: radial-gradient(circle at 25% 25%, rgba(201, 168, 76, 0.04) 0%, transparent 50%),
+                     radial-gradient(circle at 75% 75%, rgba(201, 168, 76, 0.03) 0%, transparent 50%);
+}
+
+/* ─── Scroll animation utility ─── */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.reveal-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Template preview frame ─── */
+.preview-frame {
+  border: 2px solid rgba(201, 168, 76, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+}
+
+/* ─── Luxury Input Styles ─── */
+.input-luxury {
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  background: rgba(253, 246, 236, 0.5);
+  transition: all 0.3s ease;
+}
+
+.input-luxury:focus {
+  border-color: #C9A84C;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+  background: white;
+}
+
+/* ─── Status Badge Animations ─── */
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(201, 168, 76, 0); }
+}
+
+.pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+/* ─── Smooth page transitions ─── */
+.page-transition-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }

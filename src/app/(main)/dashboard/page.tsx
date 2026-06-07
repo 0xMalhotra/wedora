@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+import AnimatedSection from "@/components/shared/AnimatedSection";
+import GoldDivider from "@/components/shared/GoldDivider";
+import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/constants";
+import { Package, FileText, Clock, Eye, ExternalLink } from "lucide-react";
+
+// Demo order data (in production, fetched from Supabase)
+const demoOrders = [
+  {
+    id: "PI-2026-ABC123",
+    templateName: "Royal Udaivilas",
+    templateSlug: "royal-udaivilas",
+    status: "awaiting_details",
+    amount: 2999,
+    createdAt: "2026-06-06",
+    paymentStatus: "paid",
+  },
+];
+
+export default function DashboardPage() {
+  return (
+    <div className="min-h-screen bg-warm-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        {/* Header */}
+        <AnimatedSection>
+          <div className="mb-10">
+            <h1 className="font-heading text-3xl font-semibold text-charcoal">My Orders</h1>
+            <p className="text-warm-gray text-sm mt-2">Track your wedding invitation orders</p>
+          </div>
+        </AnimatedSection>
+
+        {/* Orders */}
+        {demoOrders.length === 0 ? (
+          <AnimatedSection>
+            <div className="text-center py-20 bg-cream/30 rounded-2xl border border-gold/10">
+              <Package className="w-12 h-12 mx-auto text-gold/30 mb-4" />
+              <h3 className="font-heading text-xl font-semibold text-charcoal mb-2">No orders yet</h3>
+              <p className="text-warm-gray text-sm mb-6">Browse our designs and create your perfect wedding invitation.</p>
+              <Link href="/templates" className="btn-gold px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase">
+                Browse Designs
+              </Link>
+            </div>
+          </AnimatedSection>
+        ) : (
+          <div className="space-y-6">
+            {demoOrders.map((order, i) => (
+              <AnimatedSection key={order.id} delay={i * 0.1}>
+                <div className="bg-warm-white rounded-2xl border border-gold/15 overflow-hidden">
+                  {/* Order header */}
+                  <div className="p-6 border-b border-gold/10">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div>
+                        <p className="text-xs text-warm-gray font-mono">Order {order.id}</p>
+                        <h3 className="font-heading text-xl font-semibold text-charcoal mt-1">{order.templateName}</h3>
+                      </div>
+                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${ORDER_STATUS_COLORS[order.status] || "bg-gray-100 text-gray-800"}`}>
+                        {ORDER_STATUS_LABELS[order.status] || order.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Order details */}
+                  <div className="p-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                      <div>
+                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Design</span>
+                        <p className="text-sm text-charcoal mt-1">{order.templateName}</p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Amount</span>
+                        <p className="text-sm text-charcoal mt-1">₹{order.amount}</p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Payment</span>
+                        <p className="text-sm text-emerald-600 font-medium mt-1 capitalize">{order.paymentStatus}</p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Ordered</span>
+                        <p className="text-sm text-charcoal mt-1">{order.createdAt}</p>
+                      </div>
+                    </div>
+
+                    {/* Status Timeline */}
+                    <div className="bg-cream/40 rounded-xl p-4 mb-6">
+                      <p className="text-xs font-semibold text-charcoal mb-3">Order Progress</p>
+                      <div className="flex items-center gap-2 overflow-x-auto">
+                        {["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].map((status, si) => {
+                          const isActive = si <= ["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].indexOf(order.status);
+                          return (
+                            <div key={status} className="flex items-center gap-2 flex-shrink-0">
+                              <div className={`w-3 h-3 rounded-full ${isActive ? "bg-gold" : "bg-gold/15"} transition-colors`} />
+                              <span className={`text-[10px] ${isActive ? "text-charcoal font-medium" : "text-warm-gray/50"}`}>
+                                {ORDER_STATUS_LABELS[status]}
+                              </span>
+                              {si < 4 && <div className={`w-4 h-0.5 ${isActive ? "bg-gold" : "bg-gold/15"}`} />}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap gap-3">
+                      {order.status === "awaiting_details" && (
+                        <Link href={`/order/${order.id}/details`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                          <FileText className="w-3.5 h-3.5" />
+                          Submit Details
+                        </Link>
+                      )}
+                      <Link href={`/preview/${order.templateSlug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                        <Eye className="w-3.5 h-3.5" />
+                        View Design
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </AnimatedSection>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

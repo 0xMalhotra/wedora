@@ -1,0 +1,281 @@
+"use client";
+
+import { use, useState } from "react";
+import { useRouter } from "next/navigation";
+import AnimatedSection from "@/components/shared/AnimatedSection";
+import GoldDivider from "@/components/shared/GoldDivider";
+import { Plus, Trash2, Upload, Check, ChevronRight, ChevronLeft } from "lucide-react";
+
+interface EventEntry {
+  name: string;
+  date: string;
+  time: string;
+  venue: string;
+  description: string;
+}
+
+const suggestedEvents = ["Engagement", "Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"];
+
+export default function WeddingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const totalSteps = 4;
+
+  // Form state
+  const [brideName, setBrideName] = useState("");
+  const [groomName, setGroomName] = useState("");
+  const [weddingDate, setWeddingDate] = useState("");
+  const [venue, setVenue] = useState("");
+  const [venueCity, setVenueCity] = useState("");
+  const [googleMapsLink, setGoogleMapsLink] = useState("");
+  const [brideParentsNames, setBrideParentsNames] = useState("");
+  const [groomParentsNames, setGroomParentsNames] = useState("");
+  const [events, setEvents] = useState<EventEntry[]>([
+    { name: "Wedding", date: "", time: "", venue: "", description: "" },
+  ]);
+
+  const addEvent = () => {
+    setEvents([...events, { name: "", date: "", time: "", venue: "", description: "" }]);
+  };
+
+  const removeEvent = (index: number) => {
+    setEvents(events.filter((_, i) => i !== index));
+  };
+
+  const updateEvent = (index: number, field: keyof EventEntry, value: string) => {
+    const updated = [...events];
+    updated[index] = { ...updated[index], [field]: value };
+    setEvents(updated);
+  };
+
+  const addSuggestedEvent = (name: string) => {
+    if (!events.find((e) => e.name === name)) {
+      setEvents([...events, { name, date: "", time: "", venue: "", description: "" }]);
+    }
+  };
+
+  const handleSubmit = async () => {
+    // In production, save to Supabase
+    // await supabase.from('wedding_details').insert({ ... });
+    // await supabase.from('orders').update({ status: 'information_received' }).eq('id', id);
+    alert("Wedding details submitted successfully! Our team will begin working on your invitation.");
+    router.push("/dashboard");
+  };
+
+  return (
+    <div className="min-h-screen bg-warm-white">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+        {/* Header */}
+        <AnimatedSection>
+          <div className="text-center mb-8">
+            <p className="text-gold text-xs font-semibold tracking-[0.3em] uppercase mb-2">
+              Order {id}
+            </p>
+            <h1 className="font-heading text-3xl font-semibold text-charcoal">Wedding Details</h1>
+            <p className="text-warm-gray text-sm mt-2">
+              Help us personalize your invitation. Step {step} of {totalSteps}
+            </p>
+          </div>
+
+          {/* Progress bar */}
+          <div className="flex gap-2 mb-10">
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  i + 1 <= step ? "bg-gold" : "bg-gold/15"
+                }`}
+              />
+            ))}
+          </div>
+        </AnimatedSection>
+
+        {/* Step 1: Couple Info */}
+        {step === 1 && (
+          <AnimatedSection>
+            <div className="space-y-6">
+              <h2 className="font-heading text-xl font-semibold text-charcoal">Couple Information</h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Bride Name *</label>
+                  <input type="text" value={brideName} onChange={(e) => setBrideName(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="Bride's full name" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Groom Name *</label>
+                  <input type="text" value={groomName} onChange={(e) => setGroomName(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="Groom's full name" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Bride&apos;s Parents</label>
+                  <input type="text" value={brideParentsNames} onChange={(e) => setBrideParentsNames(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="Mr. & Mrs. Sharma" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Groom&apos;s Parents</label>
+                  <input type="text" value={groomParentsNames} onChange={(e) => setGroomParentsNames(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="Mr. & Mrs. Rathore" />
+                </div>
+              </div>
+
+              {/* Photo upload placeholders */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="border-2 border-dashed border-gold/20 rounded-xl p-6 text-center hover:border-gold/40 transition-colors cursor-pointer">
+                  <Upload className="w-6 h-6 mx-auto text-gold/40 mb-2" />
+                  <p className="text-xs text-warm-gray">Upload Bride Photo</p>
+                </div>
+                <div className="border-2 border-dashed border-gold/20 rounded-xl p-6 text-center hover:border-gold/40 transition-colors cursor-pointer">
+                  <Upload className="w-6 h-6 mx-auto text-gold/40 mb-2" />
+                  <p className="text-xs text-warm-gray">Upload Groom Photo</p>
+                </div>
+              </div>
+            </div>
+          </AnimatedSection>
+        )}
+
+        {/* Step 2: Wedding Info */}
+        {step === 2 && (
+          <AnimatedSection>
+            <div className="space-y-6">
+              <h2 className="font-heading text-xl font-semibold text-charcoal">Wedding Information</h2>
+
+              <div>
+                <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Wedding Date *</label>
+                <input type="date" value={weddingDate} onChange={(e) => setWeddingDate(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Venue Name *</label>
+                <input type="text" value={venue} onChange={(e) => setVenue(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="The Oberoi Udaivilas" />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">City & State</label>
+                <input type="text" value={venueCity} onChange={(e) => setVenueCity(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="Udaipur, Rajasthan" />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">Google Maps Link</label>
+                <input type="url" value={googleMapsLink} onChange={(e) => setGoogleMapsLink(e.target.value)} className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal" placeholder="https://maps.google.com/..." />
+              </div>
+            </div>
+          </AnimatedSection>
+        )}
+
+        {/* Step 3: Events */}
+        {step === 3 && (
+          <AnimatedSection>
+            <div className="space-y-6">
+              <h2 className="font-heading text-xl font-semibold text-charcoal">Wedding Events</h2>
+              <p className="text-warm-gray text-sm">Add all events you want on your invitation.</p>
+
+              {/* Suggested events */}
+              <div className="flex flex-wrap gap-2">
+                {suggestedEvents.map((name) => (
+                  <button
+                    key={name}
+                    onClick={() => addSuggestedEvent(name)}
+                    disabled={events.some((e) => e.name === name)}
+                    className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                      events.some((e) => e.name === name)
+                        ? "bg-gold/10 border-gold/30 text-gold-dark cursor-default"
+                        : "border-gold/20 text-warm-gray hover:border-gold/40 hover:text-charcoal"
+                    }`}
+                  >
+                    + {name}
+                  </button>
+                ))}
+              </div>
+
+              {/* Event entries */}
+              <div className="space-y-4">
+                {events.map((event, i) => (
+                  <div key={i} className="bg-cream/40 border border-gold/10 rounded-xl p-5">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-xs font-semibold text-gold tracking-wide">EVENT {i + 1}</span>
+                      {events.length > 1 && (
+                        <button onClick={() => removeEvent(i)} className="text-red-400 hover:text-red-600 transition-colors">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <input type="text" value={event.name} onChange={(e) => updateEvent(i, "name", e.target.value)} className="input-luxury px-3 py-2.5 rounded-lg text-sm text-charcoal" placeholder="Event Name" />
+                      <input type="date" value={event.date} onChange={(e) => updateEvent(i, "date", e.target.value)} className="input-luxury px-3 py-2.5 rounded-lg text-sm text-charcoal" />
+                      <input type="text" value={event.time} onChange={(e) => updateEvent(i, "time", e.target.value)} className="input-luxury px-3 py-2.5 rounded-lg text-sm text-charcoal" placeholder="Time (e.g., 6:00 PM)" />
+                      <input type="text" value={event.venue} onChange={(e) => updateEvent(i, "venue", e.target.value)} className="input-luxury px-3 py-2.5 rounded-lg text-sm text-charcoal" placeholder="Venue" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button onClick={addEvent} className="w-full border-2 border-dashed border-gold/20 rounded-xl py-3 text-sm text-warm-gray hover:border-gold/40 hover:text-gold transition-colors flex items-center justify-center gap-2">
+                <Plus className="w-4 h-4" />
+                Add Another Event
+              </button>
+            </div>
+          </AnimatedSection>
+        )}
+
+        {/* Step 4: Review */}
+        {step === 4 && (
+          <AnimatedSection>
+            <div className="space-y-6">
+              <h2 className="font-heading text-xl font-semibold text-charcoal">Review & Submit</h2>
+              <p className="text-warm-gray text-sm">Please review your details before submitting.</p>
+
+              <div className="bg-cream/40 border border-gold/10 rounded-xl p-6 space-y-4">
+                <div>
+                  <span className="text-xs text-gold font-semibold tracking-wide uppercase">Couple</span>
+                  <p className="text-charcoal font-heading text-lg">{brideName || "—"} & {groomName || "—"}</p>
+                </div>
+                <GoldDivider />
+                <div>
+                  <span className="text-xs text-gold font-semibold tracking-wide uppercase">Wedding Date</span>
+                  <p className="text-charcoal">{weddingDate || "—"}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-gold font-semibold tracking-wide uppercase">Venue</span>
+                  <p className="text-charcoal">{venue || "—"}{venueCity ? `, ${venueCity}` : ""}</p>
+                </div>
+                <GoldDivider />
+                <div>
+                  <span className="text-xs text-gold font-semibold tracking-wide uppercase">Events ({events.length})</span>
+                  <div className="mt-2 space-y-1">
+                    {events.map((e, i) => (
+                      <p key={i} className="text-sm text-charcoal">
+                        {e.name || "Unnamed"} {e.date ? `— ${e.date}` : ""}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </AnimatedSection>
+        )}
+
+        {/* Navigation */}
+        <div className="flex items-center justify-between mt-10 pt-6 border-t border-gold/10">
+          {step > 1 ? (
+            <button onClick={() => setStep(step - 1)} className="btn-gold-outline px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2">
+              <ChevronLeft className="w-4 h-4" /> Back
+            </button>
+          ) : (
+            <div />
+          )}
+
+          {step < totalSteps ? (
+            <button onClick={() => setStep(step + 1)} className="btn-gold px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2">
+              Next <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button onClick={handleSubmit} className="btn-gold px-8 py-3 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2">
+              <Check className="w-4 h-4" /> Submit Details
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
