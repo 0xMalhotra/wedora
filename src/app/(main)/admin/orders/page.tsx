@@ -1,16 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, Filter, Eye, Download } from "lucide-react";
-import { useState } from "react";
-
-const allOrders = [
-  { id: "PI-2026-001", customer: "Priya Sharma", email: "priya@example.com", template: "Royal Udaivilas", status: "awaiting_details", amount: 2999, date: "2026-06-06" },
-  { id: "PI-2026-002", customer: "Ananya Gupta", email: "ananya@example.com", template: "Floral Elegance", status: "in_progress", amount: 1999, date: "2026-06-05" },
-  { id: "PI-2026-003", customer: "Meera Patel", email: "meera@example.com", template: "Modern Minimal", status: "completed", amount: 1499, date: "2026-06-04" },
-  { id: "PI-2026-004", customer: "Sneha Kapoor", email: "sneha@example.com", template: "Royal Udaivilas", status: "information_received", amount: 2999, date: "2026-06-03" },
-  { id: "PI-2026-005", customer: "Riya Singh", email: "riya@example.com", template: "Floral Elegance", status: "completed", amount: 1999, date: "2026-06-02" },
-];
+import { Search, Eye, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { formatPrice } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
   pending_payment: "text-amber-600 bg-amber-50",
@@ -35,12 +29,43 @@ const statusLabels: Record<string, string> = {
 export default function AdminOrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
 
-  const filtered = allOrders.filter((o) => {
-    const matchSearch = o.customer.toLowerCase().includes(search.toLowerCase()) || o.id.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || o.status === statusFilter;
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        setOrders(data || []);
+      } catch (err) {
+        console.error("Error fetching orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchOrders();
+  }, [supabase]);
+
+  const filtered = orders.filter((o) => {
+    const customerName = o.customer_name || "Guest";
+    const matchSearch = customerName.toLowerCase().includes(search.toLowerCase()) || o.id.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === "all" || o.order_status === statusFilter;
     return matchSearch && matchStatus;
   });
+
+  if (loading) {
+    return (
+      <div className="p-6 md:p-8 flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 md:p-8">
@@ -94,18 +119,20 @@ export default function AdminOrdersPage() {
                   <td className="px-5 py-4 text-sm font-mono text-charcoal">{order.id}</td>
                   <td className="px-5 py-4">
                     <div>
-                      <p className="text-sm text-charcoal">{order.customer}</p>
-                      <p className="text-xs text-warm-gray">{order.email}</p>
+                      <p className="text-sm text-charcoal">{order.customer_name || "Guest"}</p>
+                      <p className="text-xs text-warm-gray">{order.customer_email || "—"}</p>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">{order.template}</td>
+                  <td className="px-5 py-4 text-sm text-warm-gray">{order.template_name}</td>
                   <td className="px-5 py-4">
-                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.status] || "bg-gray-50 text-gray-600"}`}>
-                      {statusLabels[order.status] || order.status}
+                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.order_status] || "bg-gray-50 text-gray-600"}`}>
+                      {statusLabels[order.order_status] || order.order_status}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm text-charcoal font-medium">₹{order.amount}</td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">{order.date}</td>
+                  <td className="px-5 py-4 text-sm text-charcoal font-medium">{formatPrice(order.amount)}</td>
+                  <td className="px-5 py-4 text-sm text-warm-gray">
+                    {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </td>
                   <td className="px-5 py-4">
                     <Link href={`/admin/orders/${order.id}`} className="text-gold hover:text-gold-dark text-sm font-medium flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" /> View

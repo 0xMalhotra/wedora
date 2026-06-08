@@ -1,22 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Package, IndianRupee, Clock, CheckCircle, ArrowRight } from "lucide-react";
-
-// Demo data
-const stats = [
-  { label: "Total Orders", value: "24", icon: Package, color: "bg-blue-50 text-blue-600" },
-  { label: "Revenue", value: "₹52,476", icon: IndianRupee, color: "bg-emerald-50 text-emerald-600" },
-  { label: "Pending", value: "5", icon: Clock, color: "bg-amber-50 text-amber-600" },
-  { label: "Completed", value: "18", icon: CheckCircle, color: "bg-purple-50 text-purple-600" },
-];
-
-const recentOrders = [
-  { id: "PI-2026-001", customer: "Priya Sharma", template: "Royal Udaivilas", status: "awaiting_details", amount: 2999, date: "Jun 6" },
-  { id: "PI-2026-002", customer: "Ananya Gupta", template: "Floral Elegance", status: "in_progress", amount: 1999, date: "Jun 5" },
-  { id: "PI-2026-003", customer: "Meera Patel", template: "Modern Minimal", status: "completed", amount: 1499, date: "Jun 4" },
-  { id: "PI-2026-004", customer: "Sneha Kapoor", template: "Royal Udaivilas", status: "information_received", amount: 2999, date: "Jun 3" },
-];
+import { Package, IndianRupee, Clock, CheckCircle, ArrowRight, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { formatPrice } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
   awaiting_details: "text-blue-600 bg-blue-50",
@@ -33,6 +21,55 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function AdminDashboard() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchAdminData() {
+      try {
+        // Since admin route is protected by middleware, we can just fetch all orders
+        // In a real app, you might want server-side enforcement of admin roles
+        const { data, error } = await supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        setOrders(data || []);
+      } catch (err) {
+        console.error("Error fetching admin data:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchAdminData();
+  }, [supabase]);
+
+  if (loading) {
+    return (
+      <div className="p-6 md:p-8 flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+      </div>
+    );
+  }
+
+  // Calculate live stats
+  const totalOrders = orders.length;
+  const revenue = orders.filter(o => o.payment_status === 'paid').reduce((sum, o) => sum + (o.amount || 0), 0);
+  const pendingOrders = orders.filter(o => ['awaiting_details', 'information_received', 'in_progress', 'revision_requested'].includes(o.order_status)).length;
+  const completedOrders = orders.filter(o => o.order_status === 'completed').length;
+
+  const liveStats = [
+    { label: "Total Orders", value: totalOrders.toString(), icon: Package, color: "bg-blue-50 text-blue-600" },
+    { label: "Revenue", value: formatPrice(revenue), icon: IndianRupee, color: "bg-emerald-50 text-emerald-600" },
+    { label: "Pending", value: pendingOrders.toString(), icon: Clock, color: "bg-amber-50 text-amber-600" },
+    { label: "Completed", value: completedOrders.toString(), icon: CheckCircle, color: "bg-purple-50 text-purple-600" },
+  ];
+
+  const recentOrdersFeed = orders.slice(0, 5);
+
   return (
     <div className="p-6 md:p-8">
       <div className="mb-8">
@@ -42,7 +79,7 @@ export default function AdminDashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat) => (
+        {liveStats.map((stat) => (
           <div key={stat.label} className="bg-warm-white rounded-xl border border-gold/10 p-5">
             <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
               <stat.icon className="w-5 h-5" />
@@ -75,20 +112,30 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody>
-              {recentOrders.map((order) => (
-                <tr key={order.id} className="border-b border-gold/5 hover:bg-cream/30 transition-colors">
-                  <td className="px-5 py-4 text-sm font-mono text-charcoal">{order.id}</td>
-                  <td className="px-5 py-4 text-sm text-charcoal">{order.customer}</td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">{order.template}</td>
-                  <td className="px-5 py-4">
-                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.status] || "bg-gray-50 text-gray-600"}`}>
-                      {statusLabels[order.status] || order.status}
-                    </span>
+              {recentOrdersFeed.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-warm-gray text-sm">
+                    No orders yet.
                   </td>
-                  <td className="px-5 py-4 text-sm text-charcoal">₹{order.amount}</td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">{order.date}</td>
                 </tr>
-              ))}
+              ) : (
+                recentOrdersFeed.map((order) => (
+                  <tr key={order.id} className="border-b border-gold/5 hover:bg-cream/30 transition-colors">
+                    <td className="px-5 py-4 text-sm font-mono text-charcoal">{order.id}</td>
+                    <td className="px-5 py-4 text-sm text-charcoal">{order.customer_name || "Guest"}</td>
+                    <td className="px-5 py-4 text-sm text-warm-gray">{order.template_name}</td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.order_status] || "bg-gray-50 text-gray-600"}`}>
+                        {statusLabels[order.order_status] || order.order_status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-sm text-charcoal">{formatPrice(order.amount)}</td>
+                    <td className="px-5 py-4 text-sm text-warm-gray">
+                      {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

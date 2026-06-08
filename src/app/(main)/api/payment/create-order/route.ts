@@ -69,6 +69,8 @@ export async function POST(req: NextRequest) {
       user_id: session.user.id,
       template_name: templateName,
       template_slug: templateSlug,
+      customer_name: customerName,
+      customer_email: customerEmail,
       amount: amount / 100, // Store in INR, not paise
       payment_status: 'pending',
       order_status: 'pending_payment',
