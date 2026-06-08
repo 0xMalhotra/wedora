@@ -19,7 +19,6 @@ export default function DashboardPage() {
     async function fetchOrders() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) {
           router.push("/login");
           return;
