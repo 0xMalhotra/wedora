@@ -22,14 +22,14 @@ export default function FeaturedTemplates() {
         <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {templates.map((template, i) => (
             <AnimatedSection key={template.id} delay={i * 0.15}>
-              <div className="card-premium rounded-2xl overflow-hidden group cursor-pointer">
+              <div className="card-premium overflow-hidden group cursor-pointer border border-[#EAEAEA]">
                 {/* Thumbnail */}
-                <div className="relative aspect-[3/4] bg-gradient-to-br from-champagne to-cream overflow-hidden">
+                <div className="relative aspect-[3/4] bg-[#FAFAFA] overflow-hidden">
                   {/* Placeholder gradient with template initial */}
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
-                      <div className="w-20 h-20 mx-auto rounded-full bg-gold/10 flex items-center justify-center mb-3">
-                        <span className="font-heading text-3xl text-gold/50">
+                      <div className="w-24 h-24 mx-auto flex items-center justify-center mb-4">
+                        <span className="font-heading text-5xl text-charcoal/20">
                           {template.name.charAt(0)}
                         </span>
                       </div>
@@ -38,7 +38,7 @@ export default function FeaturedTemplates() {
                   </div>
 
                   {/* Price badge */}
-                  <div className="absolute top-4 right-4 bg-charcoal/90 backdrop-blur-sm text-warm-white px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide">
+                  <div className="absolute top-4 right-4 bg-[#050505] text-[#FFFFFF] px-4 py-2 text-[10px] uppercase tracking-widest">
                     {formatPrice(template.price)}
                   </div>
 
@@ -47,17 +47,14 @@ export default function FeaturedTemplates() {
                     <div className="flex gap-3">
                       <Link
                         href={`/preview/${template.slug}`}
-                        className="bg-warm-white/90 backdrop-blur-sm px-4 py-2.5 rounded-full text-charcoal text-xs font-semibold flex items-center gap-2 hover:bg-white transition-colors"
+                        className="bg-white border border-[#050505] px-6 py-3 text-[#050505] text-[10px] tracking-widest uppercase hover:bg-[#FAFAFA] transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5" />
-                        View Demo
+                        Demo
                       </Link>
                       <Link
                         href={`/templates/${template.slug}`}
-                        className="btn-gold px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2"
+                        className="bg-[#050505] border border-[#050505] px-6 py-3 text-[#FFFFFF] text-[10px] tracking-widest uppercase hover:bg-[#1a1a1a] transition-colors"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        Select
                       </Link>
                     </div>
                   </div>
@@ -65,15 +62,15 @@ export default function FeaturedTemplates() {
 
                 {/* Card content */}
                 <div className="p-6">
-                  <h3 className="font-heading text-xl font-semibold text-charcoal">{template.name}</h3>
-                  <p className="mt-2 text-warm-gray text-sm leading-relaxed">
+                  <h3 className="font-heading text-2xl font-light text-charcoal tracking-tight">{template.name}</h3>
+                  <p className="mt-3 text-warm-gray text-sm leading-relaxed font-light">
                     {template.shortDescription}
                   </p>
-                  <div className="mt-4 flex items-center gap-2 flex-wrap">
+                  <div className="mt-6 flex items-center gap-3 flex-wrap border-t border-[#EAEAEA] pt-4">
                     {template.features.slice(0, 3).map((feature) => (
                       <span
                         key={feature}
-                        className="text-[10px] tracking-wider uppercase text-gold-dark/70 bg-gold/10 px-2.5 py-1 rounded-full"
+                        className="text-[9px] tracking-[0.2em] uppercase text-warm-gray"
                       >
                         {feature}
                       </span>
