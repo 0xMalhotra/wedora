@@ -8,62 +8,45 @@ import ThemeToogle from "@/components/ui/footer";
 const navigation = {
   categories: [
     {
-      id: "women",
-      name: "Women",
+      id: "wedora",
+      name: "Wedora",
 
       sections: [
         {
-          id: "about",
-          name: "About",
+          id: "explore",
+          name: "Explore",
           items: [
-            { name: "About", href: "/about" },
-            { name: "Works", href: "/agency/works" },
+            { name: "Browse Templates", href: "/templates" },
+            { name: "How It Works", href: "/#how-it-works" },
             { name: "Pricing", href: "/pricing" },
-          ],
-        },
-        {
-          id: "features",
-          name: "Features",
-          items: [
-            { name: "Products", href: "/products" },
-            { name: "Agency", href: "/agency" },
-            { name: "Dashboard", href: "/dashboard" },
-          ],
-        },
-        {
-          id: "products",
-          name: "Products",
-          items: [
-            { name: "DIcons", href: "/products/dicons" },
-            { name: "DShapes", href: "/products/dshapes" },
-            { name: "Graaadients", href: "/products/graaadients" },
           ],
         },
         {
           id: "designs",
           name: "Designs",
           items: [
-            { name: "Design", href: "/designs" },
-            { name: "Components", href: "/components" },
-            { name: "Blogs", href: "/blogs" },
+            { name: "Royal Udaivilas", href: "/templates/royal-udaivilas" },
+            { name: "Floral Luxury", href: "/templates/floral-luxury" },
+            { name: "Modern Minimal", href: "/templates/modern-minimal" },
           ],
         },
         {
-          id: "other",
-          name: "Others",
+          id: "support",
+          name: "Support",
           items: [
-            { name: "Graphic", href: "/graphic" },
-            { name: "3D Icons", href: "/products/3dicons" },
-            { name: "Colors", href: "/products/colors/generate" },
+            { name: "FAQ", href: "/#faq" },
+            { name: "Contact Us", href: "/contact" },
+            { name: "Admin Dashboard", href: "/login" },
           ],
         },
         {
           id: "company",
           name: "Company",
           items: [
-            { name: "Contact", href: "/contact" },
-            { name: "Terms", href: "/terms" },
-            { name: "Privacy", href: "/privacy" },
+            { name: "About Us", href: "/about" },
+            { name: "Terms & Conditions", href: "/legal/terms" },
+            { name: "Privacy Policy", href: "/legal/privacy" },
+            { name: "Refund Policy", href: "/legal/refunds" },
           ],
         },
       ],
@@ -78,21 +61,15 @@ export default function Footer() {
     <footer className="border-ali/20 :px-4 mx-auto w-full border-b   border-t  px-2">
       <div className="relative mx-auto grid  max-w-7xl items-center justify-center gap-6 p-10 pb-0 md:flex ">
         <Link href="/">
-          <p className="flex items-center justify-center rounded-full  ">
-            <DIcons.Designali className="w-8 text-red-600" />
+          <p className="flex items-center justify-center rounded-full">
+            <span className="font-heading text-4xl font-semibold text-charcoal dark:text-white">Wedora</span>
           </p>
         </Link>
-        <p className="bg-transparent text-center text-xs leading-4 text-primary/60 md:text-left">
-          Welcome to Designali, where creativity meets strategy to bring your
-          vision to life. I am passionate about transforming ideas into
-          compelling visual experiences. I specialize in crafting unique brand
-          identities, immersive digital experiences, and engaging content that
-          resonates with your audience. My mission is to empower businesses and
-          brands to stand out in a crowded market. I believe in the power of
-          design to tell stories, evoke emotions, and drive meaningful
-          connections. I believe in quality, not quantity. Designali is actually
-          an agency of one. This means you'll work directly with me, founder of
-          Designali.
+        <p className="bg-transparent text-center text-xs leading-5 text-warm-gray dark:text-warm-gray md:text-left">
+          Welcome to Wedora, where we bring your dream wedding invitations to life. 
+          We specialize in crafting immersive, interactive digital experiences that completely replace 
+          traditional paper invitations. Share your love story with elegance, track RSVPs effortlessly, 
+          and provide your guests with a beautifully personalized digital journey.
         </p>
       </div>
 
@@ -221,25 +198,9 @@ export default function Footer() {
         <div className="flex flex-row items-center justify-center gap-1 text-slate-600 dark:text-slate-400">
           <span> © </span>
           <span>{new Date().getFullYear()}</span>
-          <span>Made with</span>
+          <span>Wedora. Crafted with</span>
           <DIcons.Heart className="text-red-600 mx-1 h-4 w-4 animate-pulse" />
-          <span> by </span>
-          <span className="hover:text-ali dark:hover:text-ali cursor-pointer text-black dark:text-white">
-            <Link
-              aria-label="Logo"
-              className="font-bold"
-              href="https://www.instagram.com/aliimam.in/"
-              target="_blank"
-            >
-              Ali Imam {""}
-            </Link>
-          </span>
-          -
-          <span className="hover:text-ali dark:hover:text-red-600 cursor-pointer text-slate-600 dark:text-slate-400">
-            <Link aria-label="Logo" className="" href="/">
-              Designali
-            </Link>
-          </span>
+          <span> for modern couples.</span>
         </div>
       </div>
     </footer>

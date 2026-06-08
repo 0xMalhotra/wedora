@@ -109,6 +109,41 @@
   --sidebar-ring: oklch(0.1 0 0);
 }
 
+.dark {
+  --background: oklch(0.1 0 0); /* Pure Black */
+  --foreground: oklch(1 0 0); /* Pure White */
+  --card: oklch(0.1 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.1 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0.1 0 0);
+  --secondary: oklch(0.2 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.2 0 0);
+  --muted-foreground: oklch(0.6 0 0);
+  --accent: oklch(0.2 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.2 0 0);
+  --input: oklch(0.2 0 0);
+  --ring: oklch(1 0 0);
+  --chart-1: oklch(1 0 0);
+  --chart-2: oklch(0.8 0 0);
+  --chart-3: oklch(0.6 0 0);
+  --chart-4: oklch(0.4 0 0);
+  --chart-5: oklch(0.2 0 0);
+  --radius: 0rem;
+  --sidebar: oklch(0.1 0 0);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.1 0 0);
+  --sidebar-accent: oklch(0.2 0 0);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.2 0 0);
+  --sidebar-ring: oklch(1 0 0);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -139,13 +174,13 @@
 
 /* ─── Gold Gradient Text (Changed to stark text) ─── */
 .text-gradient-gold {
-  color: #050505; /* Replaced gradient with stark black for editorial feel */
+  color: var(--foreground); /* Use variable for dark mode support */
 }
 
 /* ─── Editorial Solid Button ─── */
 .btn-gold {
-  background-color: #050505;
-  color: #FFFFFF;
+  background-color: var(--foreground);
+  color: var(--background);
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -167,7 +202,7 @@
 }
 
 .btn-gold:hover {
-  background-color: #1a1a1a;
+  opacity: 0.9;
 }
 
 .btn-gold:hover::after {
@@ -176,8 +211,8 @@
 
 /* ─── Editorial Outline Button ─── */
 .btn-gold-outline {
-  border: 1px solid #050505;
-  color: #050505;
+  border: 1px solid var(--foreground);
+  color: var(--foreground);
   background: transparent;
   border-radius: 0;
   letter-spacing: 0.1em;
@@ -186,8 +221,8 @@
 }
 
 .btn-gold-outline:hover {
-  background: #050505;
-  color: #FFFFFF;
+  background: var(--foreground);
+  color: var(--background);
 }
 
 /* ─── Decorative Divider (Stark) ─── */
@@ -205,7 +240,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: #EAEAEA;
+  background: var(--border);
 }
 
 /* ─── Section styling ─── */
@@ -221,14 +256,14 @@
 
 /* ─── Editorial Minimalist Card ─── */
 .card-premium {
-  background: #FFFFFF;
-  border: 1px solid #EAEAEA;
+  background: var(--card);
+  border: 1px solid var(--border);
   transition: all 0.5s ease;
   border-radius: 0;
 }
 
 .card-premium:hover {
-  border-color: #050505;
+  border-color: var(--foreground);
   transform: translateY(-4px);
 }
 
@@ -252,27 +287,28 @@
 
 /* ─── Template preview frame (Editorial) ─── */
 .preview-frame {
-  border: 1px solid #EAEAEA;
+  border: 1px solid var(--border);
   border-radius: 0;
   overflow: hidden;
   transition: border-color 0.4s ease;
 }
 .preview-frame:hover {
-  border-color: #050505;
+  border-color: var(--foreground);
 }
 
 /* ─── Minimalist Input Styles ─── */
 .input-luxury {
-  border: 1px solid #EAEAEA;
-  background: #FFFFFF;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
   border-radius: 0 !important;
   transition: all 0.3s ease;
 }
 
 .input-luxury:focus {
-  border-color: #050505;
+  border-color: var(--foreground);
   outline: none;
-  background: #FAFAFA;
+  background: var(--muted);
 }
 
 /* ─── Status Badge Animations ─── */
