@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     if (dbError) {
       console.error("Database error inserting order:", dbError);
       return NextResponse.json(
-        { success: false, error: "Failed to initialize order" },
+        { success: false, error: "Database Error: " + dbError.message },
         { status: 500 }
       );
     }
@@ -91,10 +91,10 @@ export async function POST(req: NextRequest) {
       amount,
       currency: "INR",
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Create order error:", error);
     return NextResponse.json(
-      { success: false, error: "Internal server error" },
+      { success: false, error: "Server Error: " + (error.message || "Unknown") },
       { status: 500 }
     );
   }

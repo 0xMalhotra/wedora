@@ -89,7 +89,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
       const orderData = await res.json();
 
       if (!orderData.success) {
-        alert("Failed to create order. Please try again.");
+        alert("Failed to create order: " + (orderData.error || "Unknown error"));
         setLoading(false);
         return;
       }
