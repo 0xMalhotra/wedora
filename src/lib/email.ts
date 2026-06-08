@@ -4,7 +4,8 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 const BRAND_COLOR = "#C9A84C";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://wedora-invites.vercel.app";
-const FROM_EMAIL = "Wedora <orders@wedora-invites.vercel.app>"; // Note: You'll need to verify your domain in Resend to use your custom domain, otherwise use standard resend onboarding email during testing
+// Use Resend's default testing domain until the user verifies their own custom domain
+const FROM_EMAIL = "Wedora <onboarding@resend.dev>"; 
 
 export async function sendOrderConfirmationEmail(toEmail: string, customerName: string, orderId: string, templateName: string) {
   if (!process.env.RESEND_API_KEY) {
