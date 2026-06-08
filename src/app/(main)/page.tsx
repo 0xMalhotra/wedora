@@ -1,6 +1,5 @@
 import HeroSection from "@/components/landing/HeroSection";
 import FeaturedTemplates from "@/components/landing/FeaturedTemplates";
-import { SplineDemo } from "@/components/landing/SplineDemo";
 import HowItWorks from "@/components/landing/HowItWorks";
 import WhyDigital from "@/components/landing/WhyDigital";
 import Testimonials from "@/components/landing/Testimonials";
@@ -12,7 +11,6 @@ export default function HomePage() {
     <>
       <HeroSection />
       <FeaturedTemplates />
-      <SplineDemo />
       <HowItWorks />
       <WhyDigital />
       <Testimonials />
