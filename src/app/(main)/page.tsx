@@ -1,4 +1,5 @@
 import HeroSection from "@/components/landing/HeroSection";
+import FeatureCarouselDemo from "@/components/landing/FeatureCarouselDemo";
 import FeaturedTemplates from "@/components/landing/FeaturedTemplates";
 import HowItWorks from "@/components/landing/HowItWorks";
 import WhyDigital from "@/components/landing/WhyDigital";
@@ -10,6 +11,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <FeatureCarouselDemo />
       <FeaturedTemplates />
       <HowItWorks />
       <WhyDigital />
