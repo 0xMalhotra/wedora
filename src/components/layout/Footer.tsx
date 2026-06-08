@@ -99,8 +99,12 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-warm-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-warm-white/40">
-            © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
+          <p className="text-xs text-warm-white/40 flex items-center gap-2">
+            <span>© {new Date().getFullYear()} {APP_NAME}. All rights reserved.</span>
+            <span className="opacity-30">|</span>
+            <Link href="/login" className="hover:text-gold transition-colors duration-300">
+              Admin Login
+            </Link>
           </p>
           <div className="flex items-center gap-1 text-xs text-warm-white/40">
             <span>Crafted with</span>
