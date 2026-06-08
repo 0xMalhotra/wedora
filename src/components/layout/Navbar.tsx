@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, LogIn } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
 import LogoIcon from "@/components/shared/LogoIcon";
+import { createClient } from "@/lib/supabase/client";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -15,6 +17,29 @@ const navLinks = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [session, setSession] = useState<any>(null);
+  const router = useRouter();
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabase]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-warm-white/80 backdrop-blur-xl border-b border-gold/10">
@@ -39,12 +64,24 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/templates"
-              className="btn-gold px-6 py-2.5 rounded-full text-xs font-semibold tracking-widest uppercase"
-            >
-              Get Started
-            </Link>
+            
+            {!session ? (
+              <Link
+                href="/login"
+                className="btn-gold px-6 py-2.5 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign In
+              </Link>
+            ) : (
+              <button
+                onClick={handleLogout}
+                className="text-warm-gray hover:text-red-500 transition-colors duration-300 text-sm font-medium tracking-wide flex items-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -79,13 +116,28 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                href="/templates"
-                onClick={() => setIsOpen(false)}
-                className="block btn-gold px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase text-center mt-4"
-              >
-                Get Started
-              </Link>
+              
+              {!session ? (
+                <Link
+                  href="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="block btn-gold px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase text-center mt-4 flex items-center justify-center gap-2"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full text-left block text-red-500 hover:text-red-600 transition-colors text-lg font-heading tracking-wide flex items-center gap-2 mt-4"
+                >
+                  <LogOut className="w-5 h-5" />
+                  Sign Out
+                </button>
+              )}
             </div>
           </motion.div>
         )}
