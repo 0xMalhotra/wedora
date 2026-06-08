@@ -8,9 +8,9 @@ export default function Footer() {
       <div className="h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 md:gap-8">
           {/* Brand */}
-          <div className="md:col-span-1">
+          <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gold to-gold-light flex items-center justify-center">
                 <span className="text-charcoal font-heading text-sm font-bold">P</span>
@@ -58,6 +58,29 @@ export default function Footer() {
                 { href: "/templates/royal-udaivilas", label: "Royal Udaivilas" },
                 { href: "/templates/floral-luxury", label: "Floral Elegance" },
                 { href: "/templates/modern-minimal", label: "Modern Minimal" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm hover:text-gold transition-colors duration-300"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h4 className="font-heading text-warm-white text-sm tracking-widest uppercase mb-4">
+              Legal
+            </h4>
+            <ul className="space-y-3">
+              {[
+                { href: "/legal/terms", label: "Terms & Conditions" },
+                { href: "/legal/privacy", label: "Privacy Policy" },
+                { href: "/legal/refunds", label: "Refund Policy" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
