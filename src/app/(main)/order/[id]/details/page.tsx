@@ -4,7 +4,8 @@ import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import AnimatedSection from "@/components/shared/AnimatedSection";
 import GoldDivider from "@/components/shared/GoldDivider";
-import { Plus, Trash2, Upload, Check, ChevronRight, ChevronLeft } from "lucide-react";
+import { Plus, Trash2, Upload, Check, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 interface EventEntry {
   name: string;
@@ -21,6 +22,8 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
   const router = useRouter();
   const [step, setStep] = useState(1);
   const totalSteps = 4;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const supabase = createClient();
 
   // Form state
   const [brideName, setBrideName] = useState("");
@@ -56,11 +59,43 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
   };
 
   const handleSubmit = async () => {
-    // In production, save to Supabase
-    // await supabase.from('wedding_details').insert({ ... });
-    // await supabase.from('orders').update({ status: 'information_received' }).eq('id', id);
-    alert("Wedding details submitted successfully! Our team will begin working on your invitation.");
-    router.push("/dashboard");
+    setIsSubmitting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+
+      // Insert wedding details
+      const { error: insertError } = await supabase.from('wedding_details').insert({
+        order_id: id,
+        bride_name: brideName,
+        groom_name: groomName,
+        bride_parents: brideParentsNames,
+        groom_parents: groomParentsNames,
+        wedding_date: weddingDate,
+        venue_name: venue,
+        venue_city: venueCity,
+        google_maps_link: googleMapsLink,
+        events_json: JSON.stringify(events)
+      });
+
+      if (insertError) throw insertError;
+
+      // Update order status
+      const { error: updateError } = await supabase
+        .from('orders')
+        .update({ order_status: 'information_received' })
+        .eq('id', id);
+
+      if (updateError) throw updateError;
+
+      alert("Wedding details submitted successfully! Our team will begin working on your invitation.");
+      router.push("/dashboard");
+    } catch (err: any) {
+      console.error(err);
+      alert("Failed to submit details: " + err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -270,8 +305,9 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
               Next <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
-            <button onClick={handleSubmit} className="btn-gold px-8 py-3 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2">
-              <Check className="w-4 h-4" /> Submit Details
+            <button onClick={handleSubmit} disabled={isSubmitting} className="btn-gold px-8 py-3 rounded-full text-xs font-semibold tracking-widest uppercase flex items-center gap-2 disabled:opacity-50">
+              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} 
+              {isSubmitting ? "Submitting..." : "Submit Details"}
             </button>
           )}
         </div>

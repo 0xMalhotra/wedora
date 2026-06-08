@@ -1,25 +1,50 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AnimatedSection from "@/components/shared/AnimatedSection";
 import GoldDivider from "@/components/shared/GoldDivider";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/constants";
-import { Package, FileText, Clock, Eye, ExternalLink } from "lucide-react";
-
-// Demo order data (in production, fetched from Supabase)
-const demoOrders = [
-  {
-    id: "PI-2026-ABC123",
-    templateName: "Royal Udaivilas",
-    templateSlug: "royal-udaivilas",
-    status: "awaiting_details",
-    amount: 2999,
-    createdAt: "2026-06-06",
-    paymentStatus: "paid",
-  },
-];
+import { Package, FileText, Clock, Eye, ExternalLink, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) return;
+
+        const { data, error } = await supabase
+          .from("orders")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        setOrders(data || []);
+      } catch (err) {
+        console.error("Error fetching orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchOrders();
+  }, [supabase]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-warm-white flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-warm-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
@@ -32,7 +57,7 @@ export default function DashboardPage() {
         </AnimatedSection>
 
         {/* Orders */}
-        {demoOrders.length === 0 ? (
+        {orders.length === 0 ? (
           <AnimatedSection>
             <div className="text-center py-20 bg-cream/30 rounded-2xl border border-gold/10">
               <Package className="w-12 h-12 mx-auto text-gold/30 mb-4" />
@@ -45,7 +70,7 @@ export default function DashboardPage() {
           </AnimatedSection>
         ) : (
           <div className="space-y-6">
-            {demoOrders.map((order, i) => (
+            {orders.map((order, i) => (
               <AnimatedSection key={order.id} delay={i * 0.1}>
                 <div className="bg-warm-white rounded-2xl border border-gold/15 overflow-hidden">
                   {/* Order header */}
@@ -53,10 +78,10 @@ export default function DashboardPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
                         <p className="text-xs text-warm-gray font-mono">Order {order.id}</p>
-                        <h3 className="font-heading text-xl font-semibold text-charcoal mt-1">{order.templateName}</h3>
+                        <h3 className="font-heading text-xl font-semibold text-charcoal mt-1">{order.template_name}</h3>
                       </div>
-                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${ORDER_STATUS_COLORS[order.status] || "bg-gray-100 text-gray-800"}`}>
-                        {ORDER_STATUS_LABELS[order.status] || order.status}
+                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${ORDER_STATUS_COLORS[order.order_status] || "bg-gray-100 text-gray-800"}`}>
+                        {ORDER_STATUS_LABELS[order.order_status] || order.order_status}
                       </span>
                     </div>
                   </div>
@@ -66,7 +91,7 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
                       <div>
                         <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Design</span>
-                        <p className="text-sm text-charcoal mt-1">{order.templateName}</p>
+                        <p className="text-sm text-charcoal mt-1">{order.template_name}</p>
                       </div>
                       <div>
                         <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Amount</span>
@@ -74,11 +99,11 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Payment</span>
-                        <p className="text-sm text-emerald-600 font-medium mt-1 capitalize">{order.paymentStatus}</p>
+                        <p className="text-sm text-emerald-600 font-medium mt-1 capitalize">{order.payment_status}</p>
                       </div>
                       <div>
                         <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Ordered</span>
-                        <p className="text-sm text-charcoal mt-1">{order.createdAt}</p>
+                        <p className="text-sm text-charcoal mt-1">{new Date(order.created_at).toLocaleDateString()}</p>
                       </div>
                     </div>
 
@@ -87,7 +112,7 @@ export default function DashboardPage() {
                       <p className="text-xs font-semibold text-charcoal mb-3">Order Progress</p>
                       <div className="flex items-center gap-2 overflow-x-auto">
                         {["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].map((status, si) => {
-                          const isActive = si <= ["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].indexOf(order.status);
+                          const isActive = si <= ["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].indexOf(order.order_status);
                           return (
                             <div key={status} className="flex items-center gap-2 flex-shrink-0">
                               <div className={`w-3 h-3 rounded-full ${isActive ? "bg-gold" : "bg-gold/15"} transition-colors`} />
@@ -103,13 +128,13 @@ export default function DashboardPage() {
 
                     {/* Actions */}
                     <div className="flex flex-wrap gap-3">
-                      {order.status === "awaiting_details" && (
+                      {order.order_status === "awaiting_details" && (
                         <Link href={`/order/${order.id}/details`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
                           <FileText className="w-3.5 h-3.5" />
                           Submit Details
                         </Link>
                       )}
-                      <Link href={`/preview/${order.templateSlug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                      <Link href={`/preview/${order.template_slug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
                         <Eye className="w-3.5 h-3.5" />
                         View Design
                       </Link>
