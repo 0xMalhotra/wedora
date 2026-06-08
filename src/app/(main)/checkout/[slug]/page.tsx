@@ -24,6 +24,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [countryCode, setCountryCode] = useState("+91");
   const [checkingAuth, setCheckingAuth] = useState(true);
   const supabase = createClient();
 
@@ -59,7 +60,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   };
 
   const handlePayment = async () => {
-    if (!email || !name) return;
+    if (!email || !name || phone.length !== 10) return;
+    const fullPhone = `${countryCode}${phone}`;
 
     setLoading(true);
 
@@ -82,7 +84,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
           amount: template.price * 100, // Razorpay uses paise
           customerEmail: email,
           customerName: name,
-          customerPhone: phone,
+          customerPhone: fullPhone,
         }),
       });
 
@@ -126,7 +128,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         prefill: {
           name,
           email,
-          contact: phone,
+          contact: fullPhone,
         },
         theme: {
           color: "#C9A84C",
@@ -267,22 +269,42 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
 
                 <div>
                   <label className="block text-xs font-semibold text-charcoal mb-1.5 tracking-wide uppercase">
-                    Phone Number
+                    Phone Number *
                   </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal"
-                    placeholder="+91 98765 43210"
-                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      className="w-24 input-luxury px-2 py-3 rounded-xl text-sm text-charcoal bg-white cursor-pointer"
+                    >
+                      <option value="+91">🇮🇳 +91</option>
+                      <option value="+1">🇺🇸 +1</option>
+                      <option value="+44">🇬🇧 +44</option>
+                      <option value="+61">🇦🇺 +61</option>
+                      <option value="+971">🇦🇪 +971</option>
+                    </select>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, "");
+                        if (val.length <= 10) setPhone(val);
+                      }}
+                      className="flex-1 input-luxury px-4 py-3 rounded-xl text-sm text-charcoal"
+                      placeholder="98765 43210"
+                      required
+                    />
+                  </div>
+                  <p className="text-[10px] text-warm-gray mt-1.5 leading-relaxed">
+                    Important: We require your phone number to contact you immediately in case there are any doubts or missing information regarding your wedding details.
+                  </p>
                 </div>
 
                 <GoldDivider className="my-6" />
 
                 <button
                   onClick={handlePayment}
-                  disabled={loading || !email || !name}
+                  disabled={loading || !email || !name || phone.length !== 10}
                   className="w-full btn-gold py-4 rounded-full text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
@@ -301,7 +323,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                 {/* Dev Mode: Bypass Payment */}
                 <button
                   onClick={() => router.push(`/order/PI-TEST-${Date.now().toString().slice(-6)}/success`)}
-                  disabled={!email || !name}
+                  disabled={!email || !name || phone.length !== 10}
                   className="w-full mt-2 border border-dashed border-gold/40 text-gold py-3 rounded-full text-xs font-semibold tracking-widest uppercase disabled:opacity-50"
                   title="Skip Razorpay for local testing"
                 >
