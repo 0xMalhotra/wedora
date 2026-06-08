@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { sendWelcomeEmail } from '@/lib/email';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -34,7 +35,18 @@ export async function GET(request: Request) {
 
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     
-    if (!error) {
+    if (!error && data?.user) {
+      // Check if user is a brand new signup (created within the last 30 seconds)
+      const userCreatedAt = new Date(data.user.created_at).getTime();
+      const now = Date.now();
+      if (now - userCreatedAt < 30000 && data.user.email) {
+        // Send welcome email asynchronously
+        sendWelcomeEmail(
+          data.user.email,
+          data.user.user_metadata?.full_name || "there"
+        );
+      }
+
       let redirectUrl = next;
       // Smart routing logic
       if (next === '/admin') { // If it was the default redirect
