@@ -8,7 +8,7 @@ import { Spotlight } from "@/components/ui/spotlight";
 
 export default function HeroSection() {
   return (
-    <section className="relative w-full h-[100vh] bg-charcoal overflow-hidden flex items-center justify-center">
+    <section className="relative w-full h-[100vh] bg-black overflow-hidden flex items-center justify-center">
       {/* Spotlight Effect from Aceternity */}
       <Spotlight
         className="-top-40 left-0 md:left-60 md:-top-20"
@@ -23,7 +23,7 @@ export default function HeroSection() {
       </div>
 
       {/* Dark gradient overlay so text remains readable */}
-      <div className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/60 to-transparent z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent z-10 pointer-events-none" />
 
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -69,7 +69,7 @@ export default function HeroSection() {
           >
             <Link
               href="/templates"
-              className="bg-white text-charcoal px-10 py-4 text-xs font-semibold tracking-[0.2em] uppercase flex items-center gap-3 hover:bg-warm-gray transition-colors group"
+              className="bg-white text-black px-10 py-4 text-xs font-semibold tracking-[0.2em] uppercase flex items-center gap-3 hover:bg-gray-200 transition-colors group"
             >
               The Collection
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
