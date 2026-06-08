@@ -29,16 +29,22 @@ export async function middleware(request: NextRequest) {
   const { data: { session } } = await supabase.auth.getSession();
 
   // Protected routes
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
+
   if (request.nextUrl.pathname.startsWith('/admin')) {
     if (!session) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
     // Basic admin check - in production verify user role or email
-    if (session.user.email !== 'admin@wedora.com') {
+    if (session.user.email !== adminEmail) {
         // Redirect non-admins away from admin routes
-        // For demonstration, we allow anyone authenticated.
-        // Uncomment in production:
-        // return NextResponse.redirect(new URL('/', request.url));
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+  }
+
+  if (request.nextUrl.pathname.startsWith('/dashboard')) {
+    if (!session) {
+      return NextResponse.redirect(new URL('/login', request.url));
     }
   }
 

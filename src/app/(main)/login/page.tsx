@@ -21,7 +21,7 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -29,7 +29,12 @@ export default function LoginPage() {
       if (error) {
         setError(error.message);
       } else {
-        router.push("/admin");
+        const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
+        if (data.user?.email === adminEmail) {
+          router.push("/admin");
+        } else {
+          router.push("/dashboard");
+        }
         router.refresh();
       }
     } catch (err) {
@@ -68,8 +73,8 @@ export default function LoginPage() {
         <div className="bg-cream/50 border border-gold/15 rounded-2xl p-8 shadow-xl shadow-gold/5">
           <div className="text-center mb-8 flex flex-col items-center">
             <LogoIcon className="w-16 h-16 mb-2" />
-            <h1 className="font-heading text-2xl font-semibold text-charcoal">Admin Login</h1>
-            <p className="text-warm-gray text-sm mt-2">Sign in to manage Wedora</p>
+            <h1 className="font-heading text-2xl font-semibold text-charcoal">Sign in to Wedora</h1>
+            <p className="text-warm-gray text-sm mt-2">Welcome back! Please sign in to continue.</p>
           </div>
 
           <div className="space-y-4 mb-6">

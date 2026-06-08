@@ -32,10 +32,18 @@ export async function GET(request: Request) {
       }
     );
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      let redirectUrl = next;
+      // Smart routing logic
+      if (next === '/admin') { // If it was the default redirect
+         const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
+         if (data?.user?.email !== adminEmail) {
+           redirectUrl = '/dashboard';
+         }
+      }
+      return NextResponse.redirect(`${origin}${redirectUrl}`);
     } else {
       console.error("OAuth error:", error);
     }
