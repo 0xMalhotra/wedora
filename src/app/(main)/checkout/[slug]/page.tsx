@@ -1,9 +1,10 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useState, useEffect } from "react";
 import { notFound, useRouter } from "next/navigation";
 import { getTemplateBySlug } from "@/templates/registry";
 import { formatPrice } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 import AnimatedSection from "@/components/shared/AnimatedSection";
 import GoldDivider from "@/components/shared/GoldDivider";
 import { Shield, Clock, Check, CreditCard } from "lucide-react";
@@ -23,6 +24,21 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.push("/login?redirect=/checkout/" + slug);
+      } else {
+        if (session.user.email) {
+          setEmail(session.user.email);
+        }
+        setCheckingAuth(false);
+      }
+    });
+  }, [supabase, router, slug]);
 
   if (!template) {
     notFound();
@@ -62,6 +78,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           templateSlug: slug,
+          templateName: template.name,
           amount: template.price * 100, // Razorpay uses paise
           customerEmail: email,
           customerName: name,
@@ -146,6 +163,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
 
     setLoading(false);
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-warm-white flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-gold/30 border-t-gold rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-warm-white">
@@ -233,11 +258,11 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal"
+                    disabled
+                    className="w-full input-luxury px-4 py-3 rounded-xl text-sm text-charcoal bg-warm-gray/10 cursor-not-allowed opacity-80"
                     placeholder="your@email.com"
-                    required
                   />
+                  <p className="text-[10px] text-warm-gray mt-1">Bound to your account securely.</p>
                 </div>
 
                 <div>

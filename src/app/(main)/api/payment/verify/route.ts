@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 // POST /api/payment/verify
 export async function POST(req: NextRequest) {
@@ -31,18 +33,33 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // In production, update order status in Supabase:
-    // await supabase.from('orders').update({
-    //   status: 'awaiting_details',
-    // }).eq('id', orderId);
-    //
-    // await supabase.from('payments').insert({
-    //   order_id: orderId,
-    //   razorpay_order_id,
-    //   razorpay_payment_id,
-    //   razorpay_signature,
-    //   status: 'captured',
-    // });
+    // Update order status in Supabase
+    const cookieStore = await cookies();
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll();
+          },
+          setAll() {},
+        },
+      }
+    );
+
+    const { error: updateError } = await supabase
+      .from('orders')
+      .update({
+        order_status: 'awaiting_details',
+        payment_status: 'paid',
+      })
+      .eq('id', orderId);
+
+    if (updateError) {
+      console.error("Failed to update order status:", updateError);
+      // We don't fail the payment verify if DB update fails, but we log it.
+    }
 
     return NextResponse.json({
       success: true,
