@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import { APP_NAME, APP_DESCRIPTION } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -40,6 +42,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-warm-white">
         {children}
+        <WhatsAppButton />
       </body>
     </html>
   );
