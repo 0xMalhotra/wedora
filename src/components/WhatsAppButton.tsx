@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function WhatsAppButton() {
   // Replace this with your actual WhatsApp Business number (include country code, no + or spaces)
-  const phoneNumber = "919876543210"; 
+  const phoneNumber = "917015913300"; 
   const message = encodeURIComponent("Hi Wedora! I'm interested in getting a premium digital invitation.");
   
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
