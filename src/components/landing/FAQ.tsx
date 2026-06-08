@@ -54,7 +54,7 @@ const faqs = [
 
 export default function FAQ() {
   return (
-    <section className="section-padding bg-warm-white" id="faq">
+    <section className="section-padding bg-background" id="faq">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           label="Questions"
@@ -68,12 +68,12 @@ export default function FAQ() {
               <AccordionItem
                 key={i}
                 value={`faq-${i}`}
-                className="bg-cream/40 border border-gold/10 rounded-xl px-6 data-[state=open]:border-gold/25 transition-colors"
+                className="bg-muted/40 border border-gold/10 rounded-xl px-6 data-[state=open]:border-gold/25 transition-colors"
               >
-                <AccordionTrigger className="text-left font-heading text-base font-medium text-charcoal hover:text-gold py-5 [&[data-state=open]]:text-gold">
+                <AccordionTrigger className="text-left font-heading text-base font-medium text-foreground hover:text-gold py-5 [&[data-state=open]]:text-gold">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-warm-gray text-sm leading-relaxed pb-5">
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-5">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>

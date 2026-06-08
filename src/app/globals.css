@@ -110,14 +110,6 @@
 }
 
 .dark {
-  /* Invert Custom Palette */
-  --color-warm-white: #050505;
-  --color-charcoal: #FFFFFF;
-  --color-cream: #0F0F0F;
-  --color-warm-gray: #A0A0A0;
-  --color-champagne: #1A1A1A;
-  --color-gold: #9E8951;
-
   /* Invert Shadcn Palette */
   --background: oklch(0.1 0 0); /* Pure Black */
   --foreground: oklch(1 0 0); /* Pure White */

@@ -62,10 +62,10 @@ export default function Footer() {
       <div className="relative mx-auto grid  max-w-7xl items-center justify-center gap-6 p-10 pb-0 md:flex ">
         <Link href="/">
           <p className="flex items-center justify-center rounded-full">
-            <span className="font-heading text-4xl font-semibold text-charcoal dark:text-white">Wedora</span>
+            <span className="font-heading text-4xl font-semibold text-foreground dark:text-white">Wedora</span>
           </p>
         </Link>
-        <p className="bg-transparent text-center text-xs leading-5 text-warm-gray dark:text-warm-gray md:text-left">
+        <p className="bg-transparent text-center text-xs leading-5 text-muted-foreground dark:text-muted-foreground md:text-left">
           Welcome to Wedora, where we bring your dream wedding invitations to life. 
           We specialize in crafting immersive, interactive digital experiences that completely replace 
           traditional paper invitations. Share your love story with elegance, track RSVPs effortlessly, 

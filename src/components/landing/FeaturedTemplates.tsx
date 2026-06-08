@@ -11,7 +11,7 @@ export default function FeaturedTemplates() {
   const templates = getActiveTemplates().slice(0, 3);
 
   return (
-    <section className="section-padding bg-warm-white" id="designs">
+    <section className="section-padding bg-background" id="designs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           label="Our Collection"
@@ -29,11 +29,11 @@ export default function FeaturedTemplates() {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
                       <div className="w-24 h-24 mx-auto flex items-center justify-center mb-4">
-                        <span className="font-heading text-5xl text-charcoal/20">
+                        <span className="font-heading text-5xl text-foreground/20">
                           {template.name.charAt(0)}
                         </span>
                       </div>
-                      <span className="font-heading text-lg text-charcoal/40">{template.name}</span>
+                      <span className="font-heading text-lg text-foreground/40">{template.name}</span>
                     </div>
                   </div>
 
@@ -62,15 +62,15 @@ export default function FeaturedTemplates() {
 
                 {/* Card content */}
                 <div className="p-6">
-                  <h3 className="font-heading text-2xl font-light text-charcoal tracking-tight">{template.name}</h3>
-                  <p className="mt-3 text-warm-gray text-sm leading-relaxed font-light">
+                  <h3 className="font-heading text-2xl font-light text-foreground tracking-tight">{template.name}</h3>
+                  <p className="mt-3 text-muted-foreground text-sm leading-relaxed font-light">
                     {template.shortDescription}
                   </p>
                   <div className="mt-6 flex items-center gap-3 flex-wrap border-t border-[#EAEAEA] pt-4">
                     {template.features.slice(0, 3).map((feature) => (
                       <span
                         key={feature}
-                        className="text-[9px] tracking-[0.2em] uppercase text-warm-gray"
+                        className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground"
                       >
                         {feature}
                       </span>

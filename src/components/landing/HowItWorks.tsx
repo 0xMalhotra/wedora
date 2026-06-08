@@ -33,7 +33,7 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section className="section-padding bg-cream/50" id="how-it-works">
+    <section className="section-padding bg-muted/50" id="how-it-works">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           label="Simple Process"
@@ -51,18 +51,18 @@ export default function HowItWorks() {
                 )}
 
                 {/* Icon */}
-                <div className="relative mx-auto w-24 h-24 rounded-2xl bg-warm-white border border-gold/20 flex items-center justify-center mb-6 group-hover:border-gold/40 group-hover:shadow-lg group-hover:shadow-gold/10 transition-all duration-500">
+                <div className="relative mx-auto w-24 h-24 rounded-2xl bg-background border border-border flex items-center justify-center mb-6 group-hover:border-foreground/20 group-hover:shadow-lg group-hover:shadow-foreground/5 transition-all duration-500">
                   <step.icon className="w-8 h-8 text-gold" strokeWidth={1.5} />
-                  <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gold text-charcoal text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-foreground text-background text-[10px] font-bold flex items-center justify-center">
                     {step.step}
                   </span>
                 </div>
 
                 {/* Content */}
-                <h3 className="font-heading text-lg font-semibold text-charcoal mb-2">
+                <h3 className="font-heading text-lg font-semibold text-foreground mb-2">
                   {step.title}
                 </h3>
-                <p className="text-warm-gray text-sm leading-relaxed">{step.description}</p>
+                <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
               </div>
             </AnimatedSection>
           ))}

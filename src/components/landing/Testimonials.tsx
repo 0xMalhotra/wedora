@@ -40,7 +40,7 @@ export default function Testimonials() {
   const prev = () => setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
 
   return (
-    <section className="section-padding bg-cream/50" id="testimonials">
+    <section className="section-padding bg-muted/50" id="testimonials">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           label="Love Stories"
@@ -49,7 +49,7 @@ export default function Testimonials() {
         />
 
         <AnimatedSection className="mt-16">
-          <div className="relative bg-warm-white rounded-3xl border border-gold/15 p-8 md:p-12 overflow-hidden">
+          <div className="relative bg-background rounded-3xl border border-gold/15 p-8 md:p-12 overflow-hidden">
             {/* Background quote mark */}
             <Quote className="absolute top-6 right-6 w-16 h-16 text-gold/8 rotate-180" />
 
@@ -70,16 +70,16 @@ export default function Testimonials() {
                 </div>
 
                 {/* Quote */}
-                <p className="font-serif text-xl md:text-2xl text-charcoal leading-relaxed italic">
+                <p className="font-serif text-xl md:text-2xl text-foreground leading-relaxed italic">
                   &ldquo;{testimonials[activeIndex].text}&rdquo;
                 </p>
 
                 {/* Author */}
                 <div className="mt-8">
-                  <p className="font-heading text-lg font-semibold text-charcoal">
+                  <p className="font-heading text-lg font-semibold text-foreground">
                     {testimonials[activeIndex].name}
                   </p>
-                  <p className="text-warm-gray text-sm mt-1">{testimonials[activeIndex].location}</p>
+                  <p className="text-muted-foreground text-sm mt-1">{testimonials[activeIndex].location}</p>
                 </div>
               </motion.div>
             </AnimatePresence>

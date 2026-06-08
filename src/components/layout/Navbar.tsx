@@ -42,13 +42,13 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-warm-white/80 backdrop-blur-xl border-b border-gold/10">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
             <LogoIcon className="w-10 h-10" />
-            <span className="font-heading text-2xl font-semibold text-[#5c687d] tracking-wide" style={{ fontFamily: "'Dancing Script', 'Great Vibes', 'Cormorant', cursive" }}>
+            <span className="font-heading text-2xl font-semibold text-foreground tracking-wide" style={{ fontFamily: "'Dancing Script', 'Great Vibes', 'Cormorant', cursive" }}>
               {APP_NAME}
             </span>
           </Link>
@@ -59,7 +59,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-warm-gray hover:text-charcoal transition-colors duration-300 text-sm font-medium tracking-wide"
+                className="text-muted-foreground hover:text-foreground transition-colors duration-300 text-sm font-medium tracking-wide"
               >
                 {link.label}
               </Link>
@@ -76,7 +76,7 @@ export default function Navbar() {
             ) : (
               <button
                 onClick={handleLogout}
-                className="text-warm-gray hover:text-red-500 transition-colors duration-300 text-sm font-medium tracking-wide flex items-center gap-2"
+                className="text-muted-foreground hover:text-red-500 transition-colors duration-300 text-sm font-medium tracking-wide flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out
@@ -87,7 +87,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-charcoal hover:text-gold transition-colors"
+            className="md:hidden p-2 text-foreground hover:text-muted-foreground transition-colors"
             aria-label="Toggle menu"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -103,7 +103,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden bg-warm-white/95 backdrop-blur-xl border-b border-gold/10 overflow-hidden"
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border overflow-hidden"
           >
             <div className="px-4 py-6 space-y-4">
               {navLinks.map((link) => (
@@ -111,7 +111,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setIsOpen(false)}
-                  className="block text-charcoal hover:text-gold transition-colors text-lg font-heading tracking-wide"
+                  className="block text-foreground hover:text-muted-foreground transition-colors text-lg font-heading tracking-wide"
                 >
                   {link.label}
                 </Link>
