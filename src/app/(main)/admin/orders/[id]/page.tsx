@@ -55,16 +55,19 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
   const handleUpdateStatus = async () => {
     setUpdating(true);
     try {
-      const { error } = await supabase
-        .from("orders")
-        .update({ order_status: status })
-        .eq("id", id);
+      const res = await fetch("/api/admin/update-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: id, status }),
+      });
       
-      if (error) throw error;
-      alert("Status updated successfully!");
-    } catch (err) {
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Failed to update");
+      
+      alert("Status updated successfully! (Automated emails sent if applicable)");
+    } catch (err: any) {
       console.error(err);
-      alert("Failed to update status");
+      alert("Failed to update status: " + err.message);
     } finally {
       setUpdating(false);
     }

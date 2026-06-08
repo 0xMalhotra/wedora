@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 // POST /api/payment/verify
 export async function POST(req: NextRequest) {
@@ -59,6 +60,24 @@ export async function POST(req: NextRequest) {
     if (updateError) {
       console.error("Failed to update order status:", updateError);
       // We don't fail the payment verify if DB update fails, but we log it.
+    } else {
+      // If DB update succeeded, send order confirmation email
+      // We need to fetch the order first to get the customer name and email
+      const { data: orderData } = await supabase
+        .from('orders')
+        .select('customer_name, customer_email, template_name')
+        .eq('id', orderId)
+        .single();
+        
+      if (orderData && orderData.customer_email) {
+        // Run asynchronously so it doesn't block the response
+        sendOrderConfirmationEmail(
+          orderData.customer_email,
+          orderData.customer_name || "Customer",
+          orderId,
+          orderData.template_name
+        );
+      }
     }
 
     return NextResponse.json({
