@@ -219,6 +219,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     deliveryDays: 3,
     isActive: true,
     component: () => import("./ethereal-ivory"),
+  },
   {
     id: "desert-terracotta",
     name: "Desert Terracotta",
