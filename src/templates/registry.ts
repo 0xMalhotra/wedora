@@ -95,7 +95,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Royal Mandala",
     slug: "royal-mandala",
     price: 3499,
-    thumbnail: "/templates/royal-mandala/thumbnail.jpg",
+    thumbnail: "/templates/royal-mandala/thumbnail.png",
     description: "A rich, vibrant, and incredibly detailed wedding invitation inspired by traditional Indian royal architecture and mandalas. Features complex glassmorphism, floating petals, and an ambient background.",
     shortDescription: "Traditional Indian royal architecture and mandalas",
     features: [
