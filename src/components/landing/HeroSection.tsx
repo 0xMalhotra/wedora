@@ -34,8 +34,9 @@ export default function HeroSection() {
               transition={{ duration: 0.8, delay: 0.15 }}
               className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-light text-white leading-[1.1] tracking-tight"
             >
-              Elegant <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-gold to-yellow-600">Wedding</span> <br />
-              Invitations
+              Give your wedding <br />
+              <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-gold to-yellow-600">the invitation</span> <br />
+              it deserves.
             </motion.h1>
 
             {/* Subheadline */}
@@ -97,8 +98,8 @@ export default function HeroSection() {
           >
             <div className="absolute inset-0 bg-black/20 z-10" />
             <Image
-              src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2070&auto=format&fit=crop"
-              alt="Beautiful Wedding Couple"
+              src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=2070&auto=format&fit=crop"
+              alt="Luxury Wedding Invitations"
               fill
               className="object-cover"
               priority
