@@ -15,6 +15,16 @@ const templateComponents: Record<string, React.LazyExoticComponent<React.Compone
   "blush-garden": lazy(() => import("@/templates/blush-garden")),
   "midnight-palace": lazy(() => import("@/templates/midnight-palace")),
   "ethereal-ivory": lazy(() => import("@/templates/ethereal-ivory")),
+  "desert-terracotta": lazy(() => import("@/templates/desert-terracotta")),
+  "emerald-forest": lazy(() => import("@/templates/emerald-forest")),
+  "ocean-breeze": lazy(() => import("@/templates/ocean-breeze")),
+  "golden-glamour": lazy(() => import("@/templates/golden-glamour")),
+  "vintage-bloom": lazy(() => import("@/templates/vintage-bloom")),
+  "neon-nights": lazy(() => import("@/templates/neon-nights")),
+  "lavender-haze": lazy(() => import("@/templates/lavender-haze")),
+  "rustic-charm": lazy(() => import("@/templates/rustic-charm")),
+  "crimson-silk": lazy(() => import("@/templates/crimson-silk")),
+  "winter-wonderland": lazy(() => import("@/templates/winter-wonderland")),
 };
 
 const defaultEvents: WeddingEvent[] = [
