@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
     // Reduce memory usage during build on Vercel
     memoryBasedWorkersCount: true,
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
