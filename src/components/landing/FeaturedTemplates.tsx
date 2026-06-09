@@ -23,40 +23,35 @@ export default function FeaturedTemplates() {
           {templates.map((template, i) => (
             <AnimatedSection key={template.id} delay={i * 0.15}>
               <div className="card-premium overflow-hidden group cursor-pointer border border-[#EAEAEA]">
-                {/* Thumbnail */}
-                <div className="relative aspect-[3/4] bg-[#FAFAFA] overflow-hidden">
-                  {/* Placeholder gradient with template initial */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="w-24 h-24 mx-auto flex items-center justify-center mb-4">
-                        <span className="font-heading text-5xl text-foreground/20">
-                          {template.name.charAt(0)}
-                        </span>
-                      </div>
-                      <span className="font-heading text-lg text-foreground/40">{template.name}</span>
+                {/* Thumbnail framed in iPhone */}
+                <div className="relative bg-[#FAFAFA] pt-12 pb-8 flex items-center justify-center overflow-hidden">
+                  <div className="relative w-[65%] max-w-[240px] aspect-[9/19.5] rounded-[2rem] border-[6px] border-zinc-900 bg-zinc-900 overflow-hidden shadow-2xl group-hover:-translate-y-2 group-hover:shadow-3xl transition-all duration-500">
+                    {/* Notch / Dynamic Island */}
+                    <div className="absolute top-0 inset-x-0 flex justify-center z-20">
+                      <div className="w-16 h-4 bg-zinc-900 rounded-b-xl"></div>
+                    </div>
+                    
+                    {/* Screenshot */}
+                    <img 
+                      src={template.thumbnail} 
+                      alt={template.name}
+                      className="absolute inset-0 w-full h-full object-cover object-top"
+                    />
+
+                    {/* Hover overlay inside the phone screen */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition-all duration-500 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 z-30">
+                      <Link
+                        href={`/preview/${template.slug}`}
+                        className="bg-white px-5 py-2.5 text-black text-[10px] tracking-widest uppercase hover:bg-gray-200 transition-colors"
+                      >
+                        View Demo
+                      </Link>
                     </div>
                   </div>
 
                   {/* Price badge */}
-                  <div className="absolute top-4 right-4 bg-[#050505] text-[#FFFFFF] px-4 py-2 text-[10px] uppercase tracking-widest">
+                  <div className="absolute top-4 right-4 bg-[#050505] text-[#FFFFFF] px-4 py-2 text-[10px] uppercase tracking-widest z-10">
                     {formatPrice(template.price)}
-                  </div>
-
-                  {/* Hover overlay */}
-                  <div className="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/40 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <div className="flex gap-3">
-                      <Link
-                        href={`/preview/${template.slug}`}
-                        className="bg-white border border-[#050505] px-6 py-3 text-[#050505] text-[10px] tracking-widest uppercase hover:bg-[#FAFAFA] transition-colors"
-                      >
-                        Demo
-                      </Link>
-                      <Link
-                        href={`/templates/${template.slug}`}
-                        className="bg-[#050505] border border-[#050505] px-6 py-3 text-[#FFFFFF] text-[10px] tracking-widest uppercase hover:bg-[#1a1a1a] transition-colors"
-                      >
-                      </Link>
-                    </div>
                   </div>
                 </div>
 

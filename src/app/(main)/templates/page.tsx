@@ -41,48 +41,41 @@ export default function TemplatesPage() {
             {templates.map((template, i) => (
               <AnimatedSection key={template.id} delay={i * 0.1}>
                 <div className="card-premium rounded-2xl overflow-hidden group h-full flex flex-col">
-                  {/* Thumbnail */}
-                  <div className="relative aspect-[3/4] bg-gradient-to-br from-champagne to-cream overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="w-24 h-24 mx-auto rounded-full bg-gold/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-500">
-                          <span className="font-heading text-4xl text-gold/40">
-                            {template.name.charAt(0)}
-                          </span>
-                        </div>
-                        <span className="font-heading text-xl text-charcoal/30">{template.name}</span>
+                  {/* Thumbnail framed in iPhone */}
+                  <div className="relative bg-[#FAFAFA] pt-12 pb-8 flex items-center justify-center overflow-hidden">
+                    <div className="relative w-[65%] max-w-[240px] aspect-[9/19.5] rounded-[2rem] border-[6px] border-zinc-900 bg-zinc-900 overflow-hidden shadow-2xl group-hover:-translate-y-2 group-hover:shadow-3xl transition-all duration-500">
+                      {/* Notch / Dynamic Island */}
+                      <div className="absolute top-0 inset-x-0 flex justify-center z-20">
+                        <div className="w-16 h-4 bg-zinc-900 rounded-b-xl"></div>
+                      </div>
+                      
+                      {/* Screenshot */}
+                      <img 
+                        src={template.thumbnail} 
+                        alt={template.name}
+                        className="absolute inset-0 w-full h-full object-cover object-top"
+                      />
+
+                      {/* Hover overlay inside the phone screen */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition-all duration-500 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 z-30">
+                        <Link
+                          href={`/preview/${template.slug}`}
+                          className="bg-white px-5 py-2.5 text-black text-[10px] tracking-widest uppercase hover:bg-gray-200 transition-colors mb-2"
+                        >
+                          View Demo
+                        </Link>
                       </div>
                     </div>
 
                     {/* Price badge */}
-                    <div className="absolute top-4 right-4 bg-charcoal/90 backdrop-blur-sm text-warm-white px-4 py-2 rounded-full text-sm font-semibold">
+                    <div className="absolute top-4 right-4 bg-charcoal/90 backdrop-blur-sm text-warm-white px-4 py-2 rounded-full text-[10px] font-semibold z-10">
                       {formatPrice(template.price)}
                     </div>
 
                     {/* Delivery badge */}
-                    <div className="absolute top-4 left-4 bg-warm-white/90 backdrop-blur-sm text-charcoal px-3 py-1.5 rounded-full text-[10px] font-medium flex items-center gap-1">
+                    <div className="absolute top-4 left-4 bg-warm-white/90 backdrop-blur-sm text-charcoal px-3 py-1.5 rounded-full text-[10px] font-medium flex items-center gap-1 z-10">
                       <Clock className="w-3 h-3" />
-                      {template.deliveryDays} day delivery
-                    </div>
-
-                    {/* Hover overlay */}
-                    <div className="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/50 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                      <div className="flex flex-col sm:flex-row gap-3">
-                        <Link
-                          href={`/preview/${template.slug}`}
-                          className="bg-warm-white/95 backdrop-blur-sm px-5 py-3 rounded-full text-charcoal text-xs font-semibold flex items-center gap-2 hover:bg-white transition-colors"
-                        >
-                          <Eye className="w-4 h-4" />
-                          View Demo
-                        </Link>
-                        <Link
-                          href={`/templates/${template.slug}`}
-                          className="btn-gold px-5 py-3 rounded-full text-xs font-semibold flex items-center gap-2"
-                        >
-                          <ShoppingBag className="w-4 h-4" />
-                          Select Design
-                        </Link>
-                      </div>
+                      {template.deliveryDays} day
                     </div>
                   </div>
 
