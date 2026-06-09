@@ -7,7 +7,10 @@ const templates = [
   { slug: 'floral-luxury', file: 'thumbnail.png' },
   { slug: 'modern-minimal', file: 'thumbnail.png' },
   { slug: 'royal-mandala', file: 'thumbnail.png' },
-  { slug: 'framer-premium', file: 'thumbnail.png' }
+  { slug: 'framer-premium', file: 'thumbnail.png' },
+  { slug: 'blush-garden', file: 'thumbnail.png' },
+  { slug: 'midnight-palace', file: 'thumbnail.png' },
+  { slug: 'ethereal-ivory', file: 'thumbnail.png' },
 ];
 
 // iPhone 14 Pro viewport
