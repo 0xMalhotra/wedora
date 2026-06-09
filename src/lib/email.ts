@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY || "re_dummy123");
 
 const BRAND_COLOR = "#C9A84C";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://wedora-invites.vercel.app";
