@@ -60,19 +60,18 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
           return;
         }
 
-        const { data: order, error } = await supabase
+        const { data: orderData, error } = await supabase
           .from("orders")
-          .select("user_id, order_status")
+          .select("user_id, order_status, template_slug, customer_name")
           .eq("id", id)
           .single();
 
-        if (error || !order || order.user_id !== session.user.id) {
-          alert("Unauthorized access or order not found.");
+        if (error || !orderData || orderData.user_id !== session.user.id) {
           router.push("/dashboard");
           return;
         }
 
-        if (order.order_status !== "awaiting_details") {
+        if (orderData.order_status !== "awaiting_details" && orderData.order_status !== "completed") {
           alert("Details have already been submitted for this order. Please contact support to make changes.");
           router.push("/dashboard");
           return;
@@ -155,85 +154,37 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
         finalGroomPhotoUrl = await uploadPhoto(groomPhoto, 'groom');
       }
 
-      // Insert wedding details
-      const { error: insertError } = await supabase.from('wedding_details').insert({
-        order_id: id,
-        bride_name: brideName,
-        groom_name: groomName,
-        bride_parents_names: brideParentsNames,
-        groom_parents_names: groomParentsNames,
-        wedding_date: weddingDate,
-        venue: venue,
-        venue_city: venueCity,
-        google_maps_link: googleMapsLink,
-        bride_photo_url: finalBridePhotoUrl,
-        groom_photo_url: finalGroomPhotoUrl
-      }).select().single();
+      // Submit via API
+      const res = await fetch(`/api/orders/${id}/submit-details`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brideName,
+          groomName,
+          weddingDate,
+          venue,
+          venueCity,
+          googleMapsLink,
+          brideParentsNames,
+          groomParentsNames,
+          bridePhotoUrl: finalBridePhotoUrl,
+          groomPhotoUrl: finalGroomPhotoUrl,
+          events: events.map((e) => ({
+             name: e.name,
+             date: e.date,
+             time: e.time,
+             venue: e.venue,
+             dresscode: e.description, // using description as dresscode based on the interface
+          }))
+        }),
+      });
 
-      if (insertError) throw insertError;
-
-      // Insert events
-      if (events.length > 0) {
-        const eventsToInsert = events.map((e, index) => ({
-          wedding_details_id: insertError?.id, // Wait, the insert above returns data
-          name: e.name,
-          event_date: e.date,
-          event_time: e.time,
-          venue: e.venue,
-          description: e.description,
-          sort_order: index
-        }));
-        
-        // We need the wedding_details_id to insert events. 
-        // Let's refetch it if the insert didn't return it cleanly, or use the response.
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || "Failed to submit details.");
       }
 
-      // For simplicity, let's just insert events if we have the wedding_details_id
-      // Actually, since I didn't grab the id cleanly above, let's fix the insert:
-      const { data: detailsData, error: detailsError } = await supabase
-        .from('wedding_details')
-        .insert({
-          order_id: id,
-          bride_name: brideName,
-          groom_name: groomName,
-          bride_parents_names: brideParentsNames,
-          groom_parents_names: groomParentsNames,
-          wedding_date: weddingDate,
-          venue: venue,
-          venue_city: venueCity,
-          google_maps_link: googleMapsLink,
-          bride_photo_url: finalBridePhotoUrl,
-          groom_photo_url: finalGroomPhotoUrl
-        })
-        .select('id')
-        .single();
-
-      if (detailsError) throw detailsError;
-
-      if (events.length > 0) {
-        const eventsToInsert = events.map((e, index) => ({
-          wedding_details_id: detailsData.id,
-          name: e.name,
-          event_date: e.date || new Date().toISOString().split('T')[0], // Fallback if empty
-          event_time: e.time || "TBD",
-          venue: e.venue || "TBD",
-          description: e.description,
-          sort_order: index
-        }));
-        const { error: eventsError } = await supabase.from('wedding_events').insert(eventsToInsert);
-        if (eventsError) throw eventsError;
-      }
-
-      // Update order status
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update({ order_status: 'information_received' })
-        .eq('id', id);
-
-      if (updateError) throw updateError;
-
-      alert("Wedding details submitted successfully! Our team will begin working on your invitation.");
-      router.push("/dashboard");
+      router.push(data.redirectUrl);
     } catch (err: any) {
       console.error(err);
       alert("Failed to submit details: " + err.message);

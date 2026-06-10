@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
       .update({
         order_status: 'awaiting_details',
         payment_status: 'paid',
+        razorpay_order_id,
+        razorpay_payment_id,
       })
       .eq('id', orderId);
 
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
       // We need to fetch the order first to get the customer name and email
       const { data: orderData } = await supabase
         .from('orders')
-        .select('customer_name, customer_email, template_name')
+        .select('customer_name, customer_email, template_slug')
         .eq('id', orderId)
         .single();
         
@@ -75,7 +77,7 @@ export async function POST(req: NextRequest) {
           orderData.customer_email,
           orderData.customer_name || "Customer",
           orderId,
-          orderData.template_name
+          orderData.template_slug // Ideally lookup the real name, but this works
         );
       }
     }
