@@ -89,8 +89,8 @@ export async function POST(
         order_id: orderId, // using orderId since it's text
         bride_name: brideName,
         groom_name: groomName,
-        wedding_date: weddingDate,
-        venue_name: venue,
+        wedding_date: (weddingDate && weddingDate !== '-') ? weddingDate : null,
+        venue_name: (venue && venue !== '-') ? venue : null,
         venue_city: venueCity,
         google_maps_link: googleMapsLink,
         bride_parents: brideParentsNames,
@@ -109,7 +109,7 @@ export async function POST(
 
     if (detailsError) {
       console.error("Error inserting details:", detailsError);
-      return NextResponse.json({ success: false, error: "Failed to save wedding details." }, { status: 500 });
+      return NextResponse.json({ success: false, error: `Database error: ${detailsError.message}` }, { status: 500 });
     }
 
     // 4. Update order status to completed
