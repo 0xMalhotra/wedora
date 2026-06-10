@@ -3,6 +3,113 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { TemplateProps } from "@/templates/types";
 
+/* ─── Scratch-to-Reveal Component ─── */
+function ScratchToReveal({ dateText }: { dateText: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const [isScratching, setIsScratching] = useState(false);
+  const scratchPercent = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = "#FF00FF";
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    ctx.fillStyle = "#050014";
+    ctx.font = `12px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("✨ Scratch ✨", rect.width / 2, rect.height / 2 + 4);
+  }, []);
+
+  const scratch = useCallback((clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas || isRevealed) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    scratchPercent.current += 0.8;
+    if (scratchPercent.current > 40) {
+      setIsRevealed(true);
+    }
+  }, [isRevealed]);
+
+  const handleMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isScratching) return;
+    const point = "touches" in e ? e.touches[0] : e;
+    scratch(point.clientX, point.clientY);
+  }, [isScratching, scratch]);
+
+  return (
+    <div style={{ position: "relative", display: "inline-block", borderRadius: "16px", overflow: "hidden", border: `1px solid ${"#FF00FF"}40` }}>
+      <div style={{ padding: "24px 48px", background: "#330033", textAlign: "center" }}>
+        <span style={{ fontSize: "12px", letterSpacing: "3px", color: "#FF00FF", textTransform: "uppercase" }}>Save The Date</span>
+        <div style={{ fontSize: "28px", fontWeight: 600, color: "#FFFFFF", marginTop: "8px" }}>{dateText}</div>
+        {isRevealed && <div style={{ fontSize: "20px", marginTop: "4px" }}>🎉</div>}
+      </div>
+      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "grab", opacity: isRevealed ? 0 : 1, transition: "opacity 0.8s ease", touchAction: "none" }} onMouseDown={() => setIsScratching(true)} onMouseUp={() => setIsScratching(false)} onMouseLeave={() => setIsScratching(false)} onMouseMove={handleMove} onTouchStart={() => setIsScratching(true)} onTouchEnd={() => setIsScratching(false)} onTouchMove={handleMove} />
+    </div>
+  );
+}
+
+/* ─── Countdown Component ─── */
+function CountdownTimer({ targetDate }: { targetDate: Date }) {
+  const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date().getTime();
+      const diff = targetDate.getTime() - now;
+      if (diff <= 0) return;
+      setTime({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [targetDate]);
+
+  const units = [
+    { label: "Days", value: time.days },
+    { label: "Hours", value: time.hours },
+    { label: "Minutes", value: time.minutes },
+    { label: "Seconds", value: time.seconds },
+  ];
+
+  return (
+    <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
+      {units.map((u) => (
+        <div key={u.label} style={{ background: "#330033", borderRadius: "16px", padding: "20px 16px", minWidth: "72px", textAlign: "center", border: `1px solid ${"#FF00FF"}40` }}>
+          <div style={{ fontSize: "32px", fontWeight: 700, color: "#FFFFFF", lineHeight: 1 }}>{u.value.toString().padStart(2, "0")}</div>
+          <div style={{ fontSize: "9px", letterSpacing: "2px", color: "#FF00FF", textTransform: "uppercase", marginTop: "6px" }}>{u.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function NeonNightsTemplate({
   brideName,
   groomName,
@@ -14,6 +121,9 @@ export default function NeonNightsTemplate({
 }: TemplateProps) {
   const parsedDate = weddingDate ? new Date(weddingDate) : new Date();
   const dateFormatted = parsedDate.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const dayNumber = parsedDate.getDate().toString().padStart(2, "0");
+  const monthName = parsedDate.toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
+  const yearStr = parsedDate.getFullYear().toString();
   
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -27,11 +137,13 @@ export default function NeonNightsTemplate({
     <div style={{ fontFamily: "'Outfit', sans-serif", background: bg, color: text, minHeight: "100vh", overflowX: "hidden" }}>
       {/* HERO SECTION */}
       <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        <div style={{
+        <div className="" style={{
           position: "absolute", inset: 0,
           backgroundImage: "url('/templates/neon-nights/hero-bg.png')",
           backgroundSize: "cover", backgroundPosition: "center", opacity: 0.4, zIndex: 0
         }} />
+        
+        
         
         <div style={{
           position: "relative", zIndex: 10, textAlign: "center", padding: "40px 24px",
@@ -63,6 +175,20 @@ export default function NeonNightsTemplate({
         </div>
       </section>
 
+      {/* SCRATCH TO REVEAL DATE */}
+      <section style={{ padding: "80px 24px", textAlign: "center" }}>
+        <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Big Day</div>
+        <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 32px 0" }}>Scratch to Reveal</h2>
+        <ScratchToReveal dateText={`${dayNumber} ${monthName} ${yearStr}`} />
+      </section>
+
+      {/* COUNTDOWN */}
+      <section style={{ padding: "80px 24px", textAlign: "center", background: subtle }}>
+        <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Every Moment</div>
+        <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 40px 0" }}>Until We Say I Do</h2>
+        <CountdownTimer targetDate={parsedDate} />
+      </section>
+
       {/* EVENTS GRID */}
       {events && events.length > 0 && (
         <section style={{ padding: "100px 24px" }}>
@@ -85,7 +211,6 @@ export default function NeonNightsTemplate({
                     {event.date && <div>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>}
                     {event.time && <div>{event.time}</div>}
                     {event.venue && <div>{event.venue}</div>}
-                    {event.dresscode && <div style={{marginTop: "8px", color: muted, fontStyle: "italic"}}>Dress Code: {event.dresscode}</div>}
                   </div>
                 </div>
               ))}
@@ -93,6 +218,41 @@ export default function NeonNightsTemplate({
           </div>
         </section>
       )}
+
+      {/* DRESS CODE */}
+      {events && events.some(e => e.dresscode) && (
+        <section style={{ padding: "80px 24px", textAlign: "center", background: subtle }}>
+          <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>What To Wear</div>
+          <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 40px 0" }}>Dress Code</h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center", maxWidth: "600px", margin: "0 auto" }}>
+            {events.filter(e => e.dresscode).map((event, i) => (
+              <div key={i} style={{ background: bg, borderRadius: "16px", padding: "24px", minWidth: "140px", flex: "1 1 140px", maxWidth: "200px", border: `1px solid ${muted}40` }}>
+                <div style={{ fontSize: "14px", fontWeight: 600, color: text, marginBottom: "4px" }}>{event.name}</div>
+                <div style={{ fontSize: "12px", color: muted, fontStyle: "italic", fontFamily: "'Outfit', sans-serif" }}>{event.dresscode}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* VENUE / MAP */}
+      <section style={{ padding: "80px 24px", textAlign: "center" }}>
+        <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+          <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Venue</div>
+          <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 12px 0" }}>{venue || "Wedding Venue"}</h2>
+          {venueCity && <div style={{ fontSize: "14px", color: muted, marginBottom: "32px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
+
+          <div style={{ background: subtle, borderRadius: "20px", padding: "32px", border: `1px solid ${muted}40` }}>
+            <div style={{ fontSize: "48px", marginBottom: "16px" }}>📍</div>
+            <div style={{ fontSize: "16px", fontWeight: 600, color: text, marginBottom: "8px" }}>{venue || "Wedding Venue"}</div>
+            {venueCity && <div style={{ fontSize: "13px", color: muted, marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
+
+            <a href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: muted, color: bg, padding: "12px 28px", borderRadius: "50px", fontSize: "12px", letterSpacing: "2px", textTransform: "uppercase", textDecoration: "none", fontWeight: 600, fontFamily: "'Outfit', sans-serif" }}>
+              Open in Maps
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* CSS */}
       <style>{`
