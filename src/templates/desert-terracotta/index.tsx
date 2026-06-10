@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import type { TemplateProps } from "@/templates/types";
 
+// ═══════════════════════════════════════════════════════════
+// PARADIGM 3: EARTHY MINIMALIST
+// Organic shapes, archways, soft floating elements, warm ambient glow
+// ═══════════════════════════════════════════════════════════
+
 /* ─── Scratch-to-Reveal Component ─── */
-function ScratchToReveal({ dateText }: { dateText: string }) {
+function ScratchToReveal({ dateText, bg, text, muted, subtle }: any) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const [isScratching, setIsScratching] = useState(false);
@@ -15,41 +21,47 @@ function ScratchToReveal({ dateText }: { dateText: string }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     ctx.scale(dpr, dpr);
+    
+    // Soft gradient scratch layer
+    const grad = ctx.createLinearGradient(0, 0, 0, rect.height);
+    grad.addColorStop(0, subtle);
+    grad.addColorStop(1, muted);
+    ctx.fillStyle = grad;
+    
+    // Arch shape for scratch mask
+    ctx.beginPath();
+    ctx.moveTo(0, rect.height);
+    ctx.lineTo(0, rect.width / 2);
+    ctx.arc(rect.width / 2, rect.width / 2, rect.width / 2, Math.PI, 0);
+    ctx.lineTo(rect.width, rect.height);
+    ctx.closePath();
+    ctx.fill();
 
-    ctx.fillStyle = "#8B5A2B";
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    ctx.fillStyle = "#FDFBF7";
-    ctx.font = `12px sans-serif`;
+    ctx.fillStyle = bg;
+    ctx.font = "12px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("✨ Scratch ✨", rect.width / 2, rect.height / 2 + 4);
-  }, []);
+    ctx.fillText("Scratch to reveal", rect.width / 2, rect.height / 2 + 10);
+  }, [bg, muted, subtle]);
 
   const scratch = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas || isRevealed) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.arc(x, y, 35, 0, Math.PI * 2);
     ctx.fill();
-
-    scratchPercent.current += 0.8;
-    if (scratchPercent.current > 40) {
-      setIsRevealed(true);
-    }
+    scratchPercent.current += 2;
+    if (scratchPercent.current > 60) setIsRevealed(true);
   }, [isRevealed]);
 
   const handleMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
@@ -59,31 +71,31 @@ function ScratchToReveal({ dateText }: { dateText: string }) {
   }, [isScratching, scratch]);
 
   return (
-    <div style={{ position: "relative", display: "inline-block", borderRadius: "16px", overflow: "hidden", border: `1px solid ${"#8B5A2B"}40` }}>
-      <div style={{ padding: "24px 48px", background: "#F5F1E6", textAlign: "center" }}>
-        <span style={{ fontSize: "12px", letterSpacing: "3px", color: "#8B5A2B", textTransform: "uppercase" }}>Save The Date</span>
-        <div style={{ fontSize: "28px", fontWeight: 600, color: "#5C4033", marginTop: "8px" }}>{dateText}</div>
-        {isRevealed && <div style={{ fontSize: "20px", marginTop: "4px" }}>🎉</div>}
+    <div style={{ position: "relative", display: "inline-block", width: "300px", height: "380px", overflow: "hidden" }}>
+      {/* The Revealed Arch */}
+      <div style={{ position: "absolute", inset: 0, background: subtle, borderRadius: "150px 150px 0 0", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px" }}>
+        <span style={{ fontSize: "11px", letterSpacing: "3px", color: muted, textTransform: "uppercase", marginBottom: "16px", fontFamily: "'Outfit', sans-serif" }}>Save The Date</span>
+        <div style={{ fontSize: "36px", fontWeight: 400, color: text, textAlign: "center", lineHeight: 1.2 }}>{dateText}</div>
+        {isRevealed && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ marginTop: "24px", fontSize: "24px", color: muted }}>✦</motion.div>}
       </div>
-      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "grab", opacity: isRevealed ? 0 : 1, transition: "opacity 0.8s ease", touchAction: "none" }} onMouseDown={() => setIsScratching(true)} onMouseUp={() => setIsScratching(false)} onMouseLeave={() => setIsScratching(false)} onMouseMove={handleMove} onTouchStart={() => setIsScratching(true)} onTouchEnd={() => setIsScratching(false)} onTouchMove={handleMove} />
+      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "grab", opacity: isRevealed ? 0 : 1, transition: "opacity 1.5s ease", touchAction: "none" }} onMouseDown={() => setIsScratching(true)} onMouseUp={() => setIsScratching(false)} onMouseLeave={() => setIsScratching(false)} onMouseMove={handleMove} onTouchStart={() => setIsScratching(true)} onTouchEnd={() => setIsScratching(false)} onTouchMove={handleMove} />
     </div>
   );
 }
 
 /* ─── Countdown Component ─── */
-function CountdownTimer({ targetDate }: { targetDate: Date }) {
+function CountdownTimer({ targetDate, text, muted, subtle, bg }: any) {
   const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
     const update = () => {
-      const now = new Date().getTime();
-      const diff = targetDate.getTime() - now;
+      const diff = targetDate.getTime() - Date.now();
       if (diff <= 0) return;
       setTime({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((diff / (1000 * 60)) % 60),
-        seconds: Math.floor((diff / 1000) % 60),
+        days: Math.floor(diff / 864e5),
+        hours: Math.floor((diff / 36e5) % 24),
+        minutes: Math.floor((diff / 6e4) % 60),
+        seconds: Math.floor((diff / 1e3) % 60),
       });
     };
     update();
@@ -100,17 +112,24 @@ function CountdownTimer({ targetDate }: { targetDate: Date }) {
 
   return (
     <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-      {units.map((u) => (
-        <div key={u.label} style={{ background: "#F5F1E6", borderRadius: "16px", padding: "20px 16px", minWidth: "72px", textAlign: "center", border: `1px solid ${"#8B5A2B"}40` }}>
-          <div style={{ fontSize: "32px", fontWeight: 700, color: "#5C4033", lineHeight: 1 }}>{u.value.toString().padStart(2, "0")}</div>
-          <div style={{ fontSize: "9px", letterSpacing: "2px", color: "#8B5A2B", textTransform: "uppercase", marginTop: "6px" }}>{u.label}</div>
-        </div>
+      {units.map((u, i) => (
+        <motion.div 
+          key={u.label} 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.1, duration: 1 }}
+          viewport={{ once: true }}
+          style={{ background: subtle, borderRadius: "50px 50px 0 0", padding: "32px 16px 24px", minWidth: "80px", textAlign: "center" }}
+        >
+          <div style={{ fontSize: "36px", fontWeight: 400, color: text, lineHeight: 1 }}>{u.value.toString().padStart(2, "0")}</div>
+          <div style={{ fontSize: "10px", letterSpacing: "2px", color: muted, textTransform: "uppercase", marginTop: "16px", fontFamily: "'Outfit', sans-serif" }}>{u.label}</div>
+        </motion.div>
       ))}
     </div>
   );
 }
 
-export default function DesertTerracottaTemplate({
+export default function Template({
   brideName,
   groomName,
   weddingDate,
@@ -129,135 +148,136 @@ export default function DesertTerracottaTemplate({
   useEffect(() => { setMounted(true); }, []);
 
   const text = "#5C4033";
-  const muted = "#8B5A2B";
-  const subtle = "#F5F1E6";
+  const muted = "#B06B49";
+  const subtle = "#F2E8DB";
   const bg = "#FDFBF7";
 
   return (
     <div style={{ fontFamily: "'Playfair Display', serif", background: bg, color: text, minHeight: "100vh", overflowX: "hidden" }}>
-      {/* HERO SECTION */}
-      <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        <div className="" style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "url('/templates/desert-terracotta/hero-bg.png')",
-          backgroundSize: "cover", backgroundPosition: "center", opacity: 0.4, zIndex: 0
-        }} />
-        <div className="sunbeam" style={{ position: "absolute", top: "-20%", left: "-10%", width: "150%", height: "150%", background: "radial-gradient(circle, rgba(210,180,140,0.4) 0%, transparent 60%)", zIndex: 0 }} />
+      
+      {/* Particles/Effects */}
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
         
+      </div>
+
+      {/* EARTHY MINIMAL HERO */}
+      <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 24px", zIndex: 10 }}>
         
-        <div style={{
-          position: "relative", zIndex: 10, textAlign: "center", padding: "40px 24px",
-          opacity: mounted ? 1 : 0, transform: mounted ? "translateY(0)" : "translateY(20px)",
-          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1)",
-          background: "rgba(255,255,255,0.5)",
-          backdropFilter: "blur(10px)", borderRadius: "20px"
+        <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.5, ease: "easeOut" }} style={{
+          width: "100%", maxWidth: "400px", aspectRatio: "3/4", borderRadius: "200px 200px 0 0", overflow: "hidden", position: "relative",
+          boxShadow: `0 40px 80px ${subtle}`, marginBottom: "40px"
         }}>
-          <div style={{ fontSize: "12px", letterSpacing: "6px", color: muted, textTransform: "uppercase", marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>
-            Celebrate With Us
-          </div>
+          <div style={{
+            position: "absolute", inset: 0,
+            backgroundImage: "url('/templates/desert-terracotta/hero-bg.png')",
+            backgroundSize: "cover", backgroundPosition: "center",
+          }} />
+          <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 0%, ${bg} 100%)` }} />
+        </motion.div>
 
-          <h1 className="" style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 400, lineHeight: 1, color: text, margin: 0 }}>
+        <div style={{ textAlign: "center", position: "relative" }}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 1 }} style={{ fontSize: "11px", letterSpacing: "6px", color: muted, textTransform: "uppercase", marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>
+            Join us in celebration
+          </motion.div>
+
+          <motion.h1 className="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8, duration: 1 }} style={{ fontSize: "clamp(48px, 12vw, 80px)", fontWeight: 400, lineHeight: 1, color: text, margin: 0 }}>
             {brideName || "Bride"}
-          </h1>
-          <div style={{ fontSize: "20px", color: muted, margin: "16px 0", letterSpacing: "4px", fontStyle: "italic" }}>&amp;</div>
-          <h1 className="" style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 400, lineHeight: 1, color: text, margin: 0 }}>
+          </motion.h1>
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1, duration: 0.5 }} style={{ fontSize: "20px", color: muted, margin: "12px 0", fontStyle: "italic" }}>
+            and
+          </motion.div>
+          <motion.h1 className="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 1 }} style={{ fontSize: "clamp(48px, 12vw, 80px)", fontWeight: 400, lineHeight: 1, color: text, margin: 0 }}>
             {groomName || "Groom"}
-          </h1>
+          </motion.h1>
 
-          <div style={{ width: "60px", height: "1px", background: muted, margin: "32px auto" }} />
-
-          <div style={{ fontSize: "14px", letterSpacing: "4px", color: text, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif" }}>
-            {dateFormatted}
-          </div>
-          <div style={{ marginTop: "8px", fontSize: "12px", color: muted, fontFamily: "'Outfit', sans-serif" }}>
-            {venue || "Wedding Venue"}{venueCity ? ` · ${venueCity}` : ""}
-          </div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 1 }}>
+            <div style={{ width: "40px", height: "1px", background: muted, margin: "32px auto" }} />
+            <div style={{ fontSize: "14px", letterSpacing: "4px", color: text, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif" }}>
+              {dateFormatted}
+            </div>
+            <div style={{ marginTop: "8px", fontSize: "12px", color: muted, fontFamily: "'Outfit', sans-serif" }}>
+              {venue || "Wedding Venue"}{venueCity ? ` · ${venueCity}` : ""}
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* SCRATCH TO REVEAL DATE */}
-      <section style={{ padding: "80px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Big Day</div>
-        <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 32px 0" }}>Scratch to Reveal</h2>
-        <ScratchToReveal dateText={`${dayNumber} ${monthName} ${yearStr}`} />
+      {/* ORGANIC SCRATCH REVEAL */}
+      <section style={{ padding: "120px 24px", textAlign: "center", position: "relative", zIndex: 10 }}>
+        <motion.div initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1 }}>
+          <div style={{ fontSize: "11px", letterSpacing: "5px", color: muted, textTransform: "uppercase", marginBottom: "16px", fontFamily: "'Outfit', sans-serif" }}>Save the Date</div>
+          <h2 className="" style={{ fontSize: "clamp(32px, 6vw, 48px)", fontWeight: 400, color: text, margin: "0 0 48px 0" }}>Scratch to Reveal</h2>
+          <ScratchToReveal dateText={`${dayNumber} ${monthName}\n${yearStr}`} bg={bg} text={text} muted={muted} subtle={subtle} />
+        </motion.div>
       </section>
 
-      {/* COUNTDOWN */}
-      <section style={{ padding: "80px 24px", textAlign: "center", background: subtle }}>
-        <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Every Moment</div>
-        <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 40px 0" }}>Until We Say I Do</h2>
-        <CountdownTimer targetDate={parsedDate} />
+      {/* ORGANIC COUNTDOWN */}
+      <section style={{ padding: "80px 24px 120px", textAlign: "center", position: "relative", zIndex: 10 }}>
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 1 }}>
+          <div style={{ fontSize: "11px", letterSpacing: "5px", color: muted, textTransform: "uppercase", marginBottom: "16px", fontFamily: "'Outfit', sans-serif" }}>Counting Down</div>
+          <h2 className="" style={{ fontSize: "clamp(32px, 6vw, 48px)", fontWeight: 400, color: text, margin: "0 0 56px 0" }}>To Our Forever</h2>
+          <CountdownTimer targetDate={parsedDate} text={text} muted={muted} subtle={subtle} bg={bg} />
+        </motion.div>
       </section>
 
-      {/* EVENTS GRID */}
+      {/* ASYMMETRICAL EVENTS */}
       {events && events.length > 0 && (
-        <section style={{ padding: "100px 24px" }}>
-          <div style={{ maxWidth: "700px", margin: "0 auto" }}>
-            <div style={{ textAlign: "center", marginBottom: "48px" }}>
-              <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Schedule</div>
-              <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 400, color: text, margin: 0 }}>Wedding Events</h2>
-            </div>
+        <section style={{ padding: "120px 24px", background: subtle, position: "relative", zIndex: 10 }}>
+          <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+            <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ textAlign: "center", marginBottom: "80px" }}>
+              <div style={{ fontSize: "11px", letterSpacing: "5px", color: muted, textTransform: "uppercase", marginBottom: "16px", fontFamily: "'Outfit', sans-serif" }}>Celebrations</div>
+              <h2 className="" style={{ fontSize: "clamp(32px, 6vw, 48px)", fontWeight: 400, color: text, margin: 0 }}>Wedding Events</h2>
+            </motion.div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "64px" }}>
               {events.map((event, i) => (
-                <div key={i} style={{
-                  background: subtle,
-                  borderRadius: "12px",
-                  padding: "28px",
-                  border: `1px solid ${muted}40`,
-                }}>
-                  <h3 style={{ fontSize: "20px", fontWeight: 600, color: text, margin: "0 0 12px 0" }}>{event.name}</h3>
-                  <div style={{ fontSize: "13px", color: text, lineHeight: 1.8, fontFamily: "'Outfit', sans-serif" }}>
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, y: 40 }} 
+                  whileInView={{ opacity: 1, y: 0 }} 
+                  viewport={{ once: true }} 
+                  transition={{ delay: 0.1, duration: 0.8 }}
+                  style={{
+                    display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center",
+                    background: bg, padding: "48px 32px", borderRadius: i % 2 === 0 ? "100px 100px 0 0" : "0 0 100px 100px",
+                    maxWidth: "500px", margin: i % 2 === 0 ? "0 auto 0 0" : "0 0 0 auto",
+                    border: `1px solid ${muted}20`
+                  }}>
+                  <div style={{ fontSize: "24px", color: muted, marginBottom: "16px" }}>✦</div>
+                  <h3 style={{ fontSize: "24px", fontWeight: 400, color: text, margin: "0 0 16px 0" }}>{event.name}</h3>
+                  <div style={{ width: "30px", height: "1px", background: muted, margin: "0 auto 16px" }} />
+                  <div style={{ fontSize: "14px", color: text, lineHeight: 1.8, fontFamily: "'Outfit', sans-serif" }}>
                     {event.date && <div>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>}
                     {event.time && <div>{event.time}</div>}
-                    {event.venue && <div>{event.venue}</div>}
+                    {event.venue && <div style={{ marginTop: "8px" }}>{event.venue}</div>}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* DRESS CODE */}
-      {events && events.some(e => e.dresscode) && (
-        <section style={{ padding: "80px 24px", textAlign: "center", background: subtle }}>
-          <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>What To Wear</div>
-          <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 40px 0" }}>Dress Code</h2>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", justifyContent: "center", maxWidth: "600px", margin: "0 auto" }}>
-            {events.filter(e => e.dresscode).map((event, i) => (
-              <div key={i} style={{ background: bg, borderRadius: "16px", padding: "24px", minWidth: "140px", flex: "1 1 140px", maxWidth: "200px", border: `1px solid ${muted}40` }}>
-                <div style={{ fontSize: "14px", fontWeight: 600, color: text, marginBottom: "4px" }}>{event.name}</div>
-                <div style={{ fontSize: "12px", color: muted, fontStyle: "italic", fontFamily: "'Outfit', sans-serif" }}>{event.dresscode}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* ORGANIC VENUE */}
+      <section style={{ padding: "120px 24px", textAlign: "center", position: "relative", zIndex: 10 }}>
+        <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1 }} style={{ maxWidth: "500px", margin: "0 auto" }}>
+          <div style={{ fontSize: "11px", letterSpacing: "5px", color: muted, textTransform: "uppercase", marginBottom: "16px", fontFamily: "'Outfit', sans-serif" }}>The Venue</div>
+          <h2 className="" style={{ fontSize: "clamp(32px, 6vw, 48px)", fontWeight: 400, color: text, margin: "0 0 16px 0" }}>{venue || "Wedding Venue"}</h2>
+          {venueCity && <div style={{ fontSize: "16px", color: muted, marginBottom: "48px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
 
-      {/* VENUE / MAP */}
-      <section style={{ padding: "80px 24px", textAlign: "center" }}>
-        <div style={{ maxWidth: "500px", margin: "0 auto" }}>
-          <div style={{ fontSize: "10px", letterSpacing: "4px", color: muted, textTransform: "uppercase", marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Venue</div>
-          <h2 style={{ fontSize: "clamp(28px, 6vw, 40px)", fontWeight: 400, color: text, margin: "0 0 12px 0" }}>{venue || "Wedding Venue"}</h2>
-          {venueCity && <div style={{ fontSize: "14px", color: muted, marginBottom: "32px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
-
-          <div style={{ background: subtle, borderRadius: "20px", padding: "32px", border: `1px solid ${muted}40` }}>
-            <div style={{ fontSize: "48px", marginBottom: "16px" }}>📍</div>
-            <div style={{ fontSize: "16px", fontWeight: 600, color: text, marginBottom: "8px" }}>{venue || "Wedding Venue"}</div>
-            {venueCity && <div style={{ fontSize: "13px", color: muted, marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
-
-            <a href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: muted, color: bg, padding: "12px 28px", borderRadius: "50px", fontSize: "12px", letterSpacing: "2px", textTransform: "uppercase", textDecoration: "none", fontWeight: 600, fontFamily: "'Outfit', sans-serif" }}>
+          <div style={{ background: subtle, borderRadius: "50%", width: "240px", height: "240px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", margin: "0 auto", border: `1px solid ${muted}30` }}>
+            <div style={{ fontSize: "32px", marginBottom: "16px" }}>📍</div>
+            <a href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", borderBottom: `1px solid ${text}`, color: text, paddingBottom: "4px", fontSize: "12px", letterSpacing: "2px", textTransform: "uppercase", textDecoration: "none", fontFamily: "'Outfit', sans-serif" }}>
               Open in Maps
             </a>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* CSS */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:ital,wght@0,300;0,400;1,300&family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
-        @keyframes rotate-sunbeam { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } } .sunbeam { animation: rotate-sunbeam 60s linear infinite; }
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Outfit:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+        
       `}</style>
     </div>
   );
