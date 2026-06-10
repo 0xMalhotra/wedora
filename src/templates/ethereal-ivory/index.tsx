@@ -1,123 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import type { TemplateProps } from "@/templates/types";
 
 // ═══════════════════════════════════════════════════════════
-// Ethereal Ivory — Minimalist Modern Luxury Wedding Invitation
-// Features: Clean typography, Scratch-to-reveal, Countdown,
-//           Events Grid, Venue+Maps, Dress Code
+// Ethereal Ivory — Vogue Editorial Luxury Template
+// Features: Real paper texture, Gold foil stamping, Infinite marquee,
+//           Asymmetrical layout, Cinematic Framer Motion reveals.
 // ═══════════════════════════════════════════════════════════
 
-/* ─── Scratch Card (Marble Style) ─── */
-function ScratchCard({ dateText }: { dateText: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isRevealed, setIsRevealed] = useState(false);
-  const [isScratching, setIsScratching] = useState(false);
-  const scratchPercent = useRef(0);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
-
-    // Brushed marble overlay
-    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-    grad.addColorStop(0, "#D5CFC5");
-    grad.addColorStop(0.3, "#C9C2B8");
-    grad.addColorStop(0.6, "#BEB7AD");
-    grad.addColorStop(1, "#D0C9BF");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    // Subtle grain texture lines
-    ctx.strokeStyle = "rgba(255,255,255,0.15)";
-    ctx.lineWidth = 0.5;
-    for (let i = 0; i < 20; i++) {
-      const y = Math.random() * rect.height;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(rect.width, y + (Math.random() - 0.5) * 10);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.font = "11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Scratch to reveal →", rect.width / 2, rect.height / 2 + 4);
-  }, []);
-
-  const scratch = useCallback((clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas || isRevealed) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath();
-    ctx.arc(x, y, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    scratchPercent.current += 0.9;
-    if (scratchPercent.current > 35) setIsRevealed(true);
-  }, [isRevealed]);
-
-  const handleMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (!isScratching) return;
-    const point = "touches" in e ? e.touches[0] : e;
-    scratch(point.clientX, point.clientY);
-  }, [isScratching, scratch]);
-
-  return (
-    <div style={{ position: "relative", display: "inline-block", borderRadius: "12px", overflow: "hidden", boxShadow: "0 2px 20px rgba(0,0,0,0.06)" }}>
-      <div style={{
-        padding: "28px 56px",
-        background: "#FAFAF7",
-        textAlign: "center",
-        fontFamily: "'Outfit', sans-serif",
-      }}>
-        <span style={{ fontSize: "10px", letterSpacing: "4px", color: "#A09080", textTransform: "uppercase" as const }}>Save The Date</span>
-        <div style={{ fontSize: "28px", fontWeight: 300, color: "#2C2C2C", marginTop: "8px", fontFamily: "'Cormorant Garamond', serif" }}>{dateText}</div>
-        {isRevealed && <div style={{ fontSize: "14px", marginTop: "6px", color: "#A09080" }}>We can&apos;t wait!</div>}
-      </div>
-
-      <canvas
-        ref={canvasRef}
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          cursor: "grab",
-          opacity: isRevealed ? 0 : 1,
-          transition: "opacity 0.6s ease",
-          touchAction: "none",
-        }}
-        onMouseDown={() => setIsScratching(true)}
-        onMouseUp={() => setIsScratching(false)}
-        onMouseLeave={() => setIsScratching(false)}
-        onMouseMove={handleMove}
-        onTouchStart={() => setIsScratching(true)}
-        onTouchEnd={() => setIsScratching(false)}
-        onTouchMove={handleMove}
-      />
-    </div>
-  );
-}
-
-/* ─── Countdown (Typography-focused) ─── */
 function CountdownTimer({ targetDate }: { targetDate: Date }) {
   const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
@@ -138,32 +30,26 @@ function CountdownTimer({ targetDate }: { targetDate: Date }) {
   }, [targetDate]);
 
   return (
-    <div style={{ display: "flex", gap: "24px", justifyContent: "center", alignItems: "baseline", flexWrap: "wrap" as const }}>
+    <div style={{ display: "flex", gap: "32px", alignItems: "baseline", flexWrap: "wrap", marginTop: "24px" }}>
       {[
         { label: "Days", value: time.days },
         { label: "Hours", value: time.hours },
-        { label: "Min", value: time.minutes },
-        { label: "Sec", value: time.seconds },
-      ].map((u, i, arr) => (
-        <div key={u.label} style={{ display: "flex", alignItems: "baseline", gap: "24px" }}>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "48px", fontWeight: 300, color: "#2C2C2C", lineHeight: 1 }}>
-              {u.value.toString().padStart(2, "0")}
-            </div>
-            <div style={{ fontSize: "9px", letterSpacing: "3px", color: "#A09080", textTransform: "uppercase" as const, marginTop: "4px" }}>
-              {u.label}
-            </div>
+        { label: "Mins", value: time.minutes },
+        { label: "Secs", value: time.seconds },
+      ].map((u, i) => (
+        <div key={u.label} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "40px", fontWeight: 300, color: "#1A1A1A", lineHeight: 1 }}>
+            {u.value.toString().padStart(2, "0")}
           </div>
-          {i < arr.length - 1 && (
-            <span style={{ fontSize: "32px", color: "#D5CFC5", fontWeight: 200, lineHeight: 1 }}>:</span>
-          )}
+          <div style={{ fontSize: "10px", letterSpacing: "4px", color: "#8C837A", textTransform: "uppercase", fontFamily: "'Outfit', sans-serif" }}>
+            {u.label}
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
-/* ─── Main Template ─── */
 export default function EtherealIvoryTemplate({
   brideName,
   groomName,
@@ -184,146 +70,162 @@ export default function EtherealIvoryTemplate({
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const text = "#2C2C2C";
-  const muted = "#A09080";
-  const subtle = "#D5CFC5";
+  const { scrollYProgress } = useScroll();
+  const yParallax = useTransform(scrollYProgress, [0, 1], [0, -150]);
+
+  const text = "#1A1A1A";
+  const muted = "#8C837A";
+  const subtle = "#D4CFC7";
 
   return (
-    <div style={{ fontFamily: "'Cormorant Garamond', serif", background: "#FAFAF7", color: text, minHeight: "100vh", overflowX: "hidden" as const }}>
+    <div style={{ fontFamily: "'Cormorant Garamond', serif", background: "#F4F3EF", color: text, minHeight: "100vh", overflowX: "hidden", position: "relative" }}>
+      
+      {/* GLOBAL PAPER TEXTURE OVERLAY */}
+      <div className="paper-texture" />
 
-      {/* ═══ HERO SECTION ═══ */}
-      <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        {/* Decorative watercolor accent */}
-        <div style={{
-          position: "absolute",
-          right: "-10%",
-          top: "-5%",
-          width: "60%",
-          height: "70%",
-          backgroundImage: "url('/templates/ethereal-ivory/hero-bg.png')",
-          backgroundSize: "contain",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "center",
-          opacity: 0.25,
-          filter: "saturate(0.7)",
-        }} />
+      {/* ═══ HERO SECTION (VOGUE EDITORIAL) ═══ */}
+      <section style={{ position: "relative", minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", padding: "40px 24px" }}>
+        
+        {/* Subtle geometric border */}
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.5, ease: "easeOut" }}
+          style={{ position: "absolute", inset: "24px", border: `1px solid ${subtle}`, pointerEvents: "none", zIndex: 1 }} 
+        />
 
-        <div style={{
-          position: "relative",
-          zIndex: 10,
-          textAlign: "center",
-          padding: "40px 24px",
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? "translateY(0)" : "translateY(20px)",
-          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}>
-          <div style={{ fontSize: "10px", letterSpacing: "6px", color: muted, textTransform: "uppercase" as const, marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>
-            We&apos;re Getting Married
+        <div style={{ position: "relative", zIndex: 10, maxWidth: "1200px", margin: "0 auto", width: "100%" }}>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }} transition={{ duration: 1, delay: 0.2 }}
+            style={{ fontSize: "11px", letterSpacing: "8px", color: muted, textTransform: "uppercase", marginBottom: "40px", fontFamily: "'Outfit', sans-serif" }}
+          >
+            The Wedding Of
+          </motion.div>
+
+          <div style={{ position: "relative" }}>
+            <motion.h1 
+              initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.2, delay: 0.4 }}
+              style={{ fontSize: "clamp(60px, 16vw, 140px)", fontWeight: 300, lineHeight: 0.8, color: text, margin: 0, position: "relative", zIndex: 2 }}
+            >
+              {brideName || "Bride"}
+            </motion.h1>
+            
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.5, delay: 0.8 }}
+              className="gold-foil"
+              style={{ fontSize: "clamp(80px, 20vw, 180px)", fontWeight: 300, position: "absolute", top: "20%", left: "10%", zIndex: 1, opacity: 0.15, fontStyle: "italic" }}
+            >
+              &amp;
+            </motion.div>
+
+            <motion.h1 
+              initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.2, delay: 0.6 }}
+              style={{ fontSize: "clamp(60px, 16vw, 140px)", fontWeight: 300, lineHeight: 0.8, color: text, margin: 0, textAlign: "right", paddingRight: "10%", position: "relative", zIndex: 2 }}
+            >
+              {groomName || "Groom"}
+            </motion.h1>
           </div>
 
-          <h1 style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 300, lineHeight: 1, color: text, margin: 0 }}>
-            {groomName || "Groom"}
-          </h1>
-          <div style={{ fontSize: "14px", color: subtle, margin: "12px 0", letterSpacing: "6px", textTransform: "uppercase" as const, fontFamily: "'Outfit', sans-serif" }}>and</div>
-          <h1 style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 300, lineHeight: 1, color: text, margin: 0 }}>
-            {brideName || "Bride"}
-          </h1>
+          <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.5, delay: 1 }}
+            style={{ marginTop: "80px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderTop: `1px solid ${subtle}`, paddingTop: "24px" }}
+          >
+            <div style={{ fontSize: "12px", letterSpacing: "4px", color: text, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif" }}>
+              {dateFormatted}
+            </div>
+            <div style={{ fontSize: "12px", letterSpacing: "2px", color: muted, fontFamily: "'Outfit', sans-serif", textAlign: "right" }}>
+              {venueCity || "Wedding Venue"}
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
-          {/* Thin decorative line */}
-          <div style={{ width: "60px", height: "1px", background: subtle, margin: "32px auto" }} />
-
-          <div style={{ fontSize: "12px", letterSpacing: "4px", color: muted, textTransform: "uppercase" as const, fontFamily: "'Outfit', sans-serif" }}>
-            {dateFormatted}
-          </div>
-          <div style={{ marginTop: "6px", fontSize: "12px", color: `${muted}99`, fontFamily: "'Outfit', sans-serif" }}>
-            {venue || "Wedding Venue"}{venueCity ? ` · ${venueCity}` : ""}
-          </div>
-
-          <div className="ivory-bounce" style={{ marginTop: "56px", opacity: 0.3 }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={muted} strokeWidth="1"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+      {/* ═══ INFINITE MARQUEE ═══ */}
+      <section style={{ padding: "60px 0", borderTop: `1px solid ${subtle}`, borderBottom: `1px solid ${subtle}`, background: "#EAE7DF", overflow: "hidden" }}>
+        <div className="marquee-container" style={{ display: "flex", whiteSpace: "nowrap", width: "100%" }}>
+          <div className="marquee-content" style={{ display: "inline-block" }}>
+            <span style={{ fontSize: "14px", letterSpacing: "12px", color: muted, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginRight: "50px" }}>
+              {brideName} &amp; {groomName} • THE WEDDING CELEBRATION • {dateFormatted} •
+            </span>
+            <span style={{ fontSize: "14px", letterSpacing: "12px", color: muted, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginRight: "50px" }}>
+              {brideName} &amp; {groomName} • THE WEDDING CELEBRATION • {dateFormatted} •
+            </span>
           </div>
         </div>
       </section>
 
-      {/* ═══ SCRATCH TO REVEAL ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center", position: "relative", zIndex: 20 }}>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        >
-          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
-          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Date</div>
-          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 36px 0" }}>Scratch to Reveal</h2>
-          <ScratchCard dateText={`${dayNumber} ${monthName} ${yearStr}`} />
-        </motion.div>
+      {/* ═══ EDITORIAL INTRO ═══ */}
+      <section style={{ padding: "140px 24px", position: "relative" }}>
+        <div style={{ maxWidth: "800px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 2fr", gap: "60px", alignItems: "center" }}>
+          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 1 }}>
+            <div style={{ fontSize: "10px", letterSpacing: "6px", color: muted, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginBottom: "24px" }}>The Beginning</div>
+            <div className="gold-foil" style={{ fontSize: "48px", lineHeight: 1 }}>Two Souls, One Journey</div>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 1, delay: 0.2 }}>
+            <p style={{ fontSize: "20px", color: text, lineHeight: 1.8, fontWeight: 300, margin: 0 }}>
+              We cordially invite you to join us in witnessing the union of our lives. Surrounded by those we cherish most, we will exchange our vows and begin our forever.
+            </p>
+            {brideParentsNames && groomParentsNames && (
+              <p style={{ fontSize: "14px", color: muted, marginTop: "32px", fontStyle: "italic" }}>
+                With blessings from<br/>
+                {brideParentsNames} &amp; {groomParentsNames}
+              </p>
+            )}
+          </motion.div>
+        </div>
       </section>
 
-      {/* ═══ COUNTDOWN ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+      {/* ═══ COUNTDOWN (ASYMMETRICAL) ═══ */}
+      <section style={{ padding: "100px 24px", background: "#EAE7DF", position: "relative" }}>
+        <motion.div 
+          initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1 }}
+          style={{ maxWidth: "1000px", margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "60px" }}
         >
-          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Down</div>
-          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>To Our Forever</h2>
+          <div>
+            <div style={{ fontSize: "10px", letterSpacing: "6px", color: muted, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginBottom: "16px" }}>The Countdown</div>
+            <h2 style={{ fontSize: "40px", fontWeight: 300, margin: 0, color: text }}>Anticipation<br/>Builds</h2>
+          </div>
           <CountdownTimer targetDate={parsedDate} />
         </motion.div>
       </section>
 
-      {/* ═══ EVENTS GRID ═══ */}
+      {/* ═══ EVENTS (MASONRY EDITORIAL) ═══ */}
       {events && events.length > 0 && (
-        <section style={{ padding: "100px 24px" }}>
-          <div style={{ maxWidth: "700px", margin: "0 auto" }}>
-            <div style={{ textAlign: "center", marginBottom: "48px" }}>
-              <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
-              <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Schedule</div>
-              <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: 0 }}>Wedding Events</h2>
-            </div>
+        <section style={{ padding: "140px 24px" }}>
+          <div style={{ maxWidth: "1000px", margin: "0 auto" }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+              <div style={{ fontSize: "10px", letterSpacing: "6px", color: muted, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginBottom: "16px" }}>Itinerary</div>
+              <h2 className="gold-foil" style={{ fontSize: "56px", fontWeight: 300, margin: "0 0 80px 0" }}>The Celebrations</h2>
+            </motion.div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "40px" }}>
               {events.map((event, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 40 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.6, delay: i * 0.1 }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.8, delay: i * 0.2 }}
                   style={{
-                    background: "#FFFFFF",
-                    borderRadius: "12px",
-                    padding: "28px",
-                    border: `1px solid ${subtle}40`,
-                    transition: "box-shadow 0.3s ease",
+                    padding: "40px",
+                    border: `1px solid ${subtle}`,
+                    position: "relative",
+                    background: "rgba(255,255,255,0.4)",
+                    backdropFilter: "blur(10px)",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
-                    <h3 style={{ fontSize: "20px", fontWeight: 500, color: text, margin: 0 }}>{event.name}</h3>
-                    {event.dresscode && (
-                      <span style={{
-                        fontSize: "9px",
-                        letterSpacing: "2px",
-                        color: muted,
-                        textTransform: "uppercase" as const,
-                        background: "#F5F4F0",
-                        padding: "4px 10px",
-                        borderRadius: "20px",
-                        fontFamily: "'Outfit', sans-serif",
-                        whiteSpace: "nowrap" as const,
-                      }}>
-                        {event.dresscode}
-                      </span>
-                    )}
+                  <div style={{ position: "absolute", top: "-15px", left: "40px", background: "#F4F3EF", padding: "0 10px", fontSize: "12px", fontFamily: "'Outfit', sans-serif", letterSpacing: "3px", color: muted }}>
+                    0{i + 1}
                   </div>
-
-                  <div style={{ fontSize: "13px", color: muted, lineHeight: 1.8, fontFamily: "'Outfit', sans-serif" }}>
+                  <h3 style={{ fontSize: "28px", fontWeight: 400, color: text, margin: "0 0 16px 0", letterSpacing: "1px" }}>{event.name}</h3>
+                  <div style={{ fontSize: "14px", color: muted, lineHeight: 2, fontFamily: "'Outfit', sans-serif" }}>
                     {event.date && <div>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>}
                     {event.time && <div>{event.time}</div>}
                     {event.venue && <div>{event.venue}</div>}
                   </div>
+                  {event.dresscode && (
+                    <div style={{ marginTop: "24px", paddingTop: "24px", borderTop: `1px solid ${subtle}`, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase", color: text, fontFamily: "'Outfit', sans-serif" }}>
+                      Attire: <span style={{ fontStyle: "italic", color: muted }}>{event.dresscode}</span>
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -331,144 +233,79 @@ export default function EtherealIvoryTemplate({
         </section>
       )}
 
-      {/* ═══ DRESS CODE ═══ */}
-      {events && events.some(e => e.dresscode) && (
-        <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
-          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>What To Wear</div>
-          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>Dress Code</h2>
-          <div style={{ maxWidth: "500px", margin: "0 auto" }}>
-            {events.filter(e => e.dresscode).map((event, i) => (
-              <div key={i} style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "16px 0",
-                borderBottom: i < events.filter(e => e.dresscode).length - 1 ? `1px solid ${subtle}40` : "none",
-              }}>
-                <span style={{ fontSize: "16px", fontWeight: 500, color: text }}>{event.name}</span>
-                <span style={{ fontSize: "13px", color: muted, fontStyle: "italic", fontFamily: "'Outfit', sans-serif" }}>{event.dresscode}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ═══ VENUE ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center" }}>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          style={{ maxWidth: "500px", margin: "0 auto" }}
+      {/* ═══ VENUE & MAP ═══ */}
+      <section style={{ padding: "0 24px 140px 24px" }}>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.98 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 1 }}
+          style={{ maxWidth: "1000px", margin: "0 auto", background: "#1A1A1A", color: "#F4F3EF", padding: "80px 40px", textAlign: "center", position: "relative", overflow: "hidden" }}
         >
-          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
-          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Location</div>
-          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 12px 0" }}>{venue || "Wedding Venue"}</h2>
-          {venueCity && <div style={{ fontSize: "14px", color: muted, marginBottom: "36px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
+          {/* Subtle noise in black box */}
+          <div className="paper-texture" style={{ opacity: 0.1, filter: "invert(1)" }} />
+          
+          <div style={{ position: "relative", zIndex: 2 }}>
+            <div style={{ fontSize: "10px", letterSpacing: "6px", color: "#8C837A", textTransform: "uppercase", fontFamily: "'Outfit', sans-serif", marginBottom: "24px" }}>The Location</div>
+            <h2 className="gold-foil" style={{ fontSize: "clamp(36px, 8vw, 64px)", fontWeight: 300, margin: "0 0 16px 0" }}>{venue || "Wedding Venue"}</h2>
+            {venueCity && <div style={{ fontSize: "16px", color: "#D4CFC7", marginBottom: "48px", fontFamily: "'Outfit', sans-serif", fontWeight: 200, letterSpacing: "4px" }}>{venueCity}</div>}
 
-          <a
-            href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: text,
-              color: "#FAFAF7",
-              padding: "14px 32px",
-              borderRadius: "50px",
-              fontSize: "11px",
-              letterSpacing: "3px",
-              textTransform: "uppercase" as const,
-              textDecoration: "none",
-              fontWeight: 500,
-              fontFamily: "'Outfit', sans-serif",
-              transition: "background 0.3s",
-            }}
-          >
-            Get Directions
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
+            <a
+              href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "12px",
+                border: "1px solid #D4CFC7",
+                color: "#F4F3EF",
+                padding: "16px 40px",
+                fontSize: "12px",
+                letterSpacing: "4px",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                fontFamily: "'Outfit', sans-serif",
+                transition: "all 0.4s ease",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "#F4F3EF"; e.currentTarget.style.color = "#1A1A1A"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#F4F3EF"; }}
+            >
+              View Map
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
         </motion.div>
-      </section>
-
-      {/* ═══ THE COUPLE ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
-        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Together</div>
-        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>The Couple</h2>
-
-        <div style={{ display: "flex", gap: "40px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" as const }}>
-          {/* Groom */}
-          <div style={{ textAlign: "center" }}>
-            <div style={{
-              width: "130px",
-              height: "130px",
-              borderRadius: "50%",
-              background: "#EEECE6",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: "0 auto 16px",
-              border: `2px solid ${subtle}`,
-            }}>
-              <span style={{ fontSize: "40px", color: muted, fontWeight: 300 }}>{(groomName || "G").charAt(0)}</span>
-            </div>
-            <div style={{ fontSize: "20px", fontWeight: 500, color: text }}>{groomName || "Groom"}</div>
-            {groomParentsNames && <div style={{ fontSize: "12px", color: muted, marginTop: "4px", fontFamily: "'Outfit', sans-serif" }}>Son of {groomParentsNames}</div>}
-          </div>
-
-          <div style={{ fontSize: "16px", color: subtle, fontWeight: 300 }}>&</div>
-
-          {/* Bride */}
-          <div style={{ textAlign: "center" }}>
-            <div style={{
-              width: "130px",
-              height: "130px",
-              borderRadius: "50%",
-              background: "#EEECE6",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: "0 auto 16px",
-              border: `2px solid ${subtle}`,
-            }}>
-              <span style={{ fontSize: "40px", color: muted, fontWeight: 300 }}>{(brideName || "B").charAt(0)}</span>
-            </div>
-            <div style={{ fontSize: "20px", fontWeight: 500, color: text }}>{brideName || "Bride"}</div>
-            {brideParentsNames && <div style={{ fontSize: "12px", color: muted, marginTop: "4px", fontFamily: "'Outfit', sans-serif" }}>Daughter of {brideParentsNames}</div>}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ RSVP / FOOTER ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center" }}>
-        <div style={{ maxWidth: "400px", margin: "0 auto" }}>
-          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
-          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 16px 0" }}>
-            We Would Love<br />to See You There
-          </h2>
-          <p style={{ fontSize: "14px", color: muted, lineHeight: 1.7, fontFamily: "'Outfit', sans-serif" }}>
-            Please honour us with your presence as we begin this beautiful journey together.
-          </p>
-
-          <div style={{ marginTop: "60px", fontSize: "12px", color: `${muted}66`, fontFamily: "'Outfit', sans-serif" }}>
-            Made with care by Wedora
-          </div>
-        </div>
       </section>
 
       {/* ═══ CSS ═══ */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600&display=swap');
 
-        @keyframes ivory-bounce {
-          0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-          40% { transform: translateY(-8px); }
-          60% { transform: translateY(-4px); }
+        /* Genuine fine art paper texture overlay */
+        .paper-texture {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          z-index: 0;
+          opacity: 0.4;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
-        .ivory-bounce { animation: ivory-bounce 2.5s infinite; }
+
+        /* Gold Foil Effect */
+        .gold-foil {
+          background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          text-shadow: 0 2px 10px rgba(191, 149, 63, 0.15);
+        }
+
+        /* Infinite Marquee */
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .marquee-content {
+          animation: marquee 20s linear infinite;
+        }
       `}</style>
     </div>
   );
