@@ -5,6 +5,7 @@ import WhyDigital from "@/components/landing/WhyDigital";
 import Testimonials from "@/components/landing/Testimonials";
 import FAQ from "@/components/landing/FAQ";
 import ContactSection from "@/components/landing/ContactSection";
+import Pricing from "@/components/landing/Pricing";
 
 export default function HomePage() {
   return (
@@ -13,6 +14,7 @@ export default function HomePage() {
       <FeaturedTemplates />
       <HowItWorks />
       <WhyDigital />
+      <Pricing />
       <Testimonials />
       <FAQ />
       <ContactSection />
