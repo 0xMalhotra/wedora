@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import type { TemplateProps } from "@/templates/types";
 
 // ═══════════════════════════════════════════════════════════
@@ -70,19 +71,30 @@ export default function RoyalUdaivilasTemplate({
           </div>
 
           {/* Names */}
-          <div style={namesContainerStyles}>
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, ease: "easeOut", delay: 0.5 }}
+            style={namesContainerStyles}
+          >
             <span style={namesLabelStyles}>The Wedding of</span>
             <h1 style={nameStyles}>{groomName?.toUpperCase() || "GROOM"}</h1>
             <span style={ampersandStyles}>✦</span>
             <h1 style={nameStyles}>{brideName?.toUpperCase() || "BRIDE"}</h1>
             <span style={dateTagStyles}>{shortDate}</span>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ─── Invitation Section ─── */}
       <section style={invitationSectionStyles}>
-        <div style={sectionContentStyles}>
+        <motion.div 
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 1 }}
+          style={sectionContentStyles}
+        >
           <OrnamentDivider />
           <p style={hindiLabelStyles}>शुभ विवाह</p>
           <h2 style={invitationHeadingStyles}>
@@ -114,25 +126,39 @@ export default function RoyalUdaivilasTemplate({
           </div>
 
           <OrnamentDivider />
-        </div>
+        </motion.div>
       </section>
 
       {/* ─── Events Section ─── */}
       {events && events.length > 0 && (
         <section style={eventsSectionStyles}>
           <div style={sectionContentStyles}>
-            <span style={sectionLabelStyles}>CELEBRATIONS</span>
-            <h2 style={sectionTitleStyles}>Wedding Events</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "100%" }}
+            >
+              <span style={sectionLabelStyles}>CELEBRATIONS</span>
+              <h2 style={sectionTitleStyles}>Wedding Events</h2>
+            </motion.div>
 
             <div style={eventsGridStyles}>
               {events.map((event, i) => (
-                <div key={i} style={eventCardStyles}>
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ delay: i * 0.15, duration: 0.6 }}
+                  style={eventCardStyles}
+                >
                   <h3 style={eventNameStyles}>{event.name.toUpperCase()}</h3>
                   {event.date && <span style={eventDateStyles}>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}</span>}
                   {event.time && <span style={eventTimeStyles}>{event.time}</span>}
                   {event.venue && <span style={eventVenueStyles}>{event.venue}</span>}
                   {event.dresscode && <span style={eventDresscodeStyles}>ATTIRE: {event.dresscode.toUpperCase()}</span>}
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -142,11 +168,20 @@ export default function RoyalUdaivilasTemplate({
       {/* ─── Couple Section ─── */}
       <section style={coupleSectionStyles}>
         <div style={sectionContentStyles}>
-          <span style={sectionLabelStyles}>TOGETHER FOREVER</span>
-          <h2 style={sectionTitleStyles}>The Couple</h2>
+          <motion.span 
+            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            style={sectionLabelStyles}
+          >TOGETHER FOREVER</motion.span>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            style={sectionTitleStyles}
+          >The Couple</motion.h2>
 
           <div style={couplePortraitsStyles}>
-            <div style={portraitBlockStyles}>
+            <motion.div 
+              initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
+              style={portraitBlockStyles}
+            >
               <div style={portraitFrameStyles}>
                 <div style={portraitPlaceholderStyles}>
                   <span style={portraitInitialStyles}>{(groomName || "G").charAt(0)}</span>
@@ -154,13 +189,19 @@ export default function RoyalUdaivilasTemplate({
               </div>
               <h3 style={portraitNameStyles}>{groomName || "Groom"}</h3>
               {groomParentsNames && <p style={portraitBioStyles}>Son of {groomParentsNames}</p>}
-            </div>
+            </motion.div>
 
-            <div style={coupleDividerStyles}>
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+              style={coupleDividerStyles}
+            >
               <span style={{ color: "#C9A84C", fontSize: "24px", opacity: 0.6 }}>&amp;</span>
-            </div>
+            </motion.div>
 
-            <div style={portraitBlockStyles}>
+            <motion.div 
+              initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
+              style={portraitBlockStyles}
+            >
               <div style={portraitFrameStyles}>
                 <div style={portraitPlaceholderStyles}>
                   <span style={portraitInitialStyles}>{(brideName || "B").charAt(0)}</span>
@@ -168,20 +209,23 @@ export default function RoyalUdaivilasTemplate({
               </div>
               <h3 style={portraitNameStyles}>{brideName || "Bride"}</h3>
               {brideParentsNames && <p style={portraitBioStyles}>Daughter of {brideParentsNames}</p>}
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* ─── RSVP Section ─── */}
       <section style={rsvpSectionStyles}>
-        <div style={sectionContentStyles}>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
+          style={sectionContentStyles}
+        >
           <OrnamentDivider />
           <h2 style={rsvpHeadingStyles}>
             We Would Be<br />Honoured By<br />Your Presence
           </h2>
           <p style={rsvpSubtextStyles}>Kindly confirm your gracious attendance</p>
-        </div>
+        </motion.div>
       </section>
 
       {/* ─── Countdown Section ─── */}
@@ -229,7 +273,10 @@ function CountdownSection({ weddingDate, venue, venueCity, dateFormatted, brideN
 
   return (
     <section style={countdownSectionStyles}>
-      <div style={sectionContentStyles}>
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
+        style={sectionContentStyles}
+      >
         <span style={{ ...sectionLabelStyles, color: "#E8D48B" }}>THE CELEBRATION BEGINS IN</span>
 
         <div style={timerContainerStyles}>
@@ -258,7 +305,7 @@ function CountdownSection({ weddingDate, venue, venueCity, dateFormatted, brideN
           <p style={footerTextStyles}>Made with love</p>
           <p style={footerMonogramStyles}>{(groomName || "G").charAt(0)} ♥ {(brideName || "B").charAt(0)}</p>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

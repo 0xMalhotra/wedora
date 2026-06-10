@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
 import type { TemplateProps } from "@/templates/types";
 
 // ═══════════════════════════════════════════════════════════
@@ -245,18 +246,32 @@ export default function EtherealIvoryTemplate({
       </section>
 
       {/* ═══ SCRATCH TO REVEAL ═══ */}
-      <section style={{ padding: "100px 24px", textAlign: "center" }}>
-        <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
-        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Date</div>
-        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 36px 0" }}>Scratch to Reveal</h2>
-        <ScratchCard dateText={`${dayNumber} ${monthName} ${yearStr}`} />
+      <section style={{ padding: "100px 24px", textAlign: "center", position: "relative", zIndex: 20 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
+          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Date</div>
+          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 36px 0" }}>Scratch to Reveal</h2>
+          <ScratchCard dateText={`${dayNumber} ${monthName} ${yearStr}`} />
+        </motion.div>
       </section>
 
       {/* ═══ COUNTDOWN ═══ */}
       <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
-        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Down</div>
-        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>To Our Forever</h2>
-        <CountdownTimer targetDate={parsedDate} />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        >
+          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Down</div>
+          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>To Our Forever</h2>
+          <CountdownTimer targetDate={parsedDate} />
+        </motion.div>
       </section>
 
       {/* ═══ EVENTS GRID ═══ */}
@@ -271,13 +286,20 @@ export default function EtherealIvoryTemplate({
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
               {events.map((event, i) => (
-                <div key={i} style={{
-                  background: "#FFFFFF",
-                  borderRadius: "12px",
-                  padding: "28px",
-                  border: `1px solid ${subtle}40`,
-                  transition: "box-shadow 0.3s ease",
-                }}>
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 0.6, delay: i * 0.1 }}
+                  style={{
+                    background: "#FFFFFF",
+                    borderRadius: "12px",
+                    padding: "28px",
+                    border: `1px solid ${subtle}40`,
+                    transition: "box-shadow 0.3s ease",
+                  }}
+                >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
                     <h3 style={{ fontSize: "20px", fontWeight: 500, color: text, margin: 0 }}>{event.name}</h3>
                     {event.dresscode && (
@@ -302,7 +324,7 @@ export default function EtherealIvoryTemplate({
                     {event.time && <div>{event.time}</div>}
                     {event.venue && <div>{event.venue}</div>}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -333,7 +355,13 @@ export default function EtherealIvoryTemplate({
 
       {/* ═══ VENUE ═══ */}
       <section style={{ padding: "100px 24px", textAlign: "center" }}>
-        <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          style={{ maxWidth: "500px", margin: "0 auto" }}
+        >
           <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
           <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Location</div>
           <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 12px 0" }}>{venue || "Wedding Venue"}</h2>
@@ -363,7 +391,7 @@ export default function EtherealIvoryTemplate({
             Get Directions
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
-        </div>
+        </motion.div>
       </section>
 
       {/* ═══ THE COUPLE ═══ */}
