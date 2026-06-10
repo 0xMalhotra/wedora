@@ -1,125 +1,168 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { TemplateProps } from "@/templates/types";
 
 // ═══════════════════════════════════════════════════════════
-// Ethereal Ivory — Cinematic & Romantic Masterpiece
-// Features: Falling petals/sparkles, Sweeping cursive fonts, 
-//           Romantic music player, Soft elegant fade-ins.
+// Ethereal Ivory — Minimalist Modern Luxury Wedding Invitation
+// Features: Clean typography, Scratch-to-reveal, Countdown,
+//           Events Grid, Venue+Maps, Dress Code
 // ═══════════════════════════════════════════════════════════
 
-/* ─── FALLING PETALS / SPARKLES ─── */
-function FallingPetals() {
-  const [petals, setPetals] = useState<{ id: number; left: string; duration: number; delay: number }[]>([]);
+/* ─── Scratch Card (Marble Style) ─── */
+function ScratchCard({ dateText }: { dateText: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const [isScratching, setIsScratching] = useState(false);
+  const scratchPercent = useRef(0);
 
   useEffect(() => {
-    // Generate 30 random petals
-    const newPetals = Array.from({ length: 30 }).map((_, i) => ({
-      id: i,
-      left: \`\${Math.random() * 100}%\`,
-      duration: 10 + Math.random() * 20, // 10s to 30s fall time
-      delay: Math.random() * 10,
-    }));
-    setPetals(newPetals);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Brushed marble overlay
+    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+    grad.addColorStop(0, "#D5CFC5");
+    grad.addColorStop(0.3, "#C9C2B8");
+    grad.addColorStop(0.6, "#BEB7AD");
+    grad.addColorStop(1, "#D0C9BF");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    // Subtle grain texture lines
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < 20; i++) {
+      const y = Math.random() * rect.height;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(rect.width, y + (Math.random() - 0.5) * 10);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Scratch to reveal →", rect.width / 2, rect.height / 2 + 4);
   }, []);
 
+  const scratch = useCallback((clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas || isRevealed) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    scratchPercent.current += 0.9;
+    if (scratchPercent.current > 35) setIsRevealed(true);
+  }, [isRevealed]);
+
+  const handleMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isScratching) return;
+    const point = "touches" in e ? e.touches[0] : e;
+    scratch(point.clientX, point.clientY);
+  }, [isScratching, scratch]);
+
   return (
-    <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1, overflow: "hidden" }}>
-      {petals.map((petal) => (
-        <motion.div
-          key={petal.id}
-          initial={{ y: -50, opacity: 0, rotate: 0 }}
-          animate={{
-            y: "110vh",
-            opacity: [0, 0.8, 0.8, 0],
-            rotate: 360,
-          }}
-          transition={{
-            duration: petal.duration,
-            delay: petal.delay,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          style={{
-            position: "absolute",
-            left: petal.left,
-            width: "8px",
-            height: "12px",
-            background: "rgba(255, 255, 255, 0.6)",
-            borderRadius: "50% 0 50% 0",
-            filter: "blur(1px)",
-            boxShadow: "0 0 10px rgba(255,255,255,0.4)",
-          }}
-        />
+    <div style={{ position: "relative", display: "inline-block", borderRadius: "12px", overflow: "hidden", boxShadow: "0 2px 20px rgba(0,0,0,0.06)" }}>
+      <div style={{
+        padding: "28px 56px",
+        background: "#FAFAF7",
+        textAlign: "center",
+        fontFamily: "'Outfit', sans-serif",
+      }}>
+        <span style={{ fontSize: "10px", letterSpacing: "4px", color: "#A09080", textTransform: "uppercase" as const }}>Save The Date</span>
+        <div style={{ fontSize: "28px", fontWeight: 300, color: "#2C2C2C", marginTop: "8px", fontFamily: "'Cormorant Garamond', serif" }}>{dateText}</div>
+        {isRevealed && <div style={{ fontSize: "14px", marginTop: "6px", color: "#A09080" }}>We can&apos;t wait!</div>}
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          cursor: "grab",
+          opacity: isRevealed ? 0 : 1,
+          transition: "opacity 0.6s ease",
+          touchAction: "none",
+        }}
+        onMouseDown={() => setIsScratching(true)}
+        onMouseUp={() => setIsScratching(false)}
+        onMouseLeave={() => setIsScratching(false)}
+        onMouseMove={handleMove}
+        onTouchStart={() => setIsScratching(true)}
+        onTouchEnd={() => setIsScratching(false)}
+        onTouchMove={handleMove}
+      />
+    </div>
+  );
+}
+
+/* ─── Countdown (Typography-focused) ─── */
+function CountdownTimer({ targetDate }: { targetDate: Date }) {
+  const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const update = () => {
+      const diff = targetDate.getTime() - Date.now();
+      if (diff <= 0) return;
+      setTime({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [targetDate]);
+
+  return (
+    <div style={{ display: "flex", gap: "24px", justifyContent: "center", alignItems: "baseline", flexWrap: "wrap" as const }}>
+      {[
+        { label: "Days", value: time.days },
+        { label: "Hours", value: time.hours },
+        { label: "Min", value: time.minutes },
+        { label: "Sec", value: time.seconds },
+      ].map((u, i, arr) => (
+        <div key={u.label} style={{ display: "flex", alignItems: "baseline", gap: "24px" }}>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "48px", fontWeight: 300, color: "#2C2C2C", lineHeight: 1 }}>
+              {u.value.toString().padStart(2, "0")}
+            </div>
+            <div style={{ fontSize: "9px", letterSpacing: "3px", color: "#A09080", textTransform: "uppercase" as const, marginTop: "4px" }}>
+              {u.label}
+            </div>
+          </div>
+          {i < arr.length - 1 && (
+            <span style={{ fontSize: "32px", color: "#D5CFC5", fontWeight: 200, lineHeight: 1 }}>:</span>
+          )}
+        </div>
       ))}
     </div>
   );
 }
 
-/* ─── AUDIO PLAYER ─── */
-function MusicPlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    // A beautiful royalty-free romantic piano track
-    audioRef.current = new Audio("https://cdn.pixabay.com/download/audio/2022/03/10/audio_517a26ebce.mp3?filename=romantic-piano-101140.mp3");
-    audioRef.current.loop = true;
-    audioRef.current.volume = 0.5;
-
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
-  }, []);
-
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play().catch(e => console.log("Audio play failed", e));
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  return (
-    <motion.button
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 2, duration: 1 }}
-      onClick={togglePlay}
-      style={{
-        position: "fixed",
-        bottom: "30px",
-        right: "30px",
-        zIndex: 99,
-        background: "rgba(255, 255, 255, 0.2)",
-        backdropFilter: "blur(10px)",
-        border: "1px solid rgba(255,255,255,0.5)",
-        borderRadius: "50%",
-        width: "50px",
-        height: "50px",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        cursor: "pointer",
-        color: "#6b5b56",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.05)",
-      }}
-    >
-      {isPlaying ? (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-      ) : (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style={{ marginLeft: "4px" }}><path d="M8 5v14l11-7z"/></svg>
-      )}
-    </motion.button>
-  );
-}
-
+/* ─── Main Template ─── */
 export default function EtherealIvoryTemplate({
   brideName,
   groomName,
@@ -133,178 +176,271 @@ export default function EtherealIvoryTemplate({
 }: TemplateProps) {
   const parsedDate = weddingDate ? new Date(weddingDate) : new Date();
   const dateFormatted = parsedDate.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-  
+  const dayNumber = parsedDate.getDate().toString().padStart(2, "0");
+  const monthName = parsedDate.toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
+  const yearStr = parsedDate.getFullYear().toString();
+
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const textDark = "#544641"; // Warm dark taupe/brown for romance
-  const textMuted = "#9a8c87"; // Soft muted taupe
+  const text = "#2C2C2C";
+  const muted = "#A09080";
+  const subtle = "#D5CFC5";
 
   return (
-    <div style={{ fontFamily: "'Cormorant Garamond', serif", color: textDark, minHeight: "100vh", overflowX: "hidden", position: "relative" }}>
-      
-      {/* ═══ CINEMATIC BACKGROUND ═══ */}
-      <div style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 0,
-        // Ethereal soft peach/ivory gradient
-        background: "linear-gradient(135deg, #fdfbf7 0%, #f7ece6 50%, #f0e4df 100%)",
-      }}>
-        {/* Subtle floral/silk overlay texture using CSS noise and radial gradients */}
+    <div style={{ fontFamily: "'Cormorant Garamond', serif", background: "#FAFAF7", color: text, minHeight: "100vh", overflowX: "hidden" as const }}>
+
+      {/* ═══ HERO SECTION ═══ */}
+      <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        {/* Decorative watercolor accent */}
         <div style={{
           position: "absolute",
-          inset: 0,
-          background: "radial-gradient(circle at 50% 0%, rgba(255,255,255,0.8) 0%, transparent 70%)",
+          right: "-10%",
+          top: "-5%",
+          width: "60%",
+          height: "70%",
+          backgroundImage: "url('/templates/ethereal-ivory/hero-bg.png')",
+          backgroundSize: "contain",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+          opacity: 0.25,
+          filter: "saturate(0.7)",
         }} />
+
         <div style={{
-          position: "absolute",
-          inset: 0,
-          opacity: 0.3,
-          backgroundImage: "url('https://www.transparenttextures.com/patterns/cream-paper.png')", // Elegant paper texture
-        }} />
-      </div>
-
-      <FallingPetals />
-      <MusicPlayer />
-
-      <div style={{ position: "relative", zIndex: 10 }}>
-        
-        {/* ═══ ROMANTIC HERO ═══ */}
-        <section style={{ minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: "40px 24px", textAlign: "center" }}>
-          
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }} transition={{ duration: 2, delay: 0.5, ease: "easeOut" }}
-            style={{ fontSize: "12px", letterSpacing: "6px", color: textMuted, textTransform: "uppercase", fontFamily: "'Montserrat', sans-serif", marginBottom: "40px" }}
-          >
-            Together with their families
-          </motion.div>
-
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", margin: "40px 0" }}>
-            <motion.h1 
-              initial={{ opacity: 0, filter: "blur(10px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 2.5, delay: 1, ease: "easeOut" }}
-              style={{ fontFamily: "'Great Vibes', cursive", fontSize: "clamp(60px, 15vw, 120px)", fontWeight: 400, margin: 0, color: "#6b5b56", lineHeight: 1 }}
-            >
-              {brideName || "Bride"}
-            </motion.h1>
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 2, delay: 2, ease: "easeOut" }}
-              style={{ fontSize: "30px", fontWeight: 300, fontStyle: "italic", color: textMuted, margin: "20px 0" }}
-            >
-              and
-            </motion.div>
-
-            <motion.h1 
-              initial={{ opacity: 0, filter: "blur(10px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 2.5, delay: 1.5, ease: "easeOut" }}
-              style={{ fontFamily: "'Great Vibes', cursive", fontSize: "clamp(60px, 15vw, 120px)", fontWeight: 400, margin: 0, color: "#6b5b56", lineHeight: 1 }}
-            >
-              {groomName || "Groom"}
-            </motion.h1>
+          position: "relative",
+          zIndex: 10,
+          textAlign: "center",
+          padding: "40px 24px",
+          opacity: mounted ? 1 : 0,
+          transform: mounted ? "translateY(0)" : "translateY(20px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1)",
+        }}>
+          <div style={{ fontSize: "10px", letterSpacing: "6px", color: muted, textTransform: "uppercase" as const, marginBottom: "24px", fontFamily: "'Outfit', sans-serif" }}>
+            We&apos;re Getting Married
           </div>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 2, delay: 3, ease: "easeOut" }}
-            style={{ marginTop: "40px" }}
-          >
-            <div style={{ fontSize: "14px", letterSpacing: "4px", color: textDark, textTransform: "uppercase", fontFamily: "'Montserrat', sans-serif", marginBottom: "16px" }}>
-              Invite you to celebrate their wedding
+          <h1 style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 300, lineHeight: 1, color: text, margin: 0 }}>
+            {groomName || "Groom"}
+          </h1>
+          <div style={{ fontSize: "14px", color: subtle, margin: "12px 0", letterSpacing: "6px", textTransform: "uppercase" as const, fontFamily: "'Outfit', sans-serif" }}>and</div>
+          <h1 style={{ fontSize: "clamp(48px, 14vw, 96px)", fontWeight: 300, lineHeight: 1, color: text, margin: 0 }}>
+            {brideName || "Bride"}
+          </h1>
+
+          {/* Thin decorative line */}
+          <div style={{ width: "60px", height: "1px", background: subtle, margin: "32px auto" }} />
+
+          <div style={{ fontSize: "12px", letterSpacing: "4px", color: muted, textTransform: "uppercase" as const, fontFamily: "'Outfit', sans-serif" }}>
+            {dateFormatted}
+          </div>
+          <div style={{ marginTop: "6px", fontSize: "12px", color: `${muted}99`, fontFamily: "'Outfit', sans-serif" }}>
+            {venue || "Wedding Venue"}{venueCity ? ` · ${venueCity}` : ""}
+          </div>
+
+          <div className="ivory-bounce" style={{ marginTop: "56px", opacity: 0.3 }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={muted} strokeWidth="1"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ SCRATCH TO REVEAL ═══ */}
+      <section style={{ padding: "100px 24px", textAlign: "center" }}>
+        <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
+        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>The Date</div>
+        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 36px 0" }}>Scratch to Reveal</h2>
+        <ScratchCard dateText={`${dayNumber} ${monthName} ${yearStr}`} />
+      </section>
+
+      {/* ═══ COUNTDOWN ═══ */}
+      <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
+        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Counting Down</div>
+        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>To Our Forever</h2>
+        <CountdownTimer targetDate={parsedDate} />
+      </section>
+
+      {/* ═══ EVENTS GRID ═══ */}
+      {events && events.length > 0 && (
+        <section style={{ padding: "100px 24px" }}>
+          <div style={{ maxWidth: "700px", margin: "0 auto" }}>
+            <div style={{ textAlign: "center", marginBottom: "48px" }}>
+              <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
+              <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Schedule</div>
+              <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: 0 }}>Wedding Events</h2>
             </div>
-            <div style={{ fontSize: "16px", color: textMuted, fontStyle: "italic", marginTop: "24px", letterSpacing: "1px" }}>
-              {dateFormatted} <br/> {venueCity || "Wedding Venue"}
-            </div>
-          </motion.div>
 
-        </section>
-
-        {/* ═══ ELEGANT EVENTS ═══ */}
-        {events && events.length > 0 && (
-          <section style={{ padding: "100px 24px", textAlign: "center" }}>
-            <div style={{ maxWidth: "800px", margin: "0 auto" }}>
-              <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 1.5, ease: "easeOut" }}>
-                <h2 style={{ fontFamily: "'Great Vibes', cursive", fontSize: "clamp(40px, 10vw, 80px)", fontWeight: 400, margin: "0 0 60px 0", color: "#6b5b56" }}>
-                  The Celebrations
-                </h2>
-              </motion.div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "80px" }}>
-                {events.map((event, i) => (
-                  <motion.div 
-                    key={i} 
-                    initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 1.5, ease: "easeOut", delay: i * 0.2 }}
-                    style={{ position: "relative" }}
-                  >
-                    {/* Decorative elegant divider */}
-                    {i > 0 && (
-                      <div style={{ position: "absolute", top: "-40px", left: "50%", transform: "translateX(-50%)", width: "40px", height: "1px", background: "rgba(107, 91, 86, 0.2)" }} />
-                    )}
-                    
-                    <h3 style={{ fontSize: "28px", fontWeight: 400, color: textDark, margin: "0 0 16px 0", letterSpacing: "2px", textTransform: "uppercase" }}>{event.name}</h3>
-                    
-                    <div style={{ fontSize: "16px", color: textMuted, lineHeight: 2, fontStyle: "italic" }}>
-                      {event.date && <div>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>}
-                      {event.time && <div>{event.time}</div>}
-                      {event.venue && <div style={{ marginTop: "12px", fontFamily: "'Montserrat', sans-serif", fontSize: "12px", textTransform: "uppercase", letterSpacing: "2px", fontStyle: "normal" }}>{event.venue}</div>}
-                    </div>
-
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+              {events.map((event, i) => (
+                <div key={i} style={{
+                  background: "#FFFFFF",
+                  borderRadius: "12px",
+                  padding: "28px",
+                  border: `1px solid ${subtle}40`,
+                  transition: "box-shadow 0.3s ease",
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+                    <h3 style={{ fontSize: "20px", fontWeight: 500, color: text, margin: 0 }}>{event.name}</h3>
                     {event.dresscode && (
-                      <div style={{ marginTop: "24px", fontSize: "12px", letterSpacing: "2px", textTransform: "uppercase", color: textDark, fontFamily: "'Montserrat', sans-serif" }}>
-                        Attire: <span style={{ color: textMuted }}>{event.dresscode}</span>
-                      </div>
+                      <span style={{
+                        fontSize: "9px",
+                        letterSpacing: "2px",
+                        color: muted,
+                        textTransform: "uppercase" as const,
+                        background: "#F5F4F0",
+                        padding: "4px 10px",
+                        borderRadius: "20px",
+                        fontFamily: "'Outfit', sans-serif",
+                        whiteSpace: "nowrap" as const,
+                      }}>
+                        {event.dresscode}
+                      </span>
                     )}
-                  </motion.div>
-                ))}
-              </div>
+                  </div>
+
+                  <div style={{ fontSize: "13px", color: muted, lineHeight: 1.8, fontFamily: "'Outfit', sans-serif" }}>
+                    {event.date && <div>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>}
+                    {event.time && <div>{event.time}</div>}
+                    {event.venue && <div>{event.venue}</div>}
+                  </div>
+                </div>
+              ))}
             </div>
-          </section>
-        )}
-
-        {/* ═══ ROMANTIC CONCLUSION & MAP ═══ */}
-        <section style={{ padding: "100px 24px 150px 24px", textAlign: "center" }}>
-          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 1.5, ease: "easeOut" }} style={{ maxWidth: "800px", margin: "0 auto" }}>
-            
-            <div style={{ width: "1px", height: "80px", background: "rgba(107, 91, 86, 0.2)", margin: "0 auto 40px auto" }} />
-
-            <h2 style={{ fontFamily: "'Great Vibes', cursive", fontSize: "clamp(40px, 8vw, 60px)", fontWeight: 400, margin: "0 0 24px 0", color: "#6b5b56" }}>
-              Join Us in Celebration
-            </h2>
-            
-            <div style={{ fontSize: "18px", color: textMuted, marginBottom: "60px", fontStyle: "italic", lineHeight: 1.8 }}>
-              We look forward to sharing this magical<br/>moment with you.
-            </div>
-
-            <a
-              href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "12px",
-                background: "transparent",
-                border: "1px solid rgba(107, 91, 86, 0.4)",
-                color: textDark,
-                padding: "16px 40px",
-                fontSize: "11px",
-                letterSpacing: "4px",
-                textTransform: "uppercase",
-                textDecoration: "none",
-                fontFamily: "'Montserrat', sans-serif",
-                transition: "all 0.5s ease",
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(107, 91, 86, 0.05)"; e.currentTarget.style.borderColor = "rgba(107, 91, 86, 0.8)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "rgba(107, 91, 86, 0.4)"; }}
-            >
-              Get Directions
-            </a>
-          </motion.div>
+          </div>
         </section>
+      )}
 
-      </div>
+      {/* ═══ DRESS CODE ═══ */}
+      {events && events.some(e => e.dresscode) && (
+        <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
+          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>What To Wear</div>
+          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>Dress Code</h2>
+          <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+            {events.filter(e => e.dresscode).map((event, i) => (
+              <div key={i} style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "16px 0",
+                borderBottom: i < events.filter(e => e.dresscode).length - 1 ? `1px solid ${subtle}40` : "none",
+              }}>
+                <span style={{ fontSize: "16px", fontWeight: 500, color: text }}>{event.name}</span>
+                <span style={{ fontSize: "13px", color: muted, fontStyle: "italic", fontFamily: "'Outfit', sans-serif" }}>{event.dresscode}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ═══ VENUE ═══ */}
+      <section style={{ padding: "100px 24px", textAlign: "center" }}>
+        <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
+          <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Location</div>
+          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 12px 0" }}>{venue || "Wedding Venue"}</h2>
+          {venueCity && <div style={{ fontSize: "14px", color: muted, marginBottom: "36px", fontFamily: "'Outfit', sans-serif" }}>{venueCity}</div>}
+
+          <a
+            href={googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent((venue || "") + " " + (venueCity || ""))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              background: text,
+              color: "#FAFAF7",
+              padding: "14px 32px",
+              borderRadius: "50px",
+              fontSize: "11px",
+              letterSpacing: "3px",
+              textTransform: "uppercase" as const,
+              textDecoration: "none",
+              fontWeight: 500,
+              fontFamily: "'Outfit', sans-serif",
+              transition: "background 0.3s",
+            }}
+          >
+            Get Directions
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </section>
+
+      {/* ═══ THE COUPLE ═══ */}
+      <section style={{ padding: "100px 24px", textAlign: "center", background: "#F5F4F0" }}>
+        <div style={{ fontSize: "10px", letterSpacing: "5px", color: muted, textTransform: "uppercase" as const, marginBottom: "12px", fontFamily: "'Outfit', sans-serif" }}>Together</div>
+        <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 48px 0" }}>The Couple</h2>
+
+        <div style={{ display: "flex", gap: "40px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" as const }}>
+          {/* Groom */}
+          <div style={{ textAlign: "center" }}>
+            <div style={{
+              width: "130px",
+              height: "130px",
+              borderRadius: "50%",
+              background: "#EEECE6",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 16px",
+              border: `2px solid ${subtle}`,
+            }}>
+              <span style={{ fontSize: "40px", color: muted, fontWeight: 300 }}>{(groomName || "G").charAt(0)}</span>
+            </div>
+            <div style={{ fontSize: "20px", fontWeight: 500, color: text }}>{groomName || "Groom"}</div>
+            {groomParentsNames && <div style={{ fontSize: "12px", color: muted, marginTop: "4px", fontFamily: "'Outfit', sans-serif" }}>Son of {groomParentsNames}</div>}
+          </div>
+
+          <div style={{ fontSize: "16px", color: subtle, fontWeight: 300 }}>&</div>
+
+          {/* Bride */}
+          <div style={{ textAlign: "center" }}>
+            <div style={{
+              width: "130px",
+              height: "130px",
+              borderRadius: "50%",
+              background: "#EEECE6",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 16px",
+              border: `2px solid ${subtle}`,
+            }}>
+              <span style={{ fontSize: "40px", color: muted, fontWeight: 300 }}>{(brideName || "B").charAt(0)}</span>
+            </div>
+            <div style={{ fontSize: "20px", fontWeight: 500, color: text }}>{brideName || "Bride"}</div>
+            {brideParentsNames && <div style={{ fontSize: "12px", color: muted, marginTop: "4px", fontFamily: "'Outfit', sans-serif" }}>Daughter of {brideParentsNames}</div>}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ RSVP / FOOTER ═══ */}
+      <section style={{ padding: "100px 24px", textAlign: "center" }}>
+        <div style={{ maxWidth: "400px", margin: "0 auto" }}>
+          <div style={{ width: "40px", height: "1px", background: subtle, margin: "0 auto 24px" }} />
+          <h2 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 300, color: text, margin: "0 0 16px 0" }}>
+            We Would Love<br />to See You There
+          </h2>
+          <p style={{ fontSize: "14px", color: muted, lineHeight: 1.7, fontFamily: "'Outfit', sans-serif" }}>
+            Please honour us with your presence as we begin this beautiful journey together.
+          </p>
+
+          <div style={{ marginTop: "60px", fontSize: "12px", color: `${muted}66`, fontFamily: "'Outfit', sans-serif" }}>
+            Made with care by Wedora
+          </div>
+        </div>
+      </section>
 
       {/* ═══ CSS ═══ */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600&display=swap');
+
+        @keyframes ivory-bounce {
+          0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+          40% { transform: translateY(-8px); }
+          60% { transform: translateY(-4px); }
+        }
+        .ivory-bounce { animation: ivory-bounce 2.5s infinite; }
       `}</style>
     </div>
   );
