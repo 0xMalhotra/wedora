@@ -73,7 +73,7 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
         }}
       >
         <iframe
-          src="/api/proxy/punya"
+          src="https://punyainvites.framer.website/"
           className="w-full h-full border-0 block bg-transparent"
           allow="autoplay; fullscreen"
           title="Punya Framer Design"
