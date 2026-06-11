@@ -12,6 +12,7 @@ const templateComponents: Record<string, React.LazyExoticComponent<React.Compone
   "modern-minimal": lazy(() => import("@/templates/modern-minimal")),
   "royal-mandala": lazy(() => import("@/templates/royal-mandala")),
   "framer-premium": lazy(() => import("@/templates/framer-premium")),
+  "punya-framer": lazy(() => import("@/templates/punya-framer")),
   "blush-garden": lazy(() => import("@/templates/blush-garden")),
   "midnight-palace": lazy(() => import("@/templates/midnight-palace")),
   "ethereal-ivory": lazy(() => import("@/templates/ethereal-ivory")),
