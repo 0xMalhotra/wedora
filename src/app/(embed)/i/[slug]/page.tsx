@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTemplateBySlug } from "@/templates/registry";
 import { Metadata } from "next";
 import EnvelopeWrapper from "@/components/shared/EnvelopeWrapper";
+import GlobalAnimationsWrapper from "@/components/shared/animations/GlobalAnimationsWrapper";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -99,7 +100,9 @@ export default async function InvitePage({ params }: { params: Promise<{ slug: s
 
   return (
     <EnvelopeWrapper slug={templateSlug}>
-      <TemplateComponent {...props} />
+      <GlobalAnimationsWrapper slug={templateSlug}>
+        <TemplateComponent {...props} />
+      </GlobalAnimationsWrapper>
     </EnvelopeWrapper>
   );
 }
