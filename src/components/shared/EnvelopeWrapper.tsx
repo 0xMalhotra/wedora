@@ -68,13 +68,13 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
             exit={{ y: "100%", transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.4 } }}
           >
             {/* Envelope Back/Body */}
-            <div className="absolute inset-x-0 bottom-0 h-[80%] md:h-[90%] pointer-events-auto flex items-center justify-center shadow-[0_-20px_50px_rgba(0,0,0,0.5)]" style={{ backgroundColor: theme.bg }}>
+            <div className="absolute inset-0 pointer-events-auto flex items-center justify-center shadow-[0_-20px_50px_rgba(0,0,0,0.5)]" style={{ backgroundColor: theme.bg }}>
               {/* Texture */}
               <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-multiply" style={{ opacity: theme.textureOpacity }} />
             </div>
 
             {/* Left/Right Flaps */}
-            <div className="absolute inset-x-0 bottom-0 h-[80%] md:h-[90%] pointer-events-none z-0 overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
                <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -87,20 +87,20 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
             </div>
 
             {/* Bottom Flap */}
-             <div className="absolute inset-x-0 bottom-0 h-[80%] md:h-[90%] pointer-events-none z-10 overflow-hidden">
+             <div className="absolute inset-0 pointer-events-none z-10 overflow-hidden">
                <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 className="w-full h-full"
                 style={{ color: theme.bottomFlap, filter: "drop-shadow(0px -5px 15px rgba(0,0,0,0.05))" }}
               >
-                <polygon points="0,100 100,100 50,30" fill="currentColor" />
+                <polygon points="0,100 100,100 50,50" fill="currentColor" />
               </svg>
             </div>
 
             {/* Top Flap */}
             <motion.div
-              className="absolute top-[20%] md:top-[10%] left-0 w-full h-[50%] origin-top z-20 pointer-events-none"
+              className="absolute top-0 left-0 w-full h-[50%] origin-top z-20 pointer-events-none"
               initial={{ rotateX: 0 }}
               exit={{ rotateX: 180, opacity: 0, transition: { duration: 0.8, ease: "easeInOut" } }}
               style={{ perspective: 1200 }}
@@ -117,7 +117,7 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
 
             {/* Wax Seal Button */}
             <motion.button
-              className="absolute top-[calc(20%+25%)] md:top-[calc(10%+25%)] -translate-y-1/2 z-30 pointer-events-auto flex items-center justify-center w-24 h-24 rounded-full border-[3px] hover:brightness-110 transition-all cursor-pointer"
+              className="absolute top-[50%] -translate-y-1/2 z-30 pointer-events-auto flex items-center justify-center w-24 h-24 rounded-full border-[3px] hover:brightness-110 transition-all cursor-pointer"
               initial={{ scale: 1, opacity: 1 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
