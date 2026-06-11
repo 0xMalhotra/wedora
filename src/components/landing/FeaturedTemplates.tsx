@@ -20,7 +20,7 @@ export default function FeaturedTemplates() {
           description="Each invitation is a work of art, meticulously crafted to reflect the beauty and joy of your celebration."
         />
 
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="mt-16 flex flex-col gap-6 max-w-5xl mx-auto">
           {templates.map((template, i) => (
             <AnimatedSection key={template.id} delay={i * 0.15}>
               <Link href={`/templates/${template.slug}`} className="block">
