@@ -8,6 +8,7 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
   const [scale, setScale] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
 
   // Framer phone designs are strictly 390x844. 
   // If we change the iframe width/height to anything else, the layout breaks 
@@ -54,6 +55,20 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
       setScale(finalScale);
     };
 
+    // Calculate OS scrollbar width to fix Windows Chrome layout issues
+    const calculateScrollbarWidth = () => {
+      const outer = document.createElement("div");
+      outer.style.visibility = "hidden";
+      outer.style.overflow = "scroll";
+      document.body.appendChild(outer);
+      const inner = document.createElement("div");
+      outer.appendChild(inner);
+      const sw = outer.offsetWidth - inner.offsetWidth;
+      outer.parentNode?.removeChild(outer);
+      setScrollbarWidth(sw);
+    };
+
+    calculateScrollbarWidth();
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -81,7 +96,11 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
       >
         <iframe
           src="https://punyainvites.framer.website/"
-          className="w-full h-full border-0 block bg-transparent"
+          className="h-full border-0 block bg-transparent"
+          style={{
+            width: mounted ? `calc(100% + ${scrollbarWidth}px)` : "100%",
+            maxWidth: "none"
+          }}
           allow="autoplay; fullscreen"
           title="Punya Framer Design"
         />
