@@ -12,6 +12,24 @@ interface EnvelopeWrapperProps {
 export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const getTheme = (slug: string) => {
+    const themes: Record<string, { bg: string, flap: string, bottomFlap: string, wax: string, waxBorder: string, waxText: string, textureOpacity: number }> = {
+      "royal-udaivilas": { bg: "#E5DFD3", flap: "#DCD4C5", bottomFlap: "#E5DFD3", wax: "radial-gradient(circle at 35% 35%, #a50000, #7a0000 40%, #4a0000)", waxBorder: "#5a0000", waxText: "#ffd700", textureOpacity: 0.2 },
+      "floral-luxury": { bg: "#FDF5F6", flap: "#F8EBEF", bottomFlap: "#FDF5F6", wax: "radial-gradient(circle at 35% 35%, #e6a8d7, #c77baf 40%, #a34e85)", waxBorder: "#8a3c6d", waxText: "#ffffff", textureOpacity: 0.1 },
+      "modern-minimal": { bg: "#1a1a1a", flap: "#2a2a2a", bottomFlap: "#1a1a1a", wax: "radial-gradient(circle at 35% 35%, #f0f0f0, #cccccc 40%, #aaaaaa)", waxBorder: "#888888", waxText: "#111111", textureOpacity: 0.05 },
+      "royal-mandala": { bg: "#361c24", flap: "#4a2632", bottomFlap: "#361c24", wax: "radial-gradient(circle at 35% 35%, #ffd700, #daa520 40%, #b8860b)", waxBorder: "#8b6508", waxText: "#5a0000", textureOpacity: 0.3 },
+      "blush-garden": { bg: "#ffe4e1", flap: "#ffcbd1", bottomFlap: "#ffe4e1", wax: "radial-gradient(circle at 35% 35%, #ffb6c1, #ff69b4 40%, #db7093)", waxBorder: "#c71585", waxText: "#ffffff", textureOpacity: 0.1 },
+      "midnight-palace": { bg: "#0f172a", flap: "#1e293b", bottomFlap: "#0f172a", wax: "radial-gradient(circle at 35% 35%, #ffd700, #daa520 40%, #b8860b)", waxBorder: "#8b6508", waxText: "#000000", textureOpacity: 0.1 },
+      "emerald-forest": { bg: "#064e3b", flap: "#065f46", bottomFlap: "#064e3b", wax: "radial-gradient(circle at 35% 35%, #d4af37, #aa8a29 40%, #856a1b)", waxBorder: "#5e4b10", waxText: "#ffffff", textureOpacity: 0.2 },
+      "ocean-breeze": { bg: "#e0f2fe", flap: "#bae6fd", bottomFlap: "#e0f2fe", wax: "radial-gradient(circle at 35% 35%, #38bdf8, #0284c7 40%, #0369a1)", waxBorder: "#075985", waxText: "#ffffff", textureOpacity: 0.1 },
+      "desert-terracotta": { bg: "#ffedd5", flap: "#fed7aa", bottomFlap: "#ffedd5", wax: "radial-gradient(circle at 35% 35%, #f97316, #c2410c 40%, #9a3412)", waxBorder: "#7c2d12", waxText: "#ffffff", textureOpacity: 0.3 },
+    };
+
+    return themes[slug] || { bg: "#E5DFD3", flap: "#DCD4C5", bottomFlap: "#E5DFD3", wax: "radial-gradient(circle at 35% 35%, #a50000, #7a0000 40%, #4a0000)", waxBorder: "#5a0000", waxText: "#ffd700", textureOpacity: 0.2 };
+  };
+
+  const theme = getTheme(slug);
+
   // Framer templates handle their own entry/scroll
   if (slug === "punya-framer" || slug === "framer-premium") {
     return <>{children}</>;
@@ -50,9 +68,9 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
             exit={{ y: "100%", transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.4 } }}
           >
             {/* Envelope Back/Body */}
-            <div className="absolute inset-x-0 bottom-0 h-[80%] md:h-[90%] bg-[#E5DFD3] pointer-events-auto flex items-center justify-center shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+            <div className="absolute inset-x-0 bottom-0 h-[80%] md:h-[90%] pointer-events-auto flex items-center justify-center shadow-[0_-20px_50px_rgba(0,0,0,0.5)]" style={{ backgroundColor: theme.bg }}>
               {/* Texture */}
-              <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-multiply" />
+              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-multiply" style={{ opacity: theme.textureOpacity }} />
             </div>
 
             {/* Left/Right Flaps */}
@@ -60,7 +78,8 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
                <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="w-full h-full text-[#DCD4C5]"
+                className="w-full h-full"
+                style={{ color: theme.flap }}
               >
                 <polygon points="0,0 0,100 50,50" fill="currentColor" />
                 <polygon points="100,0 100,100 50,50" fill="currentColor" />
@@ -72,8 +91,8 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
                <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="w-full h-full text-[#E5DFD3]"
-                style={{ filter: "drop-shadow(0px -5px 15px rgba(0,0,0,0.05))" }}
+                className="w-full h-full"
+                style={{ color: theme.bottomFlap, filter: "drop-shadow(0px -5px 15px rgba(0,0,0,0.05))" }}
               >
                 <polygon points="0,100 100,100 50,30" fill="currentColor" />
               </svg>
@@ -89,8 +108,8 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="w-full h-full text-[#DCD4C5]"
-                style={{ filter: "drop-shadow(0px 10px 20px rgba(0,0,0,0.2))" }}
+                className="w-full h-full"
+                style={{ color: theme.flap, filter: "drop-shadow(0px 10px 20px rgba(0,0,0,0.2))" }}
               >
                 <polygon points="0,0 100,0 50,100" fill="currentColor" />
               </svg>
@@ -98,7 +117,7 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
 
             {/* Wax Seal Button */}
             <motion.button
-              className="absolute top-[calc(20%+25%)] md:top-[calc(10%+25%)] -translate-y-1/2 z-30 pointer-events-auto flex items-center justify-center w-24 h-24 rounded-full border-[3px] border-[#5a0000] text-[#ffd700] hover:brightness-110 transition-all cursor-pointer"
+              className="absolute top-[calc(20%+25%)] md:top-[calc(10%+25%)] -translate-y-1/2 z-30 pointer-events-auto flex items-center justify-center w-24 h-24 rounded-full border-[3px] hover:brightness-110 transition-all cursor-pointer"
               initial={{ scale: 1, opacity: 1 }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -106,7 +125,9 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
               onClick={() => setIsOpen(true)}
               style={{
                 boxShadow: "inset 0 0 15px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.4)",
-                background: "radial-gradient(circle at 35% 35%, #a50000, #7a0000 40%, #4a0000)"
+                background: theme.wax,
+                borderColor: theme.waxBorder,
+                color: theme.waxText
               }}
             >
               <div className="flex flex-col items-center justify-center gap-1 opacity-90 drop-shadow-md">
