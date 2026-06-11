@@ -3,6 +3,7 @@ import React from 'react';
 import ScrollProgress from './ScrollProgress';
 import MouseGlow from './MouseGlow';
 import DynamicParticles from './DynamicParticles';
+import TextRevealAnimations from './TextRevealAnimations';
 import { getTemplateBySlug } from '@/templates/registry';
 
 interface GlobalAnimationsWrapperProps {
@@ -24,6 +25,7 @@ export default function GlobalAnimationsWrapper({ children, slug }: GlobalAnimat
       <ScrollProgress />
       <MouseGlow />
       <DynamicParticles categories={categories} />
+      <TextRevealAnimations />
       {children}
     </>
   );
