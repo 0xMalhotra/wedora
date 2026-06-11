@@ -35,9 +35,9 @@ export default function TemplatesPage() {
   }, [activeCategory, allTemplates]);
 
   return (
-    <div className="min-h-screen bg-warm-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <section className="section-padding bg-pattern pb-8">
+      <section className="section-padding pb-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             label="Our Collection"
@@ -54,7 +54,7 @@ export default function TemplatesPage() {
                 className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   activeCategory === category
                     ? "bg-[#5a0000] text-[#ffd700] shadow-md border border-[#5a0000]"
-                    : "bg-white text-gray-600 border border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    : "bg-card text-muted-foreground border border-border hover:border-foreground/40 hover:bg-accent hover:text-accent-foreground"
                 }`}
               >
                 {category}
