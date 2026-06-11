@@ -4,6 +4,7 @@ import { use, Suspense, lazy, useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { getTemplateBySlug } from "@/templates/registry";
 import type { TemplateProps, WeddingEvent } from "@/templates/types";
+import EnvelopeWrapper from "@/components/shared/EnvelopeWrapper";
 
 // Lazy-load templates
 const templateComponents: Record<string, React.LazyExoticComponent<React.ComponentType<TemplateProps>>> = {
@@ -89,7 +90,9 @@ export default function TemplateRenderPage({ params }: { params: Promise<{ slug:
         </div>
       }
     >
-      <TemplateComponent {...previewData} />
+      <EnvelopeWrapper slug={slug}>
+        <TemplateComponent {...previewData} />
+      </EnvelopeWrapper>
     </Suspense>
   );
 }

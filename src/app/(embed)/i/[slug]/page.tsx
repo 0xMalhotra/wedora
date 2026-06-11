@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getTemplateBySlug } from "@/templates/registry";
 import { Metadata } from "next";
+import EnvelopeWrapper from "@/components/shared/EnvelopeWrapper";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -96,5 +97,9 @@ export default async function InvitePage({ params }: { params: Promise<{ slug: s
     musicUrl: details.music_url,
   };
 
-  return <TemplateComponent {...props} />;
+  return (
+    <EnvelopeWrapper slug={templateSlug}>
+      <TemplateComponent {...props} />
+    </EnvelopeWrapper>
+  );
 }
