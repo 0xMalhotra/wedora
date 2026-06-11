@@ -64,12 +64,13 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
           height: `${FRAMER_HEIGHT}px`,
           transform: `scale(${scale})`,
           // On desktop, add the phone bezel. On mobile, no bezel.
-          borderRadius: scale < 1 && window.innerWidth >= 640 ? "40px" : "0px",
-          border: scale < 1 && window.innerWidth >= 640 ? "8px solid #1A1A1A" : "none",
-          boxShadow: scale < 1 && window.innerWidth >= 640 ? "0 0 50px rgba(0,0,0,0.5)" : "none",
+          // Check typeof window to prevent SSR crashes!
+          borderRadius: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "40px" : "0px",
+          border: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "8px solid #1A1A1A" : "none",
+          boxShadow: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "0 0 50px rgba(0,0,0,0.5)" : "none",
           overflow: "hidden",
-          marginTop: window.innerWidth < 640 ? "0" : "auto",
-          marginBottom: window.innerWidth < 640 ? "0" : "auto",
+          marginTop: typeof window !== 'undefined' && window.innerWidth < 640 ? "0" : "auto",
+          marginBottom: typeof window !== 'undefined' && window.innerWidth < 640 ? "0" : "auto",
         }}
       >
         <iframe
