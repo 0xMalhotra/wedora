@@ -21,21 +21,30 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
       
-      // Calculate scale to fit width (with some padding on desktop, full width on mobile)
-      const isMobile = screenWidth < 640;
-      const maxWidth = isMobile ? screenWidth : Math.min(screenWidth - 40, FRAMER_WIDTH);
-      const maxHeight = isMobile ? screenHeight : Math.min(screenHeight - 80, FRAMER_HEIGHT);
+      // We MUST fit the entire 390x844 iframe within the user's screen.
+      // If we only scale by width, the bottom of the iframe gets cut off on shorter phones.
+      // So we must scale by BOTH width and height, and take the minimum.
+      
+      const safePaddingX = isMobile ? 0 : 40;
+      const safePaddingY = isMobile ? 0 : 80;
+      
+      const maxWidth = screenWidth - safePaddingX;
+      const maxHeight = screenHeight - safePaddingY;
       
       const scaleX = maxWidth / FRAMER_WIDTH;
       const scaleY = maxHeight / FRAMER_HEIGHT;
       
-      // Use the smallest scale to ensure it fits entirely on screen without cutting off
-      // If it's mobile, we mainly care about fitting the width and letting it be full height visually
+      // "do it a little bit more" -> ensure we strictly scale to fit both dimensions
+      // If it's still slightly cut off on mobile due to browser UI, we multiply by 0.98 to be safe
+      let finalScale = Math.min(scaleX, scaleY);
+      
       if (isMobile) {
-        setScale(scaleX);
+        finalScale = finalScale * 0.98; // Extra buffer for mobile Safari address bars
       } else {
-        setScale(Math.min(scaleX, scaleY, 1)); // Never scale up beyond 1 on desktop
+        finalScale = Math.min(finalScale, 1); // Never scale above 100% on desktop
       }
+      
+      setScale(finalScale);
     };
 
     handleResize();
