@@ -39,16 +39,17 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
   useEffect(() => {
     if (!isOpen) {
       document.body.style.overflow = "hidden";
-      // To handle iOS Safari bounce
       document.body.style.position = "fixed";
       document.body.style.width = "100%";
     } else {
-      document.body.style.overflow = "auto";
-      document.body.style.position = "static";
+      document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.width = "";
     }
     return () => {
-      document.body.style.overflow = "auto";
-      document.body.style.position = "static";
+      document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.width = "";
     };
   }, [isOpen]);
 
