@@ -8,10 +8,31 @@ import SectionHeading from "@/components/shared/SectionHeading";
 import { Eye, ShoppingBag, Music, Image, MessageSquare, Clock } from "lucide-react";
 import type { Metadata } from "next";
 
+import { useState, useMemo, useEffect } from "react";
 import { ProductCard } from "@/components/ui/product-card-1";
 
+const CATEGORIES = ["All", "Premium", "Royal", "Floral", "Modern", "Nature", "Classic", "Winter"];
+
 export default function TemplatesPage() {
-  const templates = getActiveTemplates();
+  const allTemplates = getActiveTemplates();
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  useEffect(() => {
+    // Support URLs like ?collection=classic
+    const params = new URLSearchParams(window.location.search);
+    const collection = params.get("collection");
+    if (collection) {
+      const formatted = collection.charAt(0).toUpperCase() + collection.slice(1).toLowerCase();
+      if (CATEGORIES.includes(formatted)) {
+        setActiveCategory(formatted);
+      }
+    }
+  }, []);
+
+  const templates = useMemo(() => {
+    if (activeCategory === "All") return allTemplates;
+    return allTemplates.filter(t => t.categories?.includes(activeCategory));
+  }, [activeCategory, allTemplates]);
 
   return (
     <div className="min-h-screen bg-warm-white">
@@ -23,6 +44,23 @@ export default function TemplatesPage() {
             title="Browse Wedding Designs"
             description="Explore our handcrafted collection of premium wedding invitations. Each design tells a unique story of love and celebration."
           />
+
+          {/* Category Filter */}
+          <div className="mt-8 flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar pb-4 gap-3">
+            {CATEGORIES.map(category => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(category)}
+                className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
+                  activeCategory === category
+                    ? "bg-[#5a0000] text-[#ffd700] shadow-md border border-[#5a0000]"
+                    : "bg-white text-gray-600 border border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -30,26 +68,38 @@ export default function TemplatesPage() {
       <section className="pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col gap-6">
-            {templates.map((template, i) => (
-            <AnimatedSection key={template.id} delay={i * 0.1}>
-              <Link href={`/templates/${template.slug}`} className="block h-full">
-                <ProductCard
-                  className="h-full"
-                  imageUrl={template.thumbnail}
-                  title={template.name}
-                  rating={4.8}
-                  ratingsCount={124}
-                  reviewsCount={42}
-                  specifications={template.features.slice(0, 4)}
-                  price={template.price}
-                  originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
-                  isAssured={true}
-                  exchangeOffer="Free Customization"
-                  bankOffer={`Delivery in ${template.deliveryDays} Days`}
-                />
-              </Link>
-            </AnimatedSection>
-            ))}
+            {templates.length > 0 ? (
+              templates.map((template, i) => (
+              <AnimatedSection key={template.id} delay={i * 0.1}>
+                <Link href={`/templates/${template.slug}`} className="block h-full">
+                  <ProductCard
+                    className="h-full"
+                    imageUrl={template.thumbnail}
+                    title={template.name}
+                    rating={4.8}
+                    ratingsCount={124}
+                    reviewsCount={42}
+                    specifications={template.features.slice(0, 4)}
+                    price={template.price}
+                    originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
+                    isAssured={true}
+                    exchangeOffer="Free Customization"
+                    bankOffer={`Delivery in ${template.deliveryDays} Days`}
+                  />
+                </Link>
+              </AnimatedSection>
+              ))
+            ) : (
+              <div className="text-center py-20 text-gray-500">
+                <p className="text-lg">No templates found in this collection.</p>
+                <button 
+                  onClick={() => setActiveCategory("All")}
+                  className="mt-4 text-[#5a0000] hover:underline font-medium"
+                >
+                  View all designs
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>

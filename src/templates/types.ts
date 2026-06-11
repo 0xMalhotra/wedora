@@ -44,6 +44,7 @@ export interface TemplateRegistryEntry {
   description: string;
   shortDescription: string;
   features: string[];
+  categories: string[];
   supportedEvents: string[];
   hasMusic: boolean;
   hasGallery: boolean;
