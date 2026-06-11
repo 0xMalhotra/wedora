@@ -6,6 +6,8 @@ import type { TemplateProps } from "../types";
 export default function PunyaFramerTemplate(props: TemplateProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // Framer phone designs are strictly 390x844. 
   // If we change the iframe width/height to anything else, the layout breaks 
@@ -15,18 +17,23 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
   const FRAMER_HEIGHT = 844;
 
   useEffect(() => {
+    setMounted(true);
+    
     const handleResize = () => {
       if (!containerRef.current) return;
       
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
       
+      const mobileCheck = screenWidth < 640;
+      setIsMobile(mobileCheck);
+      
       // We MUST fit the entire 390x844 iframe within the user's screen.
       // If we only scale by width, the bottom of the iframe gets cut off on shorter phones.
       // So we must scale by BOTH width and height, and take the minimum.
       
-      const safePaddingX = isMobile ? 0 : 40;
-      const safePaddingY = isMobile ? 0 : 80;
+      const safePaddingX = mobileCheck ? 0 : 40;
+      const safePaddingY = mobileCheck ? 0 : 80;
       
       const maxWidth = screenWidth - safePaddingX;
       const maxHeight = screenHeight - safePaddingY;
@@ -38,7 +45,7 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
       // If it's still slightly cut off on mobile due to browser UI, we multiply by 0.98 to be safe
       let finalScale = Math.min(scaleX, scaleY);
       
-      if (isMobile) {
+      if (mobileCheck) {
         finalScale = finalScale * 0.98; // Extra buffer for mobile Safari address bars
       } else {
         finalScale = Math.min(finalScale, 1); // Never scale above 100% on desktop
@@ -62,15 +69,14 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
         style={{
           width: `${FRAMER_WIDTH}px`,
           height: `${FRAMER_HEIGHT}px`,
-          transform: `scale(${scale})`,
-          // On desktop, add the phone bezel. On mobile, no bezel.
-          // Check typeof window to prevent SSR crashes!
-          borderRadius: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "40px" : "0px",
-          border: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "8px solid #1A1A1A" : "none",
-          boxShadow: scale < 1 && typeof window !== 'undefined' && window.innerWidth >= 640 ? "0 0 50px rgba(0,0,0,0.5)" : "none",
+          // Only apply scale and styles after mount to prevent SSR mismatch
+          transform: mounted ? `scale(${scale})` : "scale(1)",
+          borderRadius: mounted && !isMobile ? "40px" : "0px",
+          border: mounted && !isMobile ? "8px solid #1A1A1A" : "none",
+          boxShadow: mounted && !isMobile ? "0 0 50px rgba(0,0,0,0.5)" : "none",
           overflow: "hidden",
-          marginTop: typeof window !== 'undefined' && window.innerWidth < 640 ? "0" : "auto",
-          marginBottom: typeof window !== 'undefined' && window.innerWidth < 640 ? "0" : "auto",
+          marginTop: mounted && isMobile ? "0" : "auto",
+          marginBottom: mounted && isMobile ? "0" : "auto",
         }}
       >
         <iframe
