@@ -85,6 +85,7 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
           width: `${FRAMER_WIDTH}px`,
           height: `${FRAMER_HEIGHT}px`,
           // Only apply scale and styles after mount to prevent SSR mismatch
+          boxSizing: "content-box",
           transform: mounted ? `scale(${scale})` : "scale(1)",
           borderRadius: mounted && !isMobile ? "40px" : "0px",
           border: mounted && !isMobile ? "8px solid #1A1A1A" : "none",
