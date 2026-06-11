@@ -38,9 +38,9 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
 
         setOrder(orderData);
         // Supabase might return an array or object for one-to-one
-        const fetchedSlug = Array.isArray(orderData.wedding_details) 
-          ? orderData.wedding_details[0]?.url_slug 
-          : orderData.wedding_details?.url_slug;
+        const fetchedSlug = Array.isArray((orderData as any).wedding_details) 
+          ? (orderData as any).wedding_details[0]?.url_slug 
+          : (orderData as any).wedding_details?.url_slug;
           
         setSlug(fetchedSlug || id);
         setLoading(false);

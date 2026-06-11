@@ -90,6 +90,7 @@ export default async function InvitePage({ params }: { params: Promise<{ slug: s
     groomParentsNames: details.groom_parents_names || details.groom_parents,
     rsvpPhone: details.rsvp_phone,
     rsvpWhatsapp: details.rsvp_whatsapp,
+    photos: [],
     bridePhotoUrl: details.bride_photo_url,
     groomPhotoUrl: details.groom_photo_url,
     musicUrl: details.music_url,
