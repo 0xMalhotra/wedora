@@ -68,9 +68,23 @@ export default function TemplatesPage() {
                     </div>
 
                     {/* Price badge */}
-                    <div className="absolute top-4 right-4 bg-charcoal/90 backdrop-blur-sm text-warm-white px-4 py-2 rounded-full text-[10px] font-semibold z-10">
-                      {formatPrice(template.price)}
+                    <div className="absolute top-4 right-4 bg-charcoal/90 backdrop-blur-sm text-warm-white px-4 py-2 rounded-full text-[10px] font-semibold z-10 flex flex-col items-end">
+                      {template.originalPrice && (
+                        <span className="text-gray-400 line-through text-[9px] font-medium leading-none mb-0.5">
+                          {formatPrice(template.originalPrice)}
+                        </span>
+                      )}
+                      <span>{formatPrice(template.price)}</span>
                     </div>
+
+                    {/* Exclusive badge */}
+                    {template.badge && (
+                      <div className="absolute bottom-4 left-0 right-0 flex justify-center z-10">
+                        <span className="bg-gradient-to-r from-gold to-gold-dark text-charcoal px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase shadow-lg shadow-gold/30 ring-1 ring-white/20">
+                          {template.badge}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Delivery badge */}
                     <div className="absolute top-4 left-4 bg-warm-white/90 backdrop-blur-sm text-charcoal px-3 py-1.5 rounded-full text-[10px] font-medium flex items-center gap-1 z-10">

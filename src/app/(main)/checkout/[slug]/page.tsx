@@ -198,9 +198,16 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               </div>
 
               <div className="border-t border-gold/10 pt-4 space-y-3">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-sm items-center">
                   <span className="text-warm-gray">Design</span>
-                  <span className="text-charcoal font-medium">{formatPrice(template.price)}</span>
+                  <div className="flex flex-col items-end">
+                    {template.originalPrice && (
+                      <span className="text-gray-400 line-through text-[10px] mb-0.5 font-medium">
+                        {formatPrice(template.originalPrice)}
+                      </span>
+                    )}
+                    <span className="text-charcoal font-medium">{formatPrice(template.price)}</span>
+                  </div>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-warm-gray">Customization</span>

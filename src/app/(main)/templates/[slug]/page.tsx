@@ -64,11 +64,22 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
                   {template.description}
                 </p>
 
+                {template.badge && (
+                  <div className="mt-4 inline-block bg-gradient-to-r from-gold to-gold-dark text-charcoal px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase shadow-lg shadow-gold/20">
+                    {template.badge}
+                  </div>
+                )}
+
                 {/* Price */}
-                <div className="mt-8 flex items-baseline gap-3">
-                  <span className="font-heading text-4xl font-semibold text-charcoal">
+                <div className="mt-6 flex items-baseline gap-3">
+                  <div className="font-heading text-4xl font-semibold text-charcoal flex items-center gap-3">
+                    {template.originalPrice && (
+                      <span className="text-gray-400 line-through text-2xl font-medium">
+                        {formatPrice(template.originalPrice)}
+                      </span>
+                    )}
                     {formatPrice(template.price)}
-                  </span>
+                  </div>
                   <span className="text-warm-gray text-sm">one-time payment</span>
                 </div>
 

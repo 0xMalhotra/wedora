@@ -50,9 +50,23 @@ export default function FeaturedTemplates() {
                   </div>
 
                   {/* Price badge */}
-                  <div className="absolute top-4 right-4 bg-[#050505] text-[#FFFFFF] px-4 py-2 text-[10px] uppercase tracking-widest z-10">
-                    {formatPrice(template.price)}
+                  <div className="absolute top-4 right-4 bg-[#050505] text-[#FFFFFF] px-4 py-2 text-[10px] uppercase tracking-widest z-10 flex flex-col items-end">
+                    {template.originalPrice && (
+                      <span className="text-gray-400 line-through text-[9px] font-medium leading-none mb-0.5">
+                        {formatPrice(template.originalPrice)}
+                      </span>
+                    )}
+                    <span>{formatPrice(template.price)}</span>
                   </div>
+
+                  {/* Exclusive badge */}
+                  {template.badge && (
+                    <div className="absolute bottom-4 left-0 right-0 flex justify-center z-10">
+                      <span className="bg-gradient-to-r from-gold to-gold-dark text-charcoal px-4 py-1.5 text-[10px] uppercase tracking-widest font-bold shadow-lg shadow-gold/20">
+                        {template.badge}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Card content */}
