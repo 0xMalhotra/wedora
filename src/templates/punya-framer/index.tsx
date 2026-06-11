@@ -48,7 +48,7 @@ export default function PunyaFramerTemplate(props: TemplateProps) {
       if (mobileCheck) {
         finalScale = finalScale * 0.98; // Extra buffer for mobile Safari address bars
       } else {
-        finalScale = Math.min(finalScale, 1); // Never scale above 100% on desktop
+        finalScale = Math.min(finalScale, 0.85); // Decreased max scale on desktop to make it look slimmer
       }
       
       setScale(finalScale);

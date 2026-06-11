@@ -200,7 +200,7 @@ export default function PreviewPage({ params }: { params: Promise<{ slug: string
             src={`/render/${slug}`}
             className={`bg-white transition-all duration-500 border-0 ${
               viewMode === "mobile"
-                ? "w-[375px] h-[812px] rounded-[2rem] shadow-2xl"
+                ? "w-[360px] h-[780px] rounded-[2rem] shadow-2xl"
                 : "w-full max-w-[1200px] h-[calc(100vh-160px)] rounded-xl shadow-lg"
             }`}
             style={{
