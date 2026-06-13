@@ -7,8 +7,8 @@ import { getActiveTemplates } from '@/templates/registry';
 export default function FeatureCarouselDemo() {
   const templates = getActiveTemplates();
   
-  const images = templates.map((template) => ({
-    src: template.thumbnail,
+  const themeColors = templates.map((template) => ({
+    color: template.themeColor,
     alt: template.name,
   }));
 
@@ -23,7 +23,7 @@ export default function FeatureCarouselDemo() {
       <HeroSection
         title={title}
         subtitle="Bring your wedding memories to life with stunning interactive galleries included in every digital invitation."
-        images={images}
+        themeColors={themeColors}
       />
     </div>
   );

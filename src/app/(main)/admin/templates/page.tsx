@@ -32,8 +32,8 @@ export default function AdminTemplatesPage() {
         {templates.map((template) => (
           <div key={template.id} className="bg-warm-white rounded-xl border border-gold/10 overflow-hidden">
             {/* Thumbnail */}
-            <div className="aspect-[3/2] bg-gradient-to-br from-champagne to-cream flex items-center justify-center relative">
-              <span className="font-heading text-3xl text-gold/30">{template.name.charAt(0)}</span>
+            <div className="aspect-[3/2] flex items-center justify-center relative" style={{ backgroundColor: template.themeColor }}>
+              <span className="font-heading text-3xl text-white/60 mix-blend-overlay">{template.name.charAt(0)}</span>
               <div className="absolute top-3 right-3">
                 <button
                   onClick={() => toggleActive(template.id)}

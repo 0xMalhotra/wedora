@@ -40,7 +40,7 @@ export interface TemplateRegistryEntry {
   price: number; // in INR (e.g., 2999)
   originalPrice?: number; // For strikethrough sale prices
   badge?: string; // For exclusive offers (e.g. "Exclusive Offer")
-  thumbnail: string;
+  themeColor: string;
   description: string;
   shortDescription: string;
   features: string[];

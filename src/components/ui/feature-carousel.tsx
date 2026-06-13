@@ -7,20 +7,20 @@ import { cn } from '@/lib/utils'; // Assuming you have a utility for class names
 interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
   title: React.ReactNode;
   subtitle: string;
-  images: { src: string; alt: string; }[];
+  themeColors: { color: string; alt: string; }[];
 }
 
 // --- HERO SECTION COMPONENT ---
 export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
-  ({ title, subtitle, images, className, ...props }, ref) => {
-    const [currentIndex, setCurrentIndex] = React.useState(Math.floor(images.length / 2));
+  ({ title, subtitle, themeColors, className, ...props }, ref) => {
+    const [currentIndex, setCurrentIndex] = React.useState(Math.floor(themeColors.length / 2));
 
     const handleNext = React.useCallback(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, [images.length]);
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % themeColors.length);
+    }, [themeColors.length]);
 
     const handlePrev = () => {
-      setCurrentIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+      setCurrentIndex((prevIndex) => (prevIndex - 1 + themeColors.length) % themeColors.length);
     };
     
     React.useEffect(() => {
@@ -61,9 +61,9 @@ export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
           <div className="relative w-full h-[350px] md:h-[450px] flex items-center justify-center">
             {/* Carousel Wrapper */}
             <div className="relative w-full h-full flex items-center justify-center [perspective:1000px]">
-              {images.map((image, index) => {
+              {themeColors.map((theme, index) => {
                 const offset = index - currentIndex;
-                const total = images.length;
+                const total = themeColors.length;
                 let pos = (offset + total) % total;
                 if (pos > Math.floor(total / 2)) {
                   pos = pos - total;
@@ -91,11 +91,12 @@ export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
                       visibility: Math.abs(pos) > 1 ? 'hidden' : 'visible',
                     }}
                   >
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      className="object-cover w-full h-full rounded-3xl border-2 border-foreground/10 shadow-2xl"
-                    />
+                    <div
+                      style={{ backgroundColor: theme.color }}
+                      className="w-full h-full rounded-3xl border-2 border-foreground/10 shadow-2xl flex items-center justify-center p-4 text-center text-sm font-medium opacity-80"
+                    >
+                      {theme.alt}
+                    </div>
                   </div>
                 );
               })}
