@@ -60,12 +60,7 @@ export default function HeroSection() {
               Shop Collection
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </Link>
-            <Link
-              href="/preview/royal-udaivilas"
-              className="w-full sm:w-auto text-center border border-white/30 text-white px-12 py-5 text-xs font-semibold tracking-[0.2em] uppercase hover:bg-white/10 transition-colors"
-            >
-              View Demo
-            </Link>
+
           </motion.div>
 
           {/* Trust Signals */}
