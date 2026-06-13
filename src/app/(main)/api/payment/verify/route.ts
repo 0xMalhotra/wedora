@@ -1,7 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 import { sendOrderConfirmationEmail } from "@/lib/email";
+
+// Create a Supabase client that can reliably update orders.
+// Prefers service role key (bypasses RLS), falls back to cookie-based auth.
+async function createAdminSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (serviceKey) {
+    return createClient(url, serviceKey);
+  }
+
+  // Fallback: use cookie-based auth with anon key
+  const cookieStore = await cookies();
+  return createServerClient(
+    url,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {}
+        },
+      },
+    }
+  );
+}
 
 // POST /api/payment/verify
 export async function POST(req: NextRequest) {
@@ -33,12 +67,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Use service role key to bypass RLS — this is a trusted server-side operation
-    // where the payment signature has already been cryptographically verified.
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
+    // Update order status in Supabase
+    const supabase = await createAdminSupabase();
 
     const { error: updateError } = await supabase
       .from('orders')
@@ -51,9 +81,9 @@ export async function POST(req: NextRequest) {
       .eq('id', orderId);
 
     if (updateError) {
-      console.error("Failed to update order status:", updateError);
+      console.error("Failed to update order status:", JSON.stringify(updateError));
       return NextResponse.json(
-        { success: false, error: "Failed to update order status" },
+        { success: false, error: "Failed to update order. Please contact support with order ID: " + orderId },
         { status: 500 }
       );
     }
@@ -71,7 +101,7 @@ export async function POST(req: NextRequest) {
         orderData.customer_email,
         orderData.customer_name || "Customer",
         orderId,
-        orderData.template_slug // Ideally lookup the real name, but this works
+        orderData.template_slug
       );
     }
 

@@ -122,7 +122,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
           if (verifyData.success) {
             router.push(`/order/${orderData.orderId}/success`);
           } else {
-            alert("Payment verification failed. Please contact support.");
+            alert(`Payment verification failed: ${verifyData.error || "Please contact support."}`);
           }
         },
         prefill: {
