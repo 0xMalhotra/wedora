@@ -8,12 +8,12 @@ import type { TemplateRegistryEntry } from "./types";
 export const templateRegistry: TemplateRegistryEntry[] = [
   {
     id: "punya-framer",
-    name: "Punya Framer",
+    name: "Lumina Interactive",
     slug: "punya-framer",
     price: 3000,
     originalPrice: 5000,
     badge: "Exclusive Offer",
-    themeGradient: "linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)", // Punya Framer
+    themeGradient: "linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)", // Lumina Interactive
     description: "A custom Framer-built invitation perfectly optimized for mobile viewing.",
     shortDescription: "Custom Framer mobile invitation",
     features: [
