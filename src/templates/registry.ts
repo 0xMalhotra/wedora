@@ -28,7 +28,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasGallery: false,
     hasRSVP: false,
     hasCountdown: false,
-    deliveryDays: 0,
+    deliveryDays: 5,
     isActive: true,
     component: () => import("./punya-framer"),
   },
