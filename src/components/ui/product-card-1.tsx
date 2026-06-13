@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Heart, Star, ShieldCheck } from "lucide-react";
+import { Heart, Star, ShieldCheck, Eye } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -83,10 +83,17 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
                 style={{ background: themeGradient }}
                 className="w-full h-full rounded-md border flex items-center justify-center p-4 text-center shadow-inner relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-black/10 mix-blend-overlay" />
-                <span className="font-heading text-xl text-white drop-shadow-md font-semibold z-10">
+                <div className="absolute inset-0 bg-black/10 mix-blend-overlay transition-opacity duration-300 group-hover:opacity-0" />
+                <span className="font-heading text-xl text-white drop-shadow-md font-semibold z-10 transition-all duration-300 group-hover:-translate-y-2 group-hover:opacity-0">
                   {title}
                 </span>
+                
+                {/* Hover overlay with View Demo button */}
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 backdrop-blur-[2px]">
+                  <div className="bg-white text-black px-4 py-2 rounded-full font-semibold text-sm shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 flex items-center gap-2">
+                    <Eye className="w-4 h-4" /> View Demo
+                  </div>
+                </div>
               </div>
               <Button
                 variant="ghost"
