@@ -25,7 +25,7 @@ export default function FeaturedTemplates() {
             <AnimatedSection key={template.id} delay={i * 0.15}>
               <Link href={`/templates/${template.slug}`} className="block">
                 <ProductCard
-                  themeColor={template.themeColor}
+                  themeGradient={template.themeGradient}
                   title={template.name}
                   rating={4.8}
                   ratingsCount={124}

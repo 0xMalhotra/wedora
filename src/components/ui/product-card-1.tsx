@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 export interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  themeColor: string;
+  themeGradient: string;
   title: string;
   rating: number;
   ratingsCount: number;
@@ -27,7 +27,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
   (
     {
       className,
-      themeColor,
+      themeGradient,
       title,
       rating,
       ratingsCount,
@@ -80,9 +80,14 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
           <div className="flex flex-col items-center gap-4">
             <div className="relative group w-full aspect-square max-w-[200px] mx-auto">
               <div
-                style={{ backgroundColor: themeColor }}
-                className="w-full h-full rounded-md border"
-              />
+                style={{ background: themeGradient }}
+                className="w-full h-full rounded-md border flex items-center justify-center p-4 text-center shadow-inner relative overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-black/10 mix-blend-overlay" />
+                <span className="font-heading text-xl text-white drop-shadow-md font-semibold z-10">
+                  {title}
+                </span>
+              </div>
               <Button
                 variant="ghost"
                 size="icon"

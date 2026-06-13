@@ -13,7 +13,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     price: 3000,
     originalPrice: 5000,
     badge: "Exclusive Offer",
-    themeColor: "#e0d6c8", // Punya Framer (light beige)
+    themeGradient: "linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)", // Punya Framer
     description: "A custom Framer-built invitation perfectly optimized for mobile viewing.",
     shortDescription: "Custom Framer mobile invitation",
     features: [
@@ -39,7 +39,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     price: 3000,
     originalPrice: 5000,
     badge: "Exclusive Offer",
-    themeColor: "#e4ded5", // Heritage Elegance (light elegant gray/beige)
+    themeGradient: "linear-gradient(to right, #d4af37, #f3e5ab, #d4af37)", // Heritage Elegance
     description: "Our most premium, bespoke design crafted for royal weddings. Features breathtaking typography, custom narrations, and unparalleled elegance.",
     shortDescription: "Bespoke premium design with elegant typography",
     features: [
@@ -64,7 +64,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Royal Udaivilas",
     slug: "royal-udaivilas",
     price: 2999,
-    themeColor: "#1a2b4c", // Royal Udaivilas (dark royal blue)
+    themeGradient: "linear-gradient(135deg, #0f2027, #203a43, #2c5364)", // Royal Udaivilas
     description:
       "A grand royal wedding invitation inspired by the palatial elegance of Udaipur. Features a cinematic night-sky hero with twinkling stars, parallax palace imagery, floating gold particles, and a full-screen countdown timer. Perfect for couples dreaming of a regal celebration.",
     shortDescription: "Royal palace-inspired cinematic invitation",
@@ -93,7 +93,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Floral Elegance",
     slug: "floral-luxury",
     price: 1999,
-    themeColor: "#f7e8e8", // Floral Luxury (soft blush pink)
+    themeGradient: "linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%)", // Floral Luxury
     description:
       "A soft, romantic wedding invitation adorned with watercolor floral motifs in blush pink and sage green. Features delicate botanical frames, flowing script typography, and gentle fade-in animations. Ideal for couples who love garden-inspired elegance.",
     shortDescription: "Romantic watercolor floral design",
@@ -122,7 +122,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Modern Minimal",
     slug: "modern-minimal",
     price: 1499,
-    themeColor: "#111111", // Modern Minimal (dark black/gold)
+    themeGradient: "linear-gradient(to top, #09203f 0%, #537895 100%)", // Modern Minimal
     description:
       "A clean, contemporary wedding invitation with bold typography, geometric accents, and a sophisticated black-and-gold palette. Features smooth transitions, grid-based layouts, and a modern aesthetic that feels both timeless and fresh.",
     shortDescription: "Clean contemporary design with bold typography",
@@ -151,7 +151,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Royal Mandala",
     slug: "royal-mandala",
     price: 3499,
-    themeColor: "#8b0000", // Royal Mandala (rich deep red)
+    themeGradient: "linear-gradient(to right, #4facfe 0%, #00f2fe 100%)", // Royal Mandala
     description: "A rich, vibrant, and incredibly detailed wedding invitation inspired by traditional Indian royal architecture and mandalas. Features complex glassmorphism, floating petals, and an ambient background.",
     shortDescription: "Traditional Indian royal architecture and mandalas",
     features: [
@@ -177,7 +177,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Blush Garden",
     slug: "blush-garden",
     price: 2499,
-    themeColor: "#f0dfd8", // Blush Garden (dusty rose/blush)
+    themeGradient: "linear-gradient(to top, #ff0844 0%, #ffb199 100%)", // Blush Garden
     description:
       "A dreamy, romantic wedding invitation adorned with AI-generated watercolor garden illustrations in soft blush pink, dusty rose, and sage green. Features an interactive scratch-to-reveal date card, animated countdown timer, chronological events timeline with dress code badges, and a venue section with Google Maps integration.",
     shortDescription: "Romantic pastel garden with scratch-to-reveal",
@@ -205,7 +205,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Midnight Palace",
     slug: "midnight-palace",
     price: 3999,
-    themeColor: "#0a1128", // Midnight Palace (midnight blue)
+    themeGradient: "linear-gradient(to right, #434343 0%, black 100%)", // Midnight Palace
     description:
       "An opulent, cinematic wedding invitation set against a deep midnight blue backdrop with twinkling star particles, AI-generated palace archway, and floating gold particles. Features a gold medallion scratch-to-reveal, glassmorphism countdown timer, swipeable events carousel with dress codes, and an elegant venue section with navigation button.",
     shortDescription: "Opulent dark royal with star particles & gold",
@@ -233,7 +233,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Ethereal Ivory",
     slug: "ethereal-ivory",
     price: 5499,
-    themeColor: "#fdfbf7", // Ethereal Ivory (off-white ivory)
+    themeGradient: "linear-gradient(to top, #e6e9f0 0%, #eef1f5 100%)", // Ethereal Ivory
     description:
       "Our most refined, minimalist luxury wedding invitation with clean magazine-editorial typography, subtle AI-generated watercolor accents, and ultra-clean layouts. Features a marble-textured scratch-to-reveal card, typographic countdown, structured event grid with dress code tags, and a sleek venue section with directions button.",
     shortDescription: "Minimalist modern luxury with editorial typography",
@@ -261,7 +261,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Desert Terracotta",
     slug: "desert-terracotta",
     price: 3499,
-    themeColor: "#e2725b", // Desert Terracotta (terracotta)
+    themeGradient: "linear-gradient(to right, #fa709a 0%, #fee140 100%)", // Desert Terracotta
     description: "Boho chic wedding invitation with warm desert terracotta colors, pampas grass, and geometric golden arches.",
     shortDescription: "Warm boho chic aesthetic",
     features: ["Sunbeam lighting", "Pampas grass", "Boho typography"],
@@ -275,7 +275,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Emerald Forest",
     slug: "emerald-forest",
     price: 3499,
-    themeColor: "#0b2e13", // Emerald Forest (dark green)
+    themeGradient: "linear-gradient(to top, #0ba360 0%, #3cba92 100%)", // Emerald Forest
     description: "Enchanted dark emerald green forest invitation with moody aesthetic, lush ferns, gold foil accents, and fireflies.",
     shortDescription: "Moody enchanted forest with fireflies",
     features: ["Firefly animations", "Gold foil accents", "Velvet texture"],
@@ -289,7 +289,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Ocean Breeze",
     slug: "ocean-breeze",
     price: 3499,
-    themeColor: "#5abcd8", // Ocean Breeze (ocean blue)
+    themeGradient: "linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)", // Ocean Breeze
     description: "Coastal wedding invitation in soft ocean blues, watercolor waves, and nautical touches.",
     shortDescription: "Coastal sea-glass aesthetic",
     features: ["Watercolor waves", "Parallax scrolling", "Coastal typography"],
@@ -303,7 +303,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Golden Glamour",
     slug: "golden-glamour",
     price: 4999,
-    themeColor: "#d4af37", // Golden Glamour (gold)
+    themeGradient: "linear-gradient(120deg, #f6d365 0%, #fda085 100%)", // Golden Glamour
     description: "Roaring 20s Great Gatsby inspired invitation with art deco patterns and gold glitter.",
     shortDescription: "Art deco luxury with gold glitter",
     features: ["Gold glitter animation", "Art deco patterns", "Vintage fonts"],
@@ -317,7 +317,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Vintage Bloom",
     slug: "vintage-bloom",
     price: 3499,
-    themeColor: "#d2b48c", // Vintage Bloom (sepia/tan)
+    themeGradient: "linear-gradient(to top, #d299c2 0%, #fef9d7 100%)", // Vintage Bloom
     description: "Vintage classic invitation with sepia tones, antique lace, and classic roses.",
     shortDescription: "Nostalgic vintage floral",
     features: ["Sepia tones", "Antique lace", "Typewriter fonts"],
@@ -331,7 +331,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Neon Nights",
     slug: "neon-nights",
     price: 3499,
-    themeColor: "#ff00ff", // Neon Nights (neon magenta)
+    themeGradient: "linear-gradient(to right, #f83600 0%, #f9d423 100%)", // Neon Nights
     description: "Modern cyberpunk club style invitation with glowing neon lights and dark mode gradients.",
     shortDescription: "Vibrant glowing neon aesthetic",
     features: ["Neon text glow", "Dark mode", "Vibrant gradients"],
@@ -345,7 +345,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Lavender Haze",
     slug: "lavender-haze",
     price: 3499,
-    themeColor: "#e6e6fa", // Lavender Haze (lavender)
+    themeGradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", // Lavender Haze
     description: "Dreamy soft lavender haze invitation with floating clouds and soft glowing particles.",
     shortDescription: "Soft dreamy purple haze",
     features: ["Floating cloud animations", "Soft purples", "Whimsical aesthetic"],
@@ -359,7 +359,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Rustic Charm",
     slug: "rustic-charm",
     price: 3499,
-    themeColor: "#8b5a2b", // Rustic Charm (wood brown)
+    themeGradient: "linear-gradient(to right, #b06ab3, #4568dc)", // Rustic Charm
     description: "Rustic country wedding invitation with wood textures, warm string lights, and sunflowers.",
     shortDescription: "Cozy warm rustic country",
     features: ["Warm glowing lights", "Wood textures", "Sunflowers"],
@@ -373,7 +373,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Crimson Silk",
     slug: "crimson-silk",
     price: 3499,
-    themeColor: "#dc143c", // Crimson Silk (crimson red)
+    themeGradient: "linear-gradient(to top, #f43b47 0%, #453a94 100%)", // Crimson Silk
     description: "Traditional regal Indian invitation with deep crimson red, rich silk textures, and gold accents.",
     shortDescription: "Regal Indian traditional red",
     features: ["Spinning mandala", "Silk textures", "Heavy gold accents"],
@@ -387,7 +387,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     name: "Winter Wonderland",
     slug: "winter-wonderland",
     price: 3499,
-    themeColor: "#e0ffff", // Winter Wonderland (icy blue)
+    themeGradient: "linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%)", // Winter Wonderland
     description: "Winter wonderland invitation with icy blues, crisp whites, and elegant falling snow animation.",
     shortDescription: "Icy blue winter with falling snow",
     features: ["Falling snow animation", "Frosted glass texture", "Crisp whites"],

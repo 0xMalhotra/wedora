@@ -7,20 +7,20 @@ import { cn } from '@/lib/utils'; // Assuming you have a utility for class names
 interface HeroProps extends React.HTMLAttributes<HTMLDivElement> {
   title: React.ReactNode;
   subtitle: string;
-  themeColors: { color: string; alt: string; }[];
+  themeGradients: { gradient: string; alt: string; }[];
 }
 
 // --- HERO SECTION COMPONENT ---
 export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
-  ({ title, subtitle, themeColors, className, ...props }, ref) => {
-    const [currentIndex, setCurrentIndex] = React.useState(Math.floor(themeColors.length / 2));
+  ({ title, subtitle, themeGradients, className, ...props }, ref) => {
+    const [currentIndex, setCurrentIndex] = React.useState(Math.floor(themeGradients.length / 2));
 
     const handleNext = React.useCallback(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % themeColors.length);
-    }, [themeColors.length]);
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % themeGradients.length);
+    }, [themeGradients.length]);
 
     const handlePrev = () => {
-      setCurrentIndex((prevIndex) => (prevIndex - 1 + themeColors.length) % themeColors.length);
+      setCurrentIndex((prevIndex) => (prevIndex - 1 + themeGradients.length) % themeGradients.length);
     };
     
     React.useEffect(() => {
@@ -61,9 +61,9 @@ export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
           <div className="relative w-full h-[350px] md:h-[450px] flex items-center justify-center">
             {/* Carousel Wrapper */}
             <div className="relative w-full h-full flex items-center justify-center [perspective:1000px]">
-              {themeColors.map((theme, index) => {
+              {themeGradients.map((theme, index) => {
                 const offset = index - currentIndex;
-                const total = themeColors.length;
+                const total = themeGradients.length;
                 let pos = (offset + total) % total;
                 if (pos > Math.floor(total / 2)) {
                   pos = pos - total;
@@ -92,10 +92,11 @@ export const HeroSection = React.forwardRef<HTMLDivElement, HeroProps>(
                     }}
                   >
                     <div
-                      style={{ backgroundColor: theme.color }}
-                      className="w-full h-full rounded-3xl border-2 border-foreground/10 shadow-2xl flex items-center justify-center p-4 text-center text-sm font-medium opacity-80"
+                      style={{ background: theme.gradient }}
+                      className="w-full h-full rounded-3xl border-2 border-foreground/10 shadow-2xl flex items-center justify-center p-4 text-center font-heading text-2xl md:text-3xl text-white font-bold drop-shadow-lg opacity-90 relative overflow-hidden"
                     >
-                      {theme.alt}
+                      <div className="absolute inset-0 bg-black/10 mix-blend-overlay" />
+                      <span className="z-10">{theme.alt}</span>
                     </div>
                   </div>
                 );

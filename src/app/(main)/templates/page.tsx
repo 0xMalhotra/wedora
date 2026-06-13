@@ -74,7 +74,7 @@ export default function TemplatesPage() {
                 <Link href={`/templates/${template.slug}`} className="block h-full">
                   <ProductCard
                     className="h-full"
-                    themeColor={template.themeColor}
+                    themeGradient={template.themeGradient}
                     title={template.name}
                     rating={4.8}
                     ratingsCount={124}
