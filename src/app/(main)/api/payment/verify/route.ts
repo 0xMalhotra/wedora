@@ -74,9 +74,7 @@ export async function POST(req: NextRequest) {
       .from('orders')
       .update({
         order_status: 'awaiting_details',
-        payment_status: 'paid',
-        razorpay_order_id,
-        razorpay_payment_id,
+        payment_status: 'paid'
       })
       .eq('id', orderId);
 
