@@ -192,7 +192,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   <p className="text-warm-gray text-sm mt-1">{template.shortDescription}</p>
                   <div className="flex items-center gap-1 mt-2 text-xs text-warm-gray">
                     <Clock className="w-3 h-3" />
-                    {template.deliveryDays} day delivery
+                    {template.deliveryDays === 0 ? "Instant delivery" : `${template.deliveryDays} day delivery`}
                   </div>
                 </div>
               </div>
@@ -226,7 +226,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                 {[
                   { icon: Shield, text: "Secure payment via Razorpay" },
                   { icon: Check, text: "Unlimited revisions included" },
-                  { icon: Clock, text: `Delivered in ${template.deliveryDays} business days` },
+                  { icon: Clock, text: template.deliveryDays === 0 ? "Instant delivery" : `Delivered in ${template.deliveryDays} business days` },
                 ].map(({ icon: Icon, text }) => (
                   <div key={text} className="flex items-center gap-2 text-xs text-warm-gray">
                     <Icon className="w-3.5 h-3.5 text-gold" />

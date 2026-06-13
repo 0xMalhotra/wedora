@@ -35,7 +35,7 @@ export default function FeaturedTemplates() {
                   originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
                   isAssured={true}
                   exchangeOffer="Free Customization"
-                  bankOffer={`Delivery in ${template.deliveryDays} Days`}
+                  bankOffer={template.deliveryDays === 0 ? "Instant Delivery" : `Delivery in ${template.deliveryDays} Days`}
                 />
               </Link>
             </AnimatedSection>

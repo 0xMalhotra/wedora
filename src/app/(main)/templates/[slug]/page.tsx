@@ -86,7 +86,7 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
                 {/* Delivery */}
                 <div className="mt-3 flex items-center gap-2 text-warm-gray text-sm">
                   <Clock className="w-4 h-4 text-gold" />
-                  Delivered within {template.deliveryDays} business days
+                  {template.deliveryDays === 0 ? "Instant delivery" : `Delivered within ${template.deliveryDays} business days`}
                 </div>
 
                 <GoldDivider className="my-8" />

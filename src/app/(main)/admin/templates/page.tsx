@@ -54,7 +54,7 @@ export default function AdminTemplatesPage() {
               <p className="text-warm-gray text-xs mb-4">{template.shortDescription}</p>
 
               <div className="flex items-center gap-2 text-xs text-warm-gray mb-4">
-                <span>{template.deliveryDays} day delivery</span>
+                <span>{template.deliveryDays === 0 ? "Instant delivery" : `${template.deliveryDays} day delivery`}</span>
                 <span>·</span>
                 <span>{template.features.length} features</span>
                 <span>·</span>
