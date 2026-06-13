@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const response = await fetch('https://fast-orchid-574806.framer.app/', {
       headers: {
@@ -20,6 +20,21 @@ export async function GET() {
     // Also remove the Framer badge and editing scripts just in case
     html = html.replace(/<script>try\{if\(localStorage\.getItem\("__framer_force_showing_editorbar_since"\).*?<\/script>/g, '');
     html = html.replace(/<!-- Made in Framer.*?-->/g, '');
+
+    // Replace hardcoded names with the actual bride/groom names from query params
+    const searchParams = request.nextUrl.searchParams;
+    const brideName = searchParams.get('bride');
+    const groomName = searchParams.get('groom');
+
+    if (brideName) {
+      // The Framer site uses "Varsha's" (possessive) and "Varsha" in text nodes
+      // Replace possessive form first to avoid double replacement
+      html = html.replace(/Varsha's/g, `${brideName}'s`);
+      html = html.replace(/Varsha/g, brideName);
+    }
+    if (groomName) {
+      html = html.replace(/Abhishek/g, groomName);
+    }
     
     return new NextResponse(html, {
       headers: {
