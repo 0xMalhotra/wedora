@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 import { sendOrderConfirmationEmail } from "@/lib/email";
 
 // POST /api/payment/verify
@@ -34,19 +33,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Update order status in Supabase
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
+    // Use service role key to bypass RLS — this is a trusted server-side operation
+    // where the payment signature has already been cryptographically verified.
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll() {},
-        },
-      }
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     const { error: updateError } = await supabase
@@ -61,25 +52,27 @@ export async function POST(req: NextRequest) {
 
     if (updateError) {
       console.error("Failed to update order status:", updateError);
-      // We don't fail the payment verify if DB update fails, but we log it.
-    } else {
-      // If DB update succeeded, send order confirmation email
-      // We need to fetch the order first to get the customer name and email
-      const { data: orderData } = await supabase
-        .from('orders')
-        .select('customer_name, customer_email, template_slug')
-        .eq('id', orderId)
-        .single();
-        
-      if (orderData && orderData.customer_email) {
-        // Run asynchronously so it doesn't block the response
-        sendOrderConfirmationEmail(
-          orderData.customer_email,
-          orderData.customer_name || "Customer",
-          orderId,
-          orderData.template_slug // Ideally lookup the real name, but this works
-        );
-      }
+      return NextResponse.json(
+        { success: false, error: "Failed to update order status" },
+        { status: 500 }
+      );
+    }
+
+    // Send order confirmation email
+    const { data: orderData } = await supabase
+      .from('orders')
+      .select('customer_name, customer_email, template_slug')
+      .eq('id', orderId)
+      .single();
+      
+    if (orderData && orderData.customer_email) {
+      // Run asynchronously so it doesn't block the response
+      sendOrderConfirmationEmail(
+        orderData.customer_email,
+        orderData.customer_name || "Customer",
+        orderId,
+        orderData.template_slug // Ideally lookup the real name, but this works
+      );
     }
 
     return NextResponse.json({
