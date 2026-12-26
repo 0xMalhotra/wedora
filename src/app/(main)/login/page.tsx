@@ -43,7 +43,15 @@ export default function LoginPage() {
         : await supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
-        setError(error.message);
+        setError(
+          error.code === "invalid_credentials"
+            ? "That email and password don't match. If you signed up with Google, use Continue with Google."
+            : error.message
+        );
+      } else if (isNew && data.user?.identities?.length === 0) {
+        // Supabase reports success but sends no email when the address is taken
+        setIsNew(false);
+        setError("This email already has an account. Use Continue with Google, or sign in with your password.");
       } else if (!data.session) {
         setNotice(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
       } else {
