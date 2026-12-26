@@ -1,37 +1,21 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { after, NextRequest, NextResponse } from "next/server";
+import { isAdminEmail } from "@/lib/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { sendOrderCompletedEmail } from "@/lib/email";
 
 // POST /api/admin/update-order
 export async function POST(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() { return cookieStore.getAll(); },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {}
-          },
-        },
-      }
-    );
-
-    // 1. Verify admin session
-    const { data: { session } } = await supabase.auth.getSession();
-    const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
+    // 1. Verify the admin. getUser() checks the login with Supabase; a cookie alone can be forged.
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
     
-    if (!session || session.user.email !== adminEmail) {
+    if (!isAdminEmail(user?.email)) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const admin = createAdminClient();
     const body = await req.json();
     const { orderId, status } = body;
 
@@ -40,7 +24,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Fetch current order to see if status is actually changing to completed
-    const { data: orderData, error: fetchError } = await supabase
+    const { data: orderData, error: fetchError } = await admin
       .from("orders")
       .select("*")
       .eq("id", orderId)
@@ -51,7 +35,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Update the order
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from("orders")
       .update({ order_status: status })
       .eq("id", orderId);
@@ -64,13 +48,12 @@ export async function POST(req: NextRequest) {
     // 4. Send email if status just changed to 'completed'
     if (status === 'completed' && orderData.order_status !== 'completed') {
       if (orderData.customer_email) {
-        // Run asynchronously
-        sendOrderCompletedEmail(
+        after(() => sendOrderCompletedEmail(
           orderData.customer_email,
           orderData.customer_name || "Customer",
           orderId,
           orderData.template_name
-        );
+        ));
       }
     }
 

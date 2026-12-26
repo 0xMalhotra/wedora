@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(
   req: NextRequest,
@@ -11,30 +11,16 @@ export async function POST(
     const orderId = resolvedParams.id;
     const body = await req.json();
     
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll() {},
-        },
-      }
-    );
-
-    // 1. Verify the order belongs to the user and is awaiting details
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    // 1. Verify the order belongs to the user and has been paid for
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Please sign in again." }, { status: 401 });
     }
 
     const { data: order, error: orderError } = await supabase
       .from('orders')
-      .select('id, user_id, order_status')
+      .select('id, user_id, order_status, payment_status')
       .eq('id', orderId)
       .single();
 
@@ -42,9 +28,15 @@ export async function POST(
       return NextResponse.json({ success: false, error: "Order not found" }, { status: 404 });
     }
 
-    if (order.user_id !== session.user.id) {
+    if (order.user_id !== user.id) {
       return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
     }
+
+    if (order.payment_status !== "paid") {
+      return NextResponse.json({ success: false, error: "This order has not been paid for yet." }, { status: 402 });
+    }
+
+    const admin = createAdminClient();
 
     // Note: We might want to allow re-submission if status is 'completed' (for edits)
     // but for now let's just proceed.
@@ -67,7 +59,7 @@ export async function POST(
 
     // Check for uniqueness
     while (!isUnique) {
-      const { data: existing } = await supabase
+      const { data: existing } = await admin
         .from('wedding_details')
         .select('id')
         .eq('url_slug', finalSlug)
@@ -83,7 +75,7 @@ export async function POST(
     }
     // -------------------------------------
 
-    const { data: detailsResult, error: detailsError } = await supabase
+    const { data: detailsResult, error: detailsError } = await admin
       .from('wedding_details')
       .upsert({
         order_id: orderId, // using orderId since it's text
@@ -110,10 +102,9 @@ export async function POST(
       return NextResponse.json({ success: false, error: `Database error: ${detailsError.message}` }, { status: 500 });
     }
 
-    // Saved separately: if these columns are missing, the invitation itself must
-    // still be created. Run supabase/migrations/20261226000000_invite_extras.sql.
+    // Saved separately, so a problem here never blocks the invitation itself
     if (rsvpPhone || rsvpWhatsapp || musicUrl) {
-      const { error: extrasError } = await supabase
+      const { error: extrasError } = await admin
         .from('wedding_details')
         .update({ rsvp_phone: rsvpPhone || null, rsvp_whatsapp: rsvpWhatsapp || null, music_url: musicUrl || null })
         .eq('order_id', orderId);
@@ -121,7 +112,7 @@ export async function POST(
     }
 
     // 4. Update order status to completed
-    await supabase.from('orders').update({ order_status: 'completed' }).eq('id', order.id);
+    await admin.from('orders').update({ order_status: 'completed' }).eq('id', order.id);
 
     return NextResponse.json({ success: true, redirectUrl: `/order/${orderId}/complete`, slug: finalSlug });
   } catch (error) {

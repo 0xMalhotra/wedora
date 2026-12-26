@@ -3,7 +3,6 @@
 import { use, useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Save, User, Calendar, MapPin, Music, Image, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/utils";
 
 const statusOptions = [
@@ -17,32 +16,16 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
-  const supabase = createClient();
 
   useEffect(() => {
     async function fetchOrderData() {
       try {
-        // Fetch Order
-        const { data: orderData, error: orderError } = await supabase
-          .from("orders")
-          .select("*")
-          .eq("id", id)
-          .single();
-
-        if (orderError) throw orderError;
-        setOrder(orderData);
-        setStatus(orderData.order_status);
-
-        // Fetch Details
-        const { data: detailsData } = await supabase
-          .from("wedding_details")
-          .select("*")
-          .eq("order_id", id)
-          .single();
-
-        if (detailsData) {
-          setDetails(detailsData);
-        }
+        const res = await fetch(`/api/admin/orders?id=${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error("Order not found");
+        const { order, details } = await res.json();
+        setOrder(order);
+        setStatus(order.order_status);
+        if (details) setDetails(details);
       } catch (err) {
         console.error("Error fetching order details:", err);
       } finally {
@@ -50,7 +33,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
       }
     }
     fetchOrderData();
-  }, [id, supabase]);
+  }, [id]);
 
   const handleUpdateStatus = async () => {
     setUpdating(true);

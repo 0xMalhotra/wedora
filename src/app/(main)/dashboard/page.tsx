@@ -139,6 +139,12 @@ export default function DashboardPage() {
                           Submit Details
                         </Link>
                       )}
+                      {order.order_status === "completed" && (
+                        <Link href={`/order/${order.id}/complete`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Open and Share Invitation
+                        </Link>
+                      )}
                       <Link href={`/preview/${order.template_slug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
                         <Eye className="w-3.5 h-3.5" />
                         View Design

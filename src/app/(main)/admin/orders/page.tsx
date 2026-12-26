@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Eye, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
@@ -31,18 +30,13 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const { data, error } = await supabase
-          .from("orders")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
-        setOrders(data || []);
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) throw new Error("Could not load orders");
+        setOrders((await res.json()).orders);
       } catch (err) {
         console.error("Error fetching orders:", err);
       } finally {
@@ -50,7 +44,7 @@ export default function AdminOrdersPage() {
       }
     }
     fetchOrders();
-  }, [supabase]);
+  }, []);
 
   const filtered = orders.filter((o) => {
     const customerName = o.customer_name || "Guest";

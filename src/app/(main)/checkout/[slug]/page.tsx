@@ -6,6 +6,7 @@ import { getTemplateBySlug } from "@/templates/registry";
 import { formatPrice } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import AnimatedSection from "@/components/shared/AnimatedSection";
+import TemplateThumb from "@/components/shared/TemplateThumb";
 import GoldDivider from "@/components/shared/GoldDivider";
 import { Shield, Clock, Check, CreditCard } from "lucide-react";
 
@@ -31,7 +32,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
-        router.push("/login?redirect=/checkout/" + slug);
+        router.push("/login?redirect=" + encodeURIComponent("/checkout/" + slug));
       } else {
         if (session.user.email) {
           setEmail(session.user.email);
@@ -80,11 +81,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           templateSlug: slug,
-          templateName: template.name,
-          amount: template.price * 100, // Razorpay uses paise
           customerEmail: email,
           customerName: name,
-          customerPhone: fullPhone,
         }),
       });
 
@@ -184,8 +182,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               <h2 className="font-heading text-2xl font-semibold text-charcoal mb-6">Order Summary</h2>
 
               <div className="flex gap-4 mb-6">
-                <div className="w-20 h-28 rounded-xl bg-gradient-to-br from-champagne to-cream border border-gold/20 flex items-center justify-center flex-shrink-0">
-                  <span className="font-heading text-2xl text-gold/40">{template.name.charAt(0)}</span>
+                <div className="relative w-20 h-28 rounded-xl overflow-hidden border border-gold/20 flex-shrink-0">
+                  <TemplateThumb slug={template.slug} name={template.name} />
                 </div>
                 <div>
                   <h3 className="font-heading text-lg font-semibold text-charcoal">{template.name}</h3>

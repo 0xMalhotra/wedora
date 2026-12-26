@@ -1,12 +1,16 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { sendWelcomeEmail } from '@/lib/email';
+import { isAdminEmail } from '@/lib/admin';
+import { NEXT_COOKIE, safePath } from '@/lib/redirect';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/admin'; // Redirect to admin by default
+  const jar = await cookies();
+  const next =
+    safePath(decodeURIComponent(jar.get(NEXT_COOKIE)?.value ?? '')) ?? safePath(searchParams.get('next')) ?? '/admin'; // Redirect to admin by default
 
   if (code) {
     const cookieStore = await cookies();
@@ -40,21 +44,18 @@ export async function GET(request: Request) {
       const userCreatedAt = new Date(data.user.created_at).getTime();
       const now = Date.now();
       if (now - userCreatedAt < 30000 && data.user.email) {
-        // Send welcome email asynchronously
-        sendWelcomeEmail(
-          data.user.email,
-          data.user.user_metadata?.full_name || "there"
-        );
+        const { email, user_metadata } = data.user;
+        after(() => sendWelcomeEmail(email, user_metadata?.full_name || "there"));
       }
 
       let redirectUrl = next;
       // Smart routing logic
       if (next === '/admin') { // If it was the default redirect
-         const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
-         if (data?.user?.email !== adminEmail) {
+         if (!isAdminEmail(data?.user?.email)) {
            redirectUrl = '/dashboard';
          }
       }
+      jar.delete(NEXT_COOKIE);
       return NextResponse.redirect(`${origin}${redirectUrl}`);
     } else {
       console.error("OAuth error:", error);

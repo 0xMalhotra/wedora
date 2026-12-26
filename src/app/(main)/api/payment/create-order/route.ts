@@ -1,101 +1,63 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
-import Razorpay from "razorpay";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { getRazorpay } from "@/lib/razorpay";
+import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { getTemplateBySlug } from "@/templates/registry";
 
-const razorpay = new Razorpay({
-  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
+const fail = (error: string, status: number) => NextResponse.json({ success: false, error }, { status });
 
 // POST /api/payment/create-order
 export async function POST(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {}
-          },
-        },
-      }
-    );
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return fail("Please sign in again.", 401);
 
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 }
-      );
+    // Never take money for an order the server would be unable to mark as paid.
+    if (!hasAdminKey() || !process.env.RAZORPAY_KEY_SECRET) {
+      console.error("Payments are off: set SUPABASE_SERVICE_ROLE_KEY and RAZORPAY_KEY_SECRET.");
+      return fail("Payments are not available right now. Please message us on WhatsApp.", 503);
     }
 
-    const body = await req.json();
-    const { templateSlug, templateName, amount, customerEmail, customerName, customerPhone } = body;
+    const { templateSlug, customerEmail, customerName } = await req.json();
+    const template = getTemplateBySlug(templateSlug);
+    if (!template || !customerEmail || !customerName) return fail("Missing required fields", 400);
 
-    if (!templateSlug || !templateName || !amount || !customerEmail || !customerName) {
-      return NextResponse.json(
-        { success: false, error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
-
-    // Generate a unique order ID
-    const orderId = `PI-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
-
-    // Create order via Razorpay SDK:
-    const razorpayOrder = await razorpay.orders.create({
-      amount,
+    // The price always comes from the server. A price sent by the browser is ignored.
+    const orderId = `PI-${Date.now()}-${crypto.randomBytes(5).toString("hex")}`;
+    const razorpayOrder = await getRazorpay().orders.create({
+      amount: template.price * 100,
       currency: "INR",
       receipt: orderId,
+      notes: { templateSlug: template.slug },
     });
 
-    const razorpayOrderId = razorpayOrder.id;
-
-    // Create order in Supabase
-    const { error: dbError } = await supabase.from('orders').insert({
+    const { error } = await createAdminClient().from("orders").insert({
       id: orderId,
-      user_id: session.user.id,
-      template_name: templateName,
-      template_slug: templateSlug,
+      user_id: user.id,
+      template_name: template.name,
+      template_slug: template.slug,
       customer_name: customerName,
       customer_email: customerEmail,
-      amount: amount / 100, // Store in INR, not paise
-      payment_status: 'pending',
-      order_status: 'pending_payment',
+      amount: template.price,
+      payment_status: "pending",
+      order_status: "pending_payment",
     });
-
-    if (dbError) {
-      console.error("Database error inserting order:", dbError);
-      return NextResponse.json(
-        { success: false, error: "Database Error: " + dbError.message },
-        { status: 500 }
-      );
+    if (error) {
+      console.error("Order insert failed:", error);
+      return fail("We could not create your order. Please try again.", 500);
     }
 
     return NextResponse.json({
       success: true,
       orderId,
-      razorpayOrderId,
-      amount,
+      razorpayOrderId: razorpayOrder.id,
+      amount: razorpayOrder.amount,
       currency: "INR",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Create order error:", error);
-    return NextResponse.json(
-      { success: false, error: "Server Error: " + (error.message || "Unknown") },
-      { status: 500 }
-    );
+    return fail("We could not start the payment. Please try again.", 500);
   }
 }

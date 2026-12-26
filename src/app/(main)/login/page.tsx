@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isAdminEmail } from "@/lib/admin";
+import { NEXT_COOKIE, safePath } from "@/lib/redirect";
 import AnimatedSection from "@/components/shared/AnimatedSection";
 import { Eye, EyeOff, KeyRound, Loader2, ArrowLeft, Mail, Lock } from "lucide-react";
 import LogoIcon from "@/components/shared/LogoIcon";
@@ -12,6 +14,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  // Remember where the visitor was going, so Google sign-in can return there too
+  useEffect(() => {
+    const next = safePath(new URLSearchParams(window.location.search).get("redirect"));
+    document.cookie = next
+      ? `${NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=1800; samesite=lax`
+      : `${NEXT_COOKIE}=; path=/; max-age=0`;
+  }, []);
   const router = useRouter();
   const supabase = createClient();
 
@@ -19,18 +31,26 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setNotice(null);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const { data, error } = isNew
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/auth/callback` },
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
         setError(error.message);
+      } else if (!data.session) {
+        setNotice(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
       } else {
-        const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
-        if (data.user?.email === adminEmail) {
+        const next = safePath(new URLSearchParams(window.location.search).get("redirect"));
+        if (next) {
+          router.push(next);
+        } else if (isAdminEmail(data.user?.email)) {
           router.push("/admin");
         } else {
           router.push("/dashboard");
@@ -73,8 +93,8 @@ export default function LoginPage() {
         <div className="bg-cream/50 border border-gold/15 rounded-2xl p-8 shadow-xl shadow-gold/5">
           <div className="text-center mb-8 flex flex-col items-center">
             <LogoIcon className="w-16 h-16 mb-2" />
-            <h1 className="font-heading text-2xl font-semibold text-charcoal">Sign in to Wedora</h1>
-            <p className="text-warm-gray text-sm mt-2">Welcome back! Please sign in to continue.</p>
+            <h1 className="font-heading text-2xl font-semibold text-charcoal">{isNew ? "Create your account" : "Sign in to Wedora"}</h1>
+            <p className="text-warm-gray text-sm mt-2">{isNew ? "Your order and invitation stay saved here." : "Please sign in to continue."}</p>
           </div>
 
           <div className="space-y-4 mb-6">
@@ -112,7 +132,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full input-luxury pl-10 pr-4 py-3 rounded-xl text-sm text-charcoal"
-                  placeholder="admin@wedora.com"
+                  placeholder="you@example.com"
                   required
                 />
               </div>
@@ -130,6 +150,8 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full input-luxury pl-10 pr-4 py-3 rounded-xl text-sm text-charcoal"
                   placeholder="••••••••"
+                  minLength={isNew ? 8 : undefined}
+                  autoComplete={isNew ? "new-password" : "current-password"}
                   required
                 />
               </div>
@@ -141,6 +163,12 @@ export default function LoginPage() {
               </div>
             )}
 
+            {notice && (
+              <div role="status" className="p-3 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm">
+                {notice}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
@@ -149,13 +177,24 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Signing In...
+                  Please wait...
                 </>
               ) : (
-                "Sign In"
+                isNew ? "Create Account" : "Sign In"
               )}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-warm-gray">
+            {isNew ? "Already have an account?" : "New to Wedora?"}{" "}
+            <button
+              type="button"
+              onClick={() => { setIsNew(!isNew); setError(null); setNotice(null); }}
+              className="font-semibold text-charcoal underline underline-offset-4"
+            >
+              {isNew ? "Sign in" : "Create an account"}
+            </button>
+          </p>
         </div>
       </AnimatedSection>
     </div>

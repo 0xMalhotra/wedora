@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { isAdminEmail } from '@/lib/admin';
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next({
@@ -29,14 +30,13 @@ export async function middleware(request: NextRequest) {
   const { data: { session } } = await supabase.auth.getSession();
 
   // Protected routes
-  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'admin@wedora.com';
-
   if (request.nextUrl.pathname.startsWith('/admin')) {
     if (!session) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
-    // Basic admin check - in production verify user role or email
-    if (session.user.email !== adminEmail) {
+    // Ask Supabase who this is: a session cookie on its own can be forged
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!isAdminEmail(user?.email)) {
         // Redirect non-admins away from admin routes
         return NextResponse.redirect(new URL('/dashboard', request.url));
     }

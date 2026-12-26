@@ -1,15 +1,18 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getTemplateBySlug } from "@/templates/registry";
 import { Metadata } from "next";
 import InviteExtras from "@/templates/shared/InviteExtras";
 import EnvelopeWrapper from "@/components/shared/EnvelopeWrapper";
 import GlobalAnimationsWrapper from "@/components/shared/animations/GlobalAnimationsWrapper";
 
+// Always read fresh: a corrected venue must reach guests immediately
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data } = await supabase
     .from("wedding_details")
@@ -18,9 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .single();
 
   if (data) {
+    const title = `${data.bride_name} & ${data.groom_name} - Wedding Invitation`;
+    const description = `You are invited to the wedding of ${data.bride_name} and ${data.groom_name}.`;
     return {
-      title: `${data.bride_name} & ${data.groom_name} - Wedding Invitation`,
-      description: `You are invited to the wedding of ${data.bride_name} and ${data.groom_name}.`,
+      title: { absolute: title },
+      description,
+      openGraph: { title, description, type: "website" },
+      // Family names and venues should not turn up in search results
+      robots: { index: false, follow: false },
     };
   }
 
@@ -32,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function InvitePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // Try fetching by url_slug
   let { data: details, error } = await supabase

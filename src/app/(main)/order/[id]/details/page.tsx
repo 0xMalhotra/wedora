@@ -274,7 +274,7 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
                     type="file" 
                     ref={brideFileInputRef} 
                     onChange={(e) => handlePhotoSelect(e, 'bride')} 
-                    accept="image/*" 
+                    accept="image/jpeg,image/png,image/webp" 
                     className="hidden" 
                   />
                   {bridePhotoPreview ? (
@@ -302,7 +302,7 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
                     type="file" 
                     ref={groomFileInputRef} 
                     onChange={(e) => handlePhotoSelect(e, 'groom')} 
-                    accept="image/*" 
+                    accept="image/jpeg,image/png,image/webp" 
                     className="hidden" 
                   />
                   {groomPhotoPreview ? (

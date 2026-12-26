@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Package, IndianRupee, Clock, CheckCircle, ArrowRight, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
@@ -23,20 +22,13 @@ const statusLabels: Record<string, string> = {
 export default function AdminDashboard() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
 
   useEffect(() => {
     async function fetchAdminData() {
       try {
-        // Since admin route is protected by middleware, we can just fetch all orders
-        // In a real app, you might want server-side enforcement of admin roles
-        const { data, error } = await supabase
-          .from("orders")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
-        setOrders(data || []);
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) throw new Error("Could not load orders");
+        setOrders((await res.json()).orders);
       } catch (err) {
         console.error("Error fetching admin data:", err);
       } finally {
@@ -45,7 +37,7 @@ export default function AdminDashboard() {
     }
 
     fetchAdminData();
-  }, [supabase]);
+  }, []);
 
   if (loading) {
     return (

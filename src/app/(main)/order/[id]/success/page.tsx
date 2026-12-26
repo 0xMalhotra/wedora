@@ -35,7 +35,7 @@ export default function PaymentSuccessPage({ params }: { params: Promise<{ id: s
           <h3 className="font-heading text-lg font-semibold text-charcoal mb-2">What&apos;s Next?</h3>
           <p className="text-warm-gray text-sm leading-relaxed">
             Please submit your wedding details — couple names, photos, events, and venue information.
-            Our team will personalize your invitation and deliver it within the promised timeline.
+            Your invitation link is created as soon as you submit them.
           </p>
         </div>
 

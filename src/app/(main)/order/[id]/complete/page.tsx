@@ -121,6 +121,15 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
               Preview Invitation
             </Link>
             
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`With joy in our hearts, we invite you to our wedding.\n${inviteUrl}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto btn-gold-outline px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase"
+            >
+              Share on WhatsApp
+            </a>
+
             <Link 
               href="/dashboard" 
               className="w-full sm:w-auto px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase text-foreground border border-border hover:border-foreground transition-all"
