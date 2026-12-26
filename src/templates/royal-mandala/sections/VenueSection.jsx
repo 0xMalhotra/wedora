@@ -1,13 +1,13 @@
 "use client";
 import { motion } from 'framer-motion'
+import { mapsLink } from '../../shared/helpers'
 import SectionHeading from '../components/SectionHeading'
 import OrnamentDivider from '../components/OrnamentDivider'
 
-const MAPS_URL = 'https://www.google.com/maps/place/Raj+Mahal/@29.3072279,76.357378,17z/data=!3m1!4b1!4m9!3m8!1s0x391205d6e4f1706b:0x6da97bec7f8be34f!5m2!4m1!1i2!8m2!3d29.3072279!4d76.3599529!16s%2Fg%2F1tfpsnm4?entry=ttu&g_ep=EgoyMDI2MDUxMS4wIKXMDSoASAFQAw%3D%3D'
 
-const MAPS_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3487.0!2d76.357378!3d29.3072279!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391205d6e4f1706b%3A0x6da97bec7f8be34f!2sRaj%20Mahal!5e0!3m2!1sen!2sin!4v1'
-
-export default function VenueSection() {
+/** @param {import("../../types").TemplateProps} props */
+export default function VenueSection({ venue, venueCity, googleMapsLink }) {
+  const place = [venue, venueCity].filter(Boolean).join(', ')
   return (
     <section id="venue" className="relative py-32 md:py-48 section-bg">
       <SectionHeading
@@ -28,14 +28,14 @@ export default function VenueSection() {
           {/* Map embed */}
           <div className="relative h-[300px] md:h-[400px] w-full overflow-hidden rounded-t-3xl">
             <iframe
-              src={MAPS_EMBED_URL}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`}
               width="100%"
               height="100%"
               style={{ border: 0, filter: 'saturate(0.7) brightness(0.8) contrast(1.1)' }}
               allowFullScreen=""
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Raj Mahal Venue Location"
+              title={`Map of ${place}`}
               className="w-full h-full"
             />
             {/* Gold overlay */}
@@ -62,7 +62,7 @@ export default function VenueSection() {
                   marginRight: '-60px'
                 }}
               >
-                Raj Mahal{' '}
+                {venue || venueCity}{' '}
               </h3>
             </motion.div>
           </div>
@@ -78,7 +78,7 @@ export default function VenueSection() {
           transition={{ duration: 0.8, delay: 0.4 }}
         >
           <motion.a
-            href={MAPS_URL}
+            href={mapsLink({ googleMapsLink, venue, venueCity })}
             target="_blank"
             rel="noopener noreferrer"
             className="luxury-button inline-flex items-center gap-4 group"

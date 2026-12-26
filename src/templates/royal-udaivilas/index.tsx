@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import type { TemplateProps } from "@/templates/types";
+import { art } from "../shared/art";
+import { mapsLink, parseDay, weddingMoment } from "../shared/helpers";
+import { RsvpButton } from "../shared/Interactive";
 
 // ═══════════════════════════════════════════════════════════
 // Royal Udaivilas — React Template Component
@@ -9,17 +13,11 @@ import type { TemplateProps } from "@/templates/types";
 // Receives all data via props — no hardcoded content
 // ═══════════════════════════════════════════════════════════
 
-export default function RoyalUdaivilasTemplate({
-  brideName,
-  groomName,
-  weddingDate,
-  venue,
-  venueCity,
-  events,
-  brideParentsNames,
-  groomParentsNames,
-  isPreview,
-}: TemplateProps) {
+export default function RoyalUdaivilasTemplate(props: TemplateProps) {
+  const { brideName, groomName, weddingDate, venue, venueCity, events, brideParentsNames, groomParentsNames, bridePhoto, groomPhoto } = props;
+  // The palace drifts slower than the page, which gives the hero its depth.
+  const { scrollY } = useScroll();
+  const palaceY = useTransform(scrollY, [0, 900], [0, 180]);
   const [stars, setStars] = useState<{top: string, left: string, width: string, height: string, animationDelay: string, animationDuration: string}[]>([]);
 
   useEffect(() => {
@@ -36,7 +34,8 @@ export default function RoyalUdaivilasTemplate({
     setStars(generatedStars);
   }, []);
 
-  const parsedDate = weddingDate ? new Date(weddingDate) : new Date();
+  const parsedDate = parseDay(weddingDate) ?? new Date();
+  const startsAt = weddingMoment(props) ?? parsedDate.getTime();
   const dateFormatted = parsedDate.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -54,6 +53,7 @@ export default function RoyalUdaivilasTemplate({
         <div style={heroContentStyles}>
           {/* Decorative sky gradient */}
           <div style={skyGradientStyles} />
+          <motion.div style={{ ...palaceStyles, y: palaceY }} role="img" aria-label="Lake palace lit up at night" />
 
           {/* Stars (CSS-only version for React) */}
           <div style={starsContainerStyles}>
@@ -111,6 +111,7 @@ export default function RoyalUdaivilasTemplate({
             <span style={venueLabelStyles}>AT</span>
             <span style={venueNameStyles}>{venue || "Wedding Venue"}</span>
             {venueCity && <span style={venueCityStyles}>{venueCity}</span>}
+            <a href={mapsLink(props)} target="_blank" rel="noopener noreferrer" style={{ ...buttonStyles, marginTop: "18px" }}>Journey to the venue</a>
           </div>
 
           <OrnamentDivider />
@@ -128,7 +129,7 @@ export default function RoyalUdaivilasTemplate({
               {events.map((event, i) => (
                 <div key={i} style={eventCardStyles}>
                   <h3 style={eventNameStyles}>{event.name.toUpperCase()}</h3>
-                  {event.date && <span style={eventDateStyles}>{new Date(event.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}</span>}
+                  {event.date && <span style={eventDateStyles}>{(parseDay(event.date) ?? new Date()).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }).toUpperCase()}</span>}
                   {event.time && <span style={eventTimeStyles}>{event.time}</span>}
                   {event.venue && <span style={eventVenueStyles}>{event.venue}</span>}
                   {event.dresscode && <span style={eventDresscodeStyles}>ATTIRE: {event.dresscode.toUpperCase()}</span>}
@@ -149,7 +150,7 @@ export default function RoyalUdaivilasTemplate({
             <div style={portraitBlockStyles}>
               <div style={portraitFrameStyles}>
                 <div style={portraitPlaceholderStyles}>
-                  <span style={portraitInitialStyles}>{(groomName || "G").charAt(0)}</span>
+                  <Portrait photo={groomPhoto} name={groomName || "Groom"} />
                 </div>
               </div>
               <h3 style={portraitNameStyles}>{groomName || "Groom"}</h3>
@@ -163,7 +164,7 @@ export default function RoyalUdaivilasTemplate({
             <div style={portraitBlockStyles}>
               <div style={portraitFrameStyles}>
                 <div style={portraitPlaceholderStyles}>
-                  <span style={portraitInitialStyles}>{(brideName || "B").charAt(0)}</span>
+                  <Portrait photo={bridePhoto} name={brideName || "Bride"} />
                 </div>
               </div>
               <h3 style={portraitNameStyles}>{brideName || "Bride"}</h3>
@@ -181,11 +182,12 @@ export default function RoyalUdaivilasTemplate({
             We Would Be<br />Honoured By<br />Your Presence
           </h2>
           <p style={rsvpSubtextStyles}>Kindly confirm your gracious attendance</p>
+          <RsvpButton invite={props} style={buttonStyles} />
         </div>
       </section>
 
       {/* ─── Countdown Section ─── */}
-      <CountdownSection weddingDate={parsedDate} venue={venue || "Wedding Venue"} venueCity={venueCity} dateFormatted={dateFormatted} brideName={brideName} groomName={groomName} />
+      <CountdownSection startsAt={startsAt} venue={venue || "Wedding Venue"} venueCity={venueCity} dateFormatted={dateFormatted} brideName={brideName} groomName={groomName} />
 
       {/* ─── CSS Keyframes ─── */}
       <style>{`
@@ -201,14 +203,14 @@ export default function RoyalUdaivilasTemplate({
 }
 
 // ─── Countdown Sub-component ───
-function CountdownSection({ weddingDate, venue, venueCity, dateFormatted, brideName, groomName }: {
-  weddingDate: Date; venue: string; venueCity?: string; dateFormatted: string; brideName: string; groomName: string;
+function CountdownSection({ startsAt, venue, venueCity, dateFormatted, brideName, groomName }: {
+  startsAt: number; venue: string; venueCity?: string; dateFormatted: string; brideName: string; groomName: string;
 }) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
 
   useEffect(() => {
     const update = () => {
-      const diff = weddingDate.getTime() - Date.now();
+      const diff = startsAt - Date.now();
       if (diff <= 0) {
         setTimeLeft({ days: 0, hours: 0, mins: 0, secs: 0 });
         return;
@@ -223,7 +225,7 @@ function CountdownSection({ weddingDate, venue, venueCity, dateFormatted, brideN
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [weddingDate]);
+  }, [startsAt]);
 
   const pad = (n: number) => n.toString().padStart(2, "0");
 
@@ -261,6 +263,12 @@ function CountdownSection({ weddingDate, venue, venueCity, dateFormatted, brideN
       </div>
     </section>
   );
+}
+
+function Portrait({ photo, name }: { photo?: string; name: string }) {
+  if (!photo) return <span style={portraitInitialStyles}>{name.charAt(0)}</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={photo} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
 }
 
 // ─── Ornament Divider ───
@@ -312,13 +320,33 @@ const heroContentStyles: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  justifyContent: "center",
+  justifyContent: "flex-start",
 };
 
 const skyGradientStyles: React.CSSProperties = {
   position: "absolute",
   inset: 0,
   background: "linear-gradient(to bottom, #0A0E1A 0%, #1B2847 40%, #0A0E1A 100%)",
+};
+
+const palaceStyles: React.CSSProperties = {
+  position: "absolute",
+  inset: "auto 0 0",
+  height: "72%",
+  background: `url(${art.nightPalace}) center 60% / cover no-repeat`,
+  WebkitMaskImage: "linear-gradient(transparent, #000 45%, #000 80%, transparent)",
+  maskImage: "linear-gradient(transparent, #000 45%, #000 80%, transparent)",
+};
+
+const buttonStyles: React.CSSProperties = {
+  display: "inline-block",
+  padding: "13px 26px",
+  border: "1px solid #C9A84C",
+  color: "#F5E6B8",
+  fontFamily: "'Cormorant', serif",
+  fontSize: "17px",
+  fontWeight: 600,
+  letterSpacing: "1px",
 };
 
 const starsContainerStyles: React.CSSProperties = {
@@ -343,7 +371,7 @@ const namesContainerStyles: React.CSSProperties = {
   flexDirection: "column",
   alignItems: "center",
   gap: "8px",
-  paddingTop: "10vh",
+  paddingTop: "14vh",
 };
 
 const namesLabelStyles: React.CSSProperties = {

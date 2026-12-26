@@ -1,7 +1,6 @@
 "use client";
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState, useEffect } from 'react'
-import MusicToggle from './MusicToggle'
+import { useState } from 'react'
 
 const MENU_ITEMS = [
   { id: 'hero', label: 'Home' },
@@ -12,14 +11,8 @@ const MENU_ITEMS = [
   { id: 'rsvp', label: 'RSVP' },
 ]
 
-export default function Navbar({ activeSection, onNavigate }) {
+export default function Navbar({ activeSection, onNavigate, initials }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   return (
     <>
@@ -45,7 +38,7 @@ export default function Navbar({ activeSection, onNavigate }) {
                 className="gold-text relative z-10 pt-1 text-[16px] leading-none"
                 style={{ fontFamily: 'var(--font-display)', fontWeight: 600 }}
               >
-                VG
+                {initials}
               </span>
             </div>
           </motion.div>
@@ -76,7 +69,6 @@ export default function Navbar({ activeSection, onNavigate }) {
 
           {/* Right Controls (Music & Mobile Menu Toggle) */}
           <div className="site-nav-mark flex items-center gap-2 md:gap-3">
-            <MusicToggle />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden relative flex h-9 w-9 items-center justify-center rounded-full border border-gold/30 bg-black/20 text-gold/80 transition-all duration-500 hover:border-gold/60 hover:bg-gold/10 hover:text-gold"

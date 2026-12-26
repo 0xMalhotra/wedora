@@ -12,7 +12,7 @@ interface GlobalAnimationsWrapperProps {
 }
 
 export default function GlobalAnimationsWrapper({ children, slug }: GlobalAnimationsWrapperProps) {
-  // Framer templates handle their own animations, so we skip adding global ones to them
+  // Lumina and Heritage have their own animations
   if (slug === "punya-framer" || slug === "framer-premium") {
     return <>{children}</>;
   }

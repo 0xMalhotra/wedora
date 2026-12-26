@@ -131,9 +131,9 @@ export default function Template({
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 1000], ["0%", "8%"]);
+  const heroOpacity = useTransform(scrollY, [0, 700], [1, 0]);
 
   const text = "#FFFFFF";
   const muted = "#E879F9";

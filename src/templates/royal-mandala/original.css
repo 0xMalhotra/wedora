@@ -37,13 +37,13 @@
 }
 
 /* ===== GLOBAL SECTION CENTERING ===== */
-section {
+.royal-mandala-template section {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-section>* {
+.royal-mandala-template section>* {
   width: 100%;
 }
 

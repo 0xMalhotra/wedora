@@ -36,6 +36,8 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
   const [googleMapsLink, setGoogleMapsLink] = useState("");
   const [brideParentsNames, setBrideParentsNames] = useState("");
   const [groomParentsNames, setGroomParentsNames] = useState("");
+  const [rsvpWhatsApp, setRsvpWhatsApp] = useState("");
+  const [music, setMusic] = useState<File | null>(null);
   
   // Photo states
   const [bridePhoto, setBridePhoto] = useState<File | null>(null);
@@ -154,6 +156,8 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
         finalGroomPhotoUrl = await uploadPhoto(groomPhoto, 'groom');
       }
 
+      const musicUrl = music ? await uploadPhoto(music, "music") : null;
+
       // Submit via API
       const res = await fetch(`/api/orders/${id}/submit-details`, {
         method: "POST",
@@ -167,6 +171,8 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
           googleMapsLink,
           brideParentsNames,
           groomParentsNames,
+          rsvpWhatsapp: rsvpWhatsApp,
+          musicUrl,
           bridePhotoUrl: finalBridePhotoUrl,
           groomPhotoUrl: finalGroomPhotoUrl,
           events: events.map((e) => ({
@@ -343,6 +349,32 @@ export default function WeddingDetailsPage({ params }: { params: Promise<{ id: s
               <div>
                 <label className="block text-xs font-semibold text-foreground mb-1.5 tracking-wide uppercase">Google Maps Link</label>
                 <input type="url" value={googleMapsLink} onChange={(e) => setGoogleMapsLink(e.target.value)} className="w-full bg-background border border-border px-4 py-3 rounded-xl text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all" placeholder="https://maps.google.com/..." />
+              </div>
+
+              <div>
+                <label htmlFor="rsvp" className="block text-xs font-semibold text-foreground mb-1.5 tracking-wide uppercase">WhatsApp Number for RSVPs</label>
+                <input id="rsvp" type="tel" inputMode="tel" value={rsvpWhatsApp} onChange={(e) => setRsvpWhatsApp(e.target.value)} className="w-full bg-background border border-border px-4 py-3 rounded-xl text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-all" placeholder="98XXXXXXXX" />
+                <p className="text-xs text-muted-foreground mt-1.5">Guests&apos; replies come to this number. Leave it empty to hide the RSVP button.</p>
+              </div>
+
+              <div>
+                <label htmlFor="music" className="block text-xs font-semibold text-foreground mb-1.5 tracking-wide uppercase">Your Song (optional)</label>
+                <input
+                  id="music"
+                  type="file"
+                  accept="audio/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    if (file && file.size > 10 * 1024 * 1024) {
+                      alert("Please choose a song under 10 MB.");
+                      e.target.value = "";
+                      setMusic(null);
+                      return;
+                    }
+                    setMusic(file);
+                  }}
+                  className="w-full text-sm text-muted-foreground"
+                />
               </div>
             </div>
           </AnimatedSection>

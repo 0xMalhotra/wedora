@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getTemplateBySlug } from "@/templates/registry";
 import { formatPrice } from "@/lib/utils";
 import AnimatedSection from "@/components/shared/AnimatedSection";
+import TemplateThumb from "@/components/shared/TemplateThumb";
 import GoldDivider from "@/components/shared/GoldDivider";
 import {
   Check,
@@ -36,18 +37,8 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Preview image */}
             <AnimatedSection>
-              <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-champagne to-cream border border-gold/20">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="w-32 h-32 mx-auto rounded-full bg-gold/10 flex items-center justify-center mb-4">
-                      <span className="font-heading text-5xl text-gold/40">
-                        {template.name.charAt(0)}
-                      </span>
-                    </div>
-                    <span className="font-heading text-2xl text-charcoal/30">{template.name}</span>
-                    <p className="text-warm-gray/50 text-sm mt-2">Preview Image</p>
-                  </div>
-                </div>
+              <div className="relative aspect-[3/4] w-full max-w-md mx-auto rounded-2xl overflow-hidden bg-gradient-to-br from-champagne to-cream border border-gold/20">
+                <TemplateThumb slug={template.slug} name={template.name} large />
               </div>
             </AnimatedSection>
 

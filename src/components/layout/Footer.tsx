@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { DIcons } from "dicons";
 
+import { CONTACT_EMAIL, CONTACT_WHATSAPP } from "@/lib/constants";
 import ThemeToogle from "@/components/ui/footer";
 
 const navigation = {
@@ -36,7 +37,7 @@ const navigation = {
           items: [
             { name: "FAQ", href: "/#faq" },
             { name: "Contact Us", href: "/contact" },
-            { name: "Admin Dashboard", href: "/login" },
+            { name: "My Orders", href: "/dashboard" },
           ],
         },
         {
@@ -110,85 +111,20 @@ export default function Footer() {
       <div className="flex flex-wrap justify-center gap-y-6">
         <div className="flex flex-wrap items-center justify-center gap-6 gap-y-4 px-6">
           <Link
-            aria-label="Logo"
-            href="mailto:contact@designali.in"
-            rel="noreferrer"
-            target="_blank"
+            aria-label="Email Wedora"
+            href={`mailto:${CONTACT_EMAIL}`}
             className={Underline}
           >
             <DIcons.Mail strokeWidth={1.5} className="h-5 w-5" />
           </Link>
           <Link
-            aria-label="Logo"
-            href="https://x.com/designali_in"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.X className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.instagram.com/designali.in/"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.Instagram className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.threads.net/designali.in"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.Threads className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://chat.whatsapp.com/LWsNPcz5BlWDVOha41vzuh"
+            aria-label="WhatsApp Wedora"
+            href={`https://wa.me/${CONTACT_WHATSAPP}`}
             rel="noreferrer"
             target="_blank"
             className={Underline}
           >
             <DIcons.WhatsApp className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.behance.net/designali-in"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.Behance className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.facebook.com/designali.agency"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.Facebook className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.linkedin.com/company/designali"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.LinkedIn className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="Logo"
-            href="https://www.youtube.com/@designali-in"
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.YouTube className="h-5 w-5" />
           </Link>
         </div>
         <ThemeToogle />

@@ -1,8 +1,10 @@
 "use client";
+import { findWeddingEvent, formatDay } from '../../shared/helpers'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 
-export default function HeroSection({ brideName = "Priya", groomName = "Rahul" }) {
+/** @param {import("../../types").TemplateProps} props */
+export default function HeroSection({ brideName, groomName, weddingDate, events }) {
   const containerRef = useRef(null)
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -235,10 +237,10 @@ export default function HeroSection({ brideName = "Priya", groomName = "Rahul" }
             className="gold-text hero-date-shadow mb-4 text-4xl md:text-5xl"
             style={{ fontFamily: 'var(--font-serif)', fontWeight: 700 }}
           >
-            29 May 2026
+            {formatDay(weddingDate)}
           </p>
           <p className="font-serif text-base tracking-widest text-ivory/60 md:text-lg">
-            Friday · 7:00 PM IST
+            {[formatDay(weddingDate, { weekday: 'long' }), findWeddingEvent(events)?.time].filter(Boolean).join(' · ')}
           </p>
         </motion.div>
 

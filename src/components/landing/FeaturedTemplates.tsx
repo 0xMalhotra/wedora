@@ -26,6 +26,7 @@ export default function FeaturedTemplates() {
               <Link href={`/templates/${template.slug}`} className="block">
                 <ProductCard
                   themeGradient={template.themeGradient}
+                  slug={template.slug}
                   title={template.name}
                   rating={4.8}
                   ratingsCount={124}
@@ -34,7 +35,7 @@ export default function FeaturedTemplates() {
                   price={template.price}
                   originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
                   isAssured={true}
-                  exchangeOffer="Free Customization"
+                  exchangeOffer="Free customization included"
                   bankOffer={template.deliveryDays === 0 ? "Instant Delivery" : `Delivery in ${template.deliveryDays} Days`}
                 />
               </Link>

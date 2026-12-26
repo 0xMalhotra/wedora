@@ -52,7 +52,7 @@ export async function POST(
     const {
       brideName, groomName, weddingDate, venue, venueCity, googleMapsLink,
       brideParentsNames, groomParentsNames, rsvpPhone, rsvpWhatsapp, events,
-      bridePhotoUrl, groomPhotoUrl
+      bridePhotoUrl, groomPhotoUrl, musicUrl
     } = body;
 
     // --- NEW: Generate Unique URL Slug ---
@@ -97,8 +97,6 @@ export async function POST(
         groom_parents: groomParentsNames,
         bride_parents_names: brideParentsNames, // setting both just in case
         groom_parents_names: groomParentsNames,
-        rsvp_phone: rsvpPhone,
-        rsvp_whatsapp: rsvpWhatsapp,
         bride_photo_url: bridePhotoUrl,
         groom_photo_url: groomPhotoUrl,
         events_json: JSON.stringify(events || []),
@@ -110,6 +108,16 @@ export async function POST(
     if (detailsError) {
       console.error("Error inserting details:", detailsError);
       return NextResponse.json({ success: false, error: `Database error: ${detailsError.message}` }, { status: 500 });
+    }
+
+    // Saved separately: if these columns are missing, the invitation itself must
+    // still be created. Run supabase/migrations/20261226000000_invite_extras.sql.
+    if (rsvpPhone || rsvpWhatsapp || musicUrl) {
+      const { error: extrasError } = await supabase
+        .from('wedding_details')
+        .update({ rsvp_phone: rsvpPhone || null, rsvp_whatsapp: rsvpWhatsapp || null, music_url: musicUrl || null })
+        .eq('order_id', orderId);
+      if (extrasError) console.error("RSVP/music not saved:", extrasError);
     }
 
     // 4. Update order status to completed

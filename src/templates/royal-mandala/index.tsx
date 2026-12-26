@@ -14,11 +14,12 @@ import CountdownSection from "./sections/CountdownSection";
 import FamilyBlessings from "./sections/FamilyBlessings";
 import EventDetails from "./sections/EventDetails";
 import VenueSection from "./sections/VenueSection";
-import InvitationSection from "./sections/InvitationSection";
 import RSVPSection from "./sections/RSVPSection";
 import CraftedBySection from "./sections/CraftedBySection";
 import FooterSection from "./sections/FooterSection";
 
+import { initial } from "../shared/helpers";
+import { MusicButton } from "../shared/Interactive";
 import "./original.css"; // The scoped CSS file we created
 
 export default function RoyalMandalaTemplate(props: TemplateProps) {
@@ -73,19 +74,19 @@ export default function RoyalMandalaTemplate(props: TemplateProps) {
           <FloatingPetals />
           <MouseGlow />
           <ScrollProgress />
-          <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
+          <Navbar activeSection={activeSection} onNavigate={scrollToSection} initials={initial(props.brideName) + initial(props.groomName)} />
 
           <main>
-            <HeroSection brideName={props.brideName} groomName={props.groomName} />
-            <CountdownSection />
-            <FamilyBlessings brideName={props.brideName} groomName={props.groomName} />
-            <EventDetails brideName={props.brideName} groomName={props.groomName} />
-            <VenueSection />
-            <InvitationSection brideName={props.brideName} groomName={props.groomName} />
-            <RSVPSection />
+            <HeroSection {...props} />
+            <CountdownSection {...props} />
+            <FamilyBlessings {...props} />
+            <EventDetails {...props} />
+            <VenueSection {...props} />
+            <RSVPSection {...props} />
             <CraftedBySection />
-            <FooterSection brideName={props.brideName} groomName={props.groomName} />
+            <FooterSection {...props} />
           </main>
+          <MusicButton src={props.music} />
         </div>
       )}
     </div>

@@ -8,8 +8,8 @@ export const APP_DESCRIPTION =
   "Personalized wedding websites crafted with elegance. Browse premium designs, preview with your names, and order your perfect digital invitation.";
 
 export const CONTACT_EMAIL = "hello@wedora.com";
-export const CONTACT_PHONE = "+91 98765 43210";
-export const CONTACT_WHATSAPP = "919876543210";
+export const CONTACT_PHONE = "+91 70159 13300";
+export const CONTACT_WHATSAPP = "917015913300";
 
 export const ORDER_STATUSES = {
   PENDING_PAYMENT: "pending_payment",

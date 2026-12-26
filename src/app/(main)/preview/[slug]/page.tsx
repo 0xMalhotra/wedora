@@ -5,15 +5,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTemplateBySlug } from "@/templates/registry";
 import { formatPrice } from "@/lib/utils";
-import type { TemplateProps, WeddingEvent } from "@/templates/types";
+import type { TemplateProps } from "@/templates/types";
+import { demoInvite } from "@/templates/demo";
 import { ShoppingBag, ChevronDown, ChevronUp, Smartphone, Monitor } from "lucide-react";
-
-const defaultEvents: WeddingEvent[] = [
-  { name: "Mehendi", date: "2026-02-13", time: "4:00 PM", venue: "Poolside Lawns", dresscode: "Traditional" },
-  { name: "Sangeet", date: "2026-02-13", time: "8:00 PM", venue: "Grand Ballroom", dresscode: "Cocktail" },
-  { name: "Wedding", date: "2026-02-14", time: "6:00 PM", venue: "Main Terrace", dresscode: "Royal Traditional" },
-  { name: "Reception", date: "2026-02-15", time: "7:00 PM", venue: "Chandni Hall", dresscode: "Black Tie" },
-];
 
 export default function PreviewPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -25,22 +19,17 @@ export default function PreviewPage({ params }: { params: Promise<{ slug: string
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [controlsOpen, setControlsOpen] = useState(true);
+
+  // On phones, show the invitation first and keep the form one tap away.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (window.innerWidth < 1024) setControlsOpen(false);
+  }, []);
   const [viewMode, setViewMode] = useState<"mobile" | "desktop">("mobile");
   const [iframeReady, setIframeReady] = useState(false);
 
   // ─── Live Preview State ───
-  const [previewData, setPreviewData] = useState<TemplateProps>({
-    brideName: "Priya",
-    groomName: "Ashish",
-    weddingDate: "2026-02-14",
-    venue: "The Grand Palace",
-    venueCity: "Udaipur, Rajasthan",
-    brideParentsNames: "Mr. & Mrs. Sharma",
-    groomParentsNames: "Mr. & Mrs. Rathore",
-    events: defaultEvents,
-    photos: [],
-    isPreview: true,
-  });
+  const [previewData, setPreviewData] = useState<TemplateProps>(demoInvite);
 
   // Listen for iframe ready
   useEffect(() => {
@@ -53,14 +42,13 @@ export default function PreviewPage({ params }: { params: Promise<{ slug: string
     return () => window.removeEventListener("message", handleMessage);
   }, []);
 
-  // Send preview data to iframe whenever it changes
+  // Send on every change, and again once the invitation reports it is ready. Its
+  // "ready" message can arrive before this page is listening, so never wait for it.
   useEffect(() => {
-    if (iframeReady && iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        { type: "UPDATE_PREVIEW", payload: previewData },
-        "*"
-      );
-    }
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: "UPDATE_PREVIEW", payload: previewData },
+      window.location.origin
+    );
   }, [previewData, iframeReady]);
 
   const updateField = useCallback((field: keyof TemplateProps, value: string) => {
@@ -75,10 +63,12 @@ export default function PreviewPage({ params }: { params: Promise<{ slug: string
         <div className="sticky top-16 md:top-20 z-30 bg-warm-white border-b border-gold/10 p-4 flex items-center justify-between">
           <div>
             <h1 className="font-heading text-lg font-semibold text-charcoal">{template.name}</h1>
-            <p className="text-warm-gray text-xs">Live Preview — Type to see changes</p>
+            <p className="text-warm-gray text-xs">Live Preview — Add your names</p>
           </div>
           <button
             onClick={() => setControlsOpen(!controlsOpen)}
+            aria-expanded={controlsOpen}
+            aria-label="Edit names and details"
             className="lg:hidden p-2 rounded-lg border border-gold/20 text-warm-gray hover:text-gold transition-colors"
           >
             {controlsOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -200,7 +190,7 @@ export default function PreviewPage({ params }: { params: Promise<{ slug: string
             src={`/render/${slug}`}
             className={`bg-white transition-all duration-500 border-0 ${
               viewMode === "mobile"
-                ? "w-[360px] h-[720px] rounded-[2rem] shadow-2xl"
+                ? "w-[390px] max-w-full h-[760px] max-h-[calc(100svh-180px)] min-h-[560px] rounded-[2rem] shadow-2xl"
                 : "w-full max-w-[1200px] h-[calc(100vh-160px)] rounded-xl shadow-lg"
             }`}
             style={{

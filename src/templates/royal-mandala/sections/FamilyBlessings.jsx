@@ -3,28 +3,24 @@ import { motion } from 'framer-motion'
 import SectionHeading from '../components/SectionHeading'
 import OrnamentDivider from '../components/OrnamentDivider'
 
-export default function FamilyBlessings({ brideName = "Priya", groomName = "Rahul" }) {
+/** @param {import("../../types").TemplateProps} props */
+export default function FamilyBlessings({ brideName, groomName, brideParentsNames, groomParentsNames }) {
   const blessings = [
     {
-      names: "Late Smt. Tarawati & Late Shri Raghubir Singh",
-      relation: "Eternal Blessings From Heaven",
-      message: "Though no longer with us in person, their love and blessings illuminate this sacred union from above.",
-      icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-gold mx-auto"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>,
-      isMemorial: true,
-    },
-    {
-      names: "Mrs. Rachna Sheoran & Mr. Subhash Sheoran",
+      names: brideParentsNames,
       relation: "Bride's Parents",
       message: `With hearts full of joy and eyes brimming with happy tears, we celebrate our daughter ${brideName}'s beautiful new chapter.`,
       icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-gold mx-auto"><path d="M12 22c4.97-4 8-9.67 8-14 0-4.42-3.58-8-8-8s-8 3.58-8 8c0 4.33 3.03 10 8 14z"/><path d="M12 22c-4.97-4-8-9.67-8-14 0-2.21 1.79-4 4-4s4 1.79 4 4"/><path d="M12 22c4.97-4 8-9.67 8-14 0-2.21-1.79-4-4-4s-4 1.79-4 4"/></svg>,
     },
     {
-      names: "Mrs. M. Shashikala & Dr. M. Manohar",
+      names: groomParentsNames,
       relation: "Groom's Parents",
       message: `We are blessed to welcome ${brideName} into our family. May this union with ${groomName} be filled with love, laughter, and prosperity.`,
       icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-gold mx-auto"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
     },
-  ]
+  ].filter((blessing) => blessing.names)
+
+  if (blessings.length === 0) return null
 
   return (
     <section id="blessings" className="relative pt-96 pb-32 md:py-48 section-bg">
@@ -35,7 +31,7 @@ export default function FamilyBlessings({ brideName = "Priya", groomName = "Rahu
 
       <div className="h-[50px] md:hidden" />
       <div className="w-full max-w-5xl mx-auto px-6 md:px-8 mt-8 md:mt-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-16 md:gap-8 lg:gap-12 justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8 lg:gap-12 justify-items-center">
           {blessings.map((blessing, i) => (
             <motion.div
               key={blessing.names}

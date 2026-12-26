@@ -1,14 +1,13 @@
 "use client";
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { weddingMoment } from '../../shared/helpers'
 import SectionHeading from '../components/SectionHeading'
 import OrnamentDivider from '../components/OrnamentDivider'
 
-const TARGET_DATE = new Date('2026-05-29T19:00:00+05:30').getTime()
-
-function calculateTimeLeft() {
+function calculateTimeLeft(target) {
   const now = new Date().getTime()
-  const diff = TARGET_DATE - now
+  const diff = (target ?? 0) - now
 
   if (diff <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, completed: true }
@@ -51,15 +50,17 @@ const CountdownCard = ({ value, label, index }) => (
   </motion.div>
 )
 
-export default function CountdownSection() {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft)
+/** @param {import("../../types").TemplateProps} props */
+export default function CountdownSection({ weddingDate, events }) {
+  const target = weddingMoment({ weddingDate, events })
+  const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(target))
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft())
+      setTimeLeft(calculateTimeLeft(target))
     }, 1000)
     return () => clearInterval(timer)
-  }, [])
+  }, [target])
 
   const items = [
     { value: timeLeft.days, label: 'Days' },

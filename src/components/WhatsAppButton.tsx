@@ -1,12 +1,10 @@
-import { MessageCircle } from "lucide-react";
+import { CONTACT_WHATSAPP } from "@/lib/constants";
 import Link from "next/link";
 
 export default function WhatsAppButton() {
-  // Replace this with your actual WhatsApp Business number (include country code, no + or spaces)
-  const phoneNumber = "917015913300"; 
   const message = encodeURIComponent("Hi Wedora! I'm interested in getting a premium digital invitation.");
   
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+  const whatsappUrl = `https://wa.me/${CONTACT_WHATSAPP}?text=${message}`;
 
   return (
     <Link 

@@ -1,7 +1,9 @@
 "use client";
+import { formatDay, initial } from '../../shared/helpers'
 import { motion } from 'framer-motion'
 
-export default function FooterSection({ brideName = "Priya", groomName = "Rahul" }) {
+/** @param {import("../../types").TemplateProps} props */
+export default function FooterSection({ brideName, groomName, weddingDate, venueCity }) {
   return (
     <footer className="relative py-32 md:py-48 overflow-hidden">
       {/* Background glow */}
@@ -31,7 +33,7 @@ export default function FooterSection({ brideName = "Priya", groomName = "Rahul"
               className="text-6xl md:text-7xl gold-text"
               style={{ fontFamily: 'var(--font-cursive)' }}
             >
-              G
+              {initial(brideName)}
             </span>
             <motion.span
               className="inline-block mx-3 text-gold/50 text-2xl"
@@ -44,7 +46,7 @@ export default function FooterSection({ brideName = "Priya", groomName = "Rahul"
               className="text-6xl md:text-7xl gold-text"
               style={{ fontFamily: 'var(--font-cursive)' }}
             >
-              V
+              {initial(groomName)}
             </span>
           </motion.div>
         </motion.div>
@@ -159,7 +161,7 @@ export default function FooterSection({ brideName = "Priya", groomName = "Rahul"
             className="text-ivory/15 text-xs mt-2"
             style={{ fontFamily: 'var(--font-sans)' }}
           >
-            29 May 2026 · Jind, Haryana
+            {[formatDay(weddingDate), venueCity].filter(Boolean).join(' · ')}
           </p>
         </motion.div>
       </div>

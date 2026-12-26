@@ -1,9 +1,10 @@
 "use client";
 import { motion } from 'framer-motion'
+import { findWeddingEvent, formatDay, weddingMoment } from '../../shared/helpers'
 import SectionHeading from '../components/SectionHeading'
 import OrnamentDivider from '../components/OrnamentDivider'
 
-const eventDetails = [
+const buildDetails = ({ weddingDate, venue, venueCity, time }) => [
   {
     icon: (
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-gold">
@@ -11,12 +12,12 @@ const eventDetails = [
         <line x1="16" y1="2" x2="16" y2="6" />
         <line x1="8" y1="2" x2="8" y2="6" />
         <line x1="3" y1="10" x2="21" y2="10" />
-        <text x="12" y="18" textAnchor="middle" fill="currentColor" fontSize="8" fontWeight="bold" stroke="none">29</text>
+        <text x="12" y="18" textAnchor="middle" fill="currentColor" fontSize="8" fontWeight="bold" stroke="none">{formatDay(weddingDate, { day: 'numeric' })}</text>
       </svg>
     ),
     title: 'Date',
-    primary: '29 May 2026',
-    secondary: 'Friday',
+    primary: formatDay(weddingDate, { day: 'numeric', month: 'short', year: 'numeric' }),
+    secondary: formatDay(weddingDate, { weekday: 'long' }),
   },
   {
     icon: (
@@ -26,7 +27,7 @@ const eventDetails = [
       </svg>
     ),
     title: 'Time',
-    primary: '7:00 PM',
+    primary: time,
     secondary: 'Indian Standard Time',
   },
   {
@@ -37,18 +38,23 @@ const eventDetails = [
       </svg>
     ),
     title: 'Venue',
-    primary: 'Raj Mahal',
-    primarySub: '(King Mansion)',
-    secondary: 'Gohana Road, Jind, Haryana',
+    primary: venue || venueCity,
+    secondary: venue ? venueCity : '',
   },
-]
+].filter((detail) => detail.primary)
 
-export default function EventDetails({ brideName = "Priya", groomName = "Rahul" }) {
+/** @param {import("../../types").TemplateProps} props */
+export default function EventDetails({ brideName, groomName, weddingDate, venue, venueCity, events }) {
+  const time = findWeddingEvent(events)?.time
+  const eventDetails = buildDetails({ weddingDate, venue, venueCity, time })
+  const start = weddingMoment({ weddingDate, events })
+
   const generateCalendarUrl = () => {
-    const startDate = '20260529T133000Z' // 7 PM IST = 1:30 PM UTC
-    const endDate = '20260529T173000Z'   // 11 PM IST = 5:30 PM UTC
+    const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '')
+    const startDate = stamp(start ?? Date.now())
+    const endDate = stamp((start ?? Date.now()) + 4 * 3600000)
     const title = encodeURIComponent(`${brideName} & ${groomName} - Wedding Ceremony`)
-    const location = encodeURIComponent('Raj Mahal (King Mansion), Gohana Road, Jind, Haryana')
+    const location = encodeURIComponent([venue, venueCity].filter(Boolean).join(', '))
     const details = encodeURIComponent(`Wedding Ceremony of ${brideName} & ${groomName}. You are cordially invited to celebrate this joyous occasion.`)
 
     return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startDate}/${endDate}&details=${details}&location=${location}&sf=true&output=xml`
@@ -101,7 +107,7 @@ export default function EventDetails({ brideName = "Priya", groomName = "Rahul" 
                     {/* Subtle Card Divider */}
                     <div className="w-16 h-[1px] bg-gradient-to-r from-transparent via-gold/30 to-transparent mb-6" />
 
-                    <h3 className="text-4xl md:text-5xl gold-text font-serif font-bold tracking-tight mb-1" style={{ whiteSpace: 'nowrap' }}>
+                    <h3 className="text-3xl md:text-4xl gold-text font-serif font-bold tracking-tight mb-1">
                       {detail.primary}
                     </h3>
                     {detail.primarySub && (

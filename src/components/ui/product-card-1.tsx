@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import { Heart, Star, ShieldCheck, Eye } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import TemplateThumb from "@/components/shared/TemplateThumb";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 export interface ProductCardProps extends React.HTMLAttributes<HTMLDivElement> {
   themeGradient: string;
+  slug?: string;
   title: string;
   rating: number;
   ratingsCount: number;
@@ -28,6 +30,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
     {
       className,
       themeGradient,
+      slug,
       title,
       rating,
       ratingsCount,
@@ -78,15 +81,17 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
         <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1.5fr] gap-6 items-start">
           {/* Column 1: Image & Compare */}
           <div className="flex flex-col items-center gap-4">
-            <div className="relative group w-full aspect-square max-w-[200px] mx-auto">
+            <div className="relative group w-full aspect-[3/4] max-w-[200px] mx-auto">
               <div
                 style={{ background: themeGradient }}
                 className="w-full h-full rounded-md border flex items-center justify-center p-4 text-center shadow-inner relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-black/10 mix-blend-overlay transition-opacity duration-300 group-hover:opacity-0" />
-                <span className="font-heading text-xl text-white drop-shadow-md font-semibold z-10 transition-all duration-300 group-hover:-translate-y-2 group-hover:opacity-0">
-                  {title}
-                </span>
+                {slug ? (
+                  <TemplateThumb slug={slug} name={title} />
+                ) : (
+                  <span className="font-heading text-xl text-white drop-shadow-md font-semibold z-10">{title}</span>
+                )}
                 
                 {/* Hover overlay with View Demo button */}
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 backdrop-blur-[2px]">
@@ -154,7 +159,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
               </span>
               <span className="text-green-600 font-semibold">{discount}% off</span>
             </div>
-            <p className="text-sm font-medium mt-2">Upto ₹{exchangeOffer} Off on Exchange</p>
+            <p className="text-sm font-medium mt-2">{exchangeOffer}</p>
             <p className="text-sm font-medium text-green-600 cursor-pointer hover:underline">
               {bankOffer}
             </p>

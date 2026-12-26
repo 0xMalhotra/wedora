@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getTemplateBySlug } from "@/templates/registry";
 import { Metadata } from "next";
+import InviteExtras from "@/templates/shared/InviteExtras";
 import EnvelopeWrapper from "@/components/shared/EnvelopeWrapper";
 import GlobalAnimationsWrapper from "@/components/shared/animations/GlobalAnimationsWrapper";
 
@@ -91,17 +92,18 @@ export default async function InvitePage({ params }: { params: Promise<{ slug: s
     brideParentsNames: details.bride_parents_names || details.bride_parents,
     groomParentsNames: details.groom_parents_names || details.groom_parents,
     rsvpPhone: details.rsvp_phone,
-    rsvpWhatsapp: details.rsvp_whatsapp,
+    rsvpWhatsApp: details.rsvp_whatsapp,
     photos: [],
-    bridePhotoUrl: details.bride_photo_url,
-    groomPhotoUrl: details.groom_photo_url,
-    musicUrl: details.music_url,
+    bridePhoto: details.bride_photo_url,
+    groomPhoto: details.groom_photo_url,
+    music: details.music_url,
   };
 
   return (
     <EnvelopeWrapper slug={templateSlug}>
       <GlobalAnimationsWrapper slug={templateSlug}>
         <TemplateComponent {...props} />
+        <InviteExtras slug={templateSlug} invite={props} />
       </GlobalAnimationsWrapper>
     </EnvelopeWrapper>
   );

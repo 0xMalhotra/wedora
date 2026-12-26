@@ -3,7 +3,8 @@
 import { use, Suspense, lazy, useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { getTemplateBySlug } from "@/templates/registry";
-import type { TemplateProps, WeddingEvent } from "@/templates/types";
+import type { TemplateProps } from "@/templates/types";
+import { demoInvite } from "@/templates/demo";
 
 // Lazy-load templates
 const templateComponents: Record<string, React.LazyExoticComponent<React.ComponentType<TemplateProps>>> = {
@@ -11,26 +12,6 @@ const templateComponents: Record<string, React.LazyExoticComponent<React.Compone
   "floral-luxury": lazy(() => import("@/templates/floral-luxury")),
   "modern-minimal": lazy(() => import("@/templates/modern-minimal")),
   "royal-mandala": lazy(() => import("@/templates/royal-mandala")),
-};
-
-const defaultEvents: WeddingEvent[] = [
-  { name: "Mehendi", date: "2026-02-13", time: "4:00 PM", venue: "Poolside Lawns", dresscode: "Traditional" },
-  { name: "Sangeet", date: "2026-02-13", time: "8:00 PM", venue: "Grand Ballroom", dresscode: "Cocktail" },
-  { name: "Wedding", date: "2026-02-14", time: "6:00 PM", venue: "Main Terrace", dresscode: "Royal Traditional" },
-  { name: "Reception", date: "2026-02-15", time: "7:00 PM", venue: "Chandni Hall", dresscode: "Black Tie" },
-];
-
-const defaultPreviewData: TemplateProps = {
-  brideName: "Priya",
-  groomName: "Ashish",
-  weddingDate: "2026-02-14",
-  venue: "The Grand Palace",
-  venueCity: "Udaipur, Rajasthan",
-  brideParentsNames: "Mr. & Mrs. Sharma",
-  groomParentsNames: "Mr. & Mrs. Rathore",
-  events: defaultEvents,
-  photos: [],
-  isPreview: true,
 };
 
 export default function TemplateRenderPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -46,7 +27,7 @@ export default function TemplateRenderPage({ params }: { params: Promise<{ slug:
     notFound();
   }
 
-  const [previewData, setPreviewData] = useState<TemplateProps>(defaultPreviewData);
+  const [previewData, setPreviewData] = useState<TemplateProps>(demoInvite);
 
   // Listen for messages from parent window to update preview data
   useEffect(() => {

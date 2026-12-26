@@ -75,7 +75,8 @@ export default function TemplatesPage() {
                   <ProductCard
                     className="h-full"
                     themeGradient={template.themeGradient}
-                    title={template.name}
+                    slug={template.slug}
+                  title={template.name}
                     rating={4.8}
                     ratingsCount={124}
                     reviewsCount={42}
@@ -83,7 +84,7 @@ export default function TemplatesPage() {
                     price={template.price}
                     originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
                     isAssured={true}
-                    exchangeOffer="Free Customization"
+                    exchangeOffer="Free customization included"
                     bankOffer={template.deliveryDays === 0 ? "Instant Delivery" : `Delivery in ${template.deliveryDays} Days`}
                   />
                 </Link>

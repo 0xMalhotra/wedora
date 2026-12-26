@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import { ThemeProvider } from "@/components/theme-provider";
 import { APP_NAME, APP_DESCRIPTION } from "@/lib/constants";
 
@@ -49,7 +48,6 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <WhatsAppButton />
         </ThemeProvider>
       </body>
     </html>

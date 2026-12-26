@@ -30,14 +30,12 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
 
   const theme = getTheme(slug);
 
-  // Framer templates handle their own entry/scroll
-  if (slug === "punya-framer" || slug === "framer-premium") {
-    return <>{children}</>;
-  }
+  // Lumina and Heritage open straight onto their own full-screen scene
+  const noEnvelope = slug === "punya-framer" || slug === "framer-premium";
 
   // Prevent scrolling while envelope is closed
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen && !noEnvelope) {
       document.body.style.overflow = "hidden";
       document.body.style.position = "fixed";
       document.body.style.width = "100%";
@@ -51,7 +49,9 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
       document.body.style.position = "";
       document.body.style.width = "";
     };
-  }, [isOpen]);
+  }, [isOpen, noEnvelope]);
+
+  if (noEnvelope) return <>{children}</>;
 
   return (
     <>
