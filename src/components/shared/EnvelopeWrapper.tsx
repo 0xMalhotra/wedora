@@ -46,7 +46,7 @@ export default function EnvelopeWrapper({ children, slug, startOpen = false }: E
   const theme = getTheme(slug);
 
   // Lumina and Heritage open straight onto their own full-screen scene
-  const noEnvelope = slug === "punya-framer" || slug === "framer-premium";
+  const noEnvelope = ["punya-framer", "framer-premium", "shaadi-highway"].includes(slug);
 
   // Prevent scrolling while envelope is closed
   useEffect(() => {

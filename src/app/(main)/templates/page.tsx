@@ -78,11 +78,11 @@ export default function TemplatesPage() {
                     slug={template.slug}
                   title={template.name}
                     rating={4.8}
-                    ratingsCount={124}
+                    ratingsCount={template.isNew ? 0 : 124}
                     reviewsCount={42}
                     specifications={template.features.slice(0, 4)}
                     price={template.price}
-                    originalPrice={template.originalPrice || Math.round(template.price * 1.5)}
+                    originalPrice={template.originalPrice || (template.isNew ? template.price : Math.round(template.price * 1.5))}
                     isAssured={true}
                     exchangeOffer="Free customization included"
                     bankOffer={template.deliveryDays === 0 ? "Instant Delivery" : `Delivery in ${template.deliveryDays} Days`}

@@ -39,6 +39,7 @@ export interface TemplateRegistryEntry {
   slug: string;
   price: number; // in INR (e.g., 2999)
   originalPrice?: number; // For strikethrough sale prices
+  isNew?: boolean; // Just added: no ratings or crossed-out price until it has earned them
   badge?: string; // For exclusive offers (e.g. "Exclusive Offer")
   themeGradient: string;
   description: string;

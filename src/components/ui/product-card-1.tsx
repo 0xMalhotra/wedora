@@ -130,6 +130,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold text-foreground">{title}</h2>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              {ratingsCount > 0 ? (<>
               <div className="bg-green-600 text-white px-2 py-0.5 rounded-md flex items-center gap-1">
                 <span>{rating.toFixed(1)}</span>
                 <Star className="h-3 w-3 fill-white" />
@@ -137,6 +138,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
               <span>
                 {formatNumber(ratingsCount)} Ratings & {formatNumber(reviewsCount)} Reviews
               </span>
+              </>) : <span className="font-semibold text-primary">New design</span>}
             </div>
             <ul className="space-y-2 text-sm list-disc list-inside text-muted-foreground pt-2">
               {specifications.map((spec, index) => (
@@ -153,12 +155,14 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
                 <ShieldCheck className="h-6 w-6 text-primary" strokeWidth={1.5} />
               )}
             </div>
+            {discount > 0 && (
             <div className="flex items-center gap-3 text-sm">
               <span className="text-muted-foreground line-through">
                 ₹{formatNumber(originalPrice)}
               </span>
               <span className="text-green-600 font-semibold">{discount}% off</span>
             </div>
+            )}
             <p className="text-sm font-medium mt-2">{exchangeOffer}</p>
             <p className="text-sm font-medium text-green-600 cursor-pointer hover:underline">
               {bankOffer}

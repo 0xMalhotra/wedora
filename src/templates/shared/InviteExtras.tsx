@@ -6,7 +6,7 @@ import { Gallery, MusicButton, RsvpButton } from "./Interactive";
 import { rsvpLink } from "./helpers";
 
 // These designs place the RSVP inside their own layout.
-const HAS_OWN_RSVP = new Set(["punya-framer", "framer-premium", "royal-udaivilas", "royal-mandala"]);
+const HAS_OWN_RSVP = new Set(["punya-framer", "framer-premium", "royal-udaivilas", "royal-mandala", "shaadi-highway"]);
 
 // [background, text, accent] taken from each design.
 const COLOURS: Record<string, [string, string, string]> = {
@@ -24,7 +24,7 @@ export default function InviteExtras({ slug, invite }: { slug: string; invite: T
   const [bg, text, accent] = COLOURS[slug] ?? ["#FFFFFF", "#222222", "#8A6D1F"];
   return (
     <>
-      {!isAtelier(slug) && (
+      {!isAtelier(slug) && slug !== "shaadi-highway" && (
         <Gallery
           invite={invite}
           title="Our moments"

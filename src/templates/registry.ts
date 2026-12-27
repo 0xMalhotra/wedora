@@ -7,6 +7,27 @@ import type { TemplateRegistryEntry } from "./types";
 
 export const templateRegistry: TemplateRegistryEntry[] = [
   {
+    id: "shaadi-highway",
+    name: "Horn OK Please",
+    slug: "shaadi-highway",
+    price: 3999,
+    isNew: true,
+    themeGradient: "linear-gradient(120deg, #C4162F, #FFC21A)",
+    description:
+      "Your names, hand-painted on the back of an Indian truck. Guests press the horn, then scroll to drive it from function to function while the sky turns from morning to night.",
+    shortDescription: "A painted truck that drives guests to every function",
+    features: ["A horn guests can press", "Scroll to drive the truck", "Sky that follows each function's time", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "Your own song"],
+    categories: ["Modern"],
+    supportedEvents: ["Engagement", "Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"],
+    hasMusic: true,
+    hasGallery: true,
+    hasRSVP: true,
+    hasCountdown: true,
+    deliveryDays: 0,
+    isActive: true,
+    component: () => import("./shaadi-highway"),
+  },
+  {
     id: "punya-framer",
     name: "Lumina Interactive",
     slug: "punya-framer",
