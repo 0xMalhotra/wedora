@@ -1,12 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { TemplateProps } from "../types";
 import { fitCouple, fitName, formatDay, mapsLink, weddingMoment } from "../shared/helpers";
 import { Gallery, Reveal, RsvpButton, useCountdown } from "../shared/Interactive";
-import { playFlute } from "./flute";
-import { Bloom, Boat, Cow, Cut, Dance, FlutePlay, Stars, Swing, Window, src } from "./Play";
+import { Bloom, Boat, Cow, Cut, Dance, Stars, Swing, Window, src } from "./Play";
 import "../shared/stage.css";
 import "./vrindavan.css";
 
@@ -26,7 +25,6 @@ export default function RadhaKrishna(props: TemplateProps) {
   const { venue, venueCity, weddingDate, events, brideParentsNames, groomParentsNames, bridePhoto, groomPhoto } = props;
   const brideName = props.brideName || "Bride";
   const groomName = props.groomName || "Groom";
-  const [songs, setSongs] = useState(0);
   const scene = useRef<HTMLElement>(null);
   const water = useRef<HTMLElement>(null);
   const fan = useRef<HTMLDivElement>(null);
@@ -67,7 +65,6 @@ export default function RadhaKrishna(props: TemplateProps) {
     return () => { el.removeEventListener("pointermove", mouse); window.removeEventListener("deviceorientation", tilt); };
   }, []);
 
-  const play = () => { playFlute(); setSongs((n) => n + 1); };
   const family = [
     { name: brideName, photo: bridePhoto, line: brideParentsNames && `Daughter of ${brideParentsNames}` },
     { name: groomName, photo: groomPhoto, line: groomParentsNames && `Son of ${groomParentsNames}` },
@@ -102,12 +99,7 @@ export default function RadhaKrishna(props: TemplateProps) {
               <p>{formatDay(weddingDate, { day: "numeric", month: "long", year: "numeric" })}</p>
             </div>
             <div className="rk-radhe" aria-hidden><p lang="hi">राधे राधे</p><p>The moon is up over Vrindavan. Come, be part of our story.</p></div>
-            {songs > 0 && <div className="rk-notes" key={songs} aria-hidden>{Array.from({ length: 9 }, (_, i) => <Cut key={i} n="feather" style={{ left: `${10 + ((i * 41) % 78)}%`, animationDelay: `${i * 0.55}s`, "--r": `${(i % 2 ? 1 : -1) * (20 + i * 5)}deg` } as React.CSSProperties} />)}</div>}
             <div className="rk-arch" aria-hidden><Cut n="arch-top" /><Cut n="arch-base" /></div>
-            <button type="button" className="rk-btn rk-flute" onClick={play}>
-              <svg viewBox="0 0 44 16" aria-hidden><path d="M3 13L41 3" stroke="#3c1408" strokeWidth="7" strokeLinecap="round" /><path d="M3 13L41 3" stroke="#e6a93f" strokeWidth="4.500" strokeLinecap="round" />{[14, 20, 26, 32].map((x) => <circle key={x} cx={x} cy={13 - (x - 3) * 0.263} r="1.300" fill="#3c1408" />)}</svg>
-              {songs ? "Play again" : "Play the flute"}
-            </button>
           </div>
         </header>
 
@@ -130,8 +122,6 @@ export default function RadhaKrishna(props: TemplateProps) {
           </div>
           <Cut n="border-end" className="rk-edge" lazy />
         </section>
-
-        <FlutePlay />
 
         {/* ── A window for each function ── */}
         {!!events?.length && (

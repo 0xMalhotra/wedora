@@ -14,9 +14,9 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     isNew: true,
     themeGradient: "linear-gradient(120deg, #2C3F94, #F08F8F)",
     description:
-      "Moonrise in Vrindavan, in layered paper-cut art. Guests step through an ivory arch to find Radha and Krishna on a flower swing, play the flute, look through a window into each function and cross the Yamuna to your venue.",
+      "Moonrise in Vrindavan, in layered paper-cut art. Guests step through an ivory arch to find Radha and Krishna on a flower swing, look through a window into each function and cross the Yamuna to your venue.",
     shortDescription: "Radha and Krishna on a swing, under a Vrindavan moon",
-    features: ["A swing guests can push", "Krishna's flute, playable note by note", "Painted windows that open for each function", "Butter pots to break and a boat to row", "A peacock that dances on touch", "Couple photos and gallery", "Live countdown and WhatsApp RSVP", "Your own song"],
+    features: ["A swing guests can push", "Lotuses that open when touched", "Painted windows that open for each function", "Butter pots to break and a boat to row", "A peacock that dances on touch", "Couple photos and gallery", "Live countdown and WhatsApp RSVP", "Your own song"],
     categories: ["Hindu", "Premium"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"],
     hasMusic: true,

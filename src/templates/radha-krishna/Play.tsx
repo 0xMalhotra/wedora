@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState } from "react";
-import { NOTES, chime, createFlute, hush, loadFlute, stopFlute } from "./flute";
+import { chime } from "./sounds";
 
 export const src = (name: string) => `/templates/radha-krishna/${name}.webp`;
 /** A cut-out from the artwork. Decorative, so screen readers skip it. */
@@ -74,59 +74,6 @@ export function Bloom({ style }: { style: React.CSSProperties }) {
     <button type="button" className="rk-bloom" data-open={open || undefined} style={style} aria-label="Open the lotus" onClick={() => { setOpen(!open); chime("drop"); buzz(8); }}>
       <Cut n="bud" /><Cut n="lotus" />
     </button>
-  );
-}
-
-/** Krishna's flute. Seven notes bring the cow and the peacock to the river. */
-export function FlutePlay() {
-  const flute = useRef<ReturnType<typeof createFlute>>(null);
-  const body = useRef<HTMLDivElement>(null);
-  const [note, setNote] = useState(-1);
-  const [count, setCount] = useState(0);
-  const now = useRef(-1);
-  useEffect(() => {
-    const el = body.current;
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); loadFlute().catch(() => {}); } }, { rootMargin: "1200px" });
-    if (el) near.observe(el);
-    return () => { near.disconnect(); flute.current?.close(); flute.current = null; stopFlute(); };
-  }, []);
-
-  const sound = (i: number) => {
-    flute.current ??= createFlute();
-    if (i === now.current) return;
-    now.current = i;
-    hush(true);
-    flute.current?.play(i);
-    buzz(6);
-    setNote(i);
-    setCount((n) => n + 1);
-  };
-  const rest = () => { if (now.current < 0) return; flute.current?.rest(); hush(false); now.current = -1; setNote(-1); };
-  const find = (x: number) => { const r = body.current!.getBoundingClientRect(); return Math.max(0, Math.min(6, Math.floor(((x - r.left) / r.width) * 7))); };
-  const near = Math.min(1, count / 7);
-  return (
-    <section className="rk-play" style={{ "--n": near } as React.CSSProperties}>
-      <Stars />
-      <h2>Call them with the flute</h2>
-      <p aria-live="polite">{near < 1 ? "Slide a finger along it, the way Krishna played for Vrindavan" : "They came running, just as they did for Krishna"}</p>
-      <div className="rk-shore" aria-hidden>
-        <Cut n="moon" lazy /><Cut n="hills" lazy /><Cut n="river" lazy />
-        <Cut n="cow" className="rk-comes" lazy /><Cut n="peacock" className="rk-comes two" lazy /><Cut n="bank" lazy />
-        {near === 1 && <Burst kind="petal" n={26} />}
-        {note >= 0 && <span className="rk-swara" key={count} style={{ left: `${10 + note * 13.3}%` }} lang="hi">{NOTES[note][0]}</span>}
-      </div>
-      <div
-        className="rk-bansuri" ref={body}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); sound(find(e.clientX)); }}
-        onPointerMove={(e) => { if (now.current >= 0) sound(find(e.clientX)); }}
-        onPointerUp={rest} onPointerCancel={rest} onLostPointerCapture={rest}
-      >
-        {NOTES.map(([name], i) => (
-          <button key={name} type="button" lang="hi" aria-label={`Play ${name}`} data-on={note === i || undefined}
-            onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); sound(i); } }} onKeyUp={rest}><i />{name}</button>
-        ))}
-      </div>
-    </section>
   );
 }
 
