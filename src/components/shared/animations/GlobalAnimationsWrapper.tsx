@@ -13,7 +13,7 @@ interface GlobalAnimationsWrapperProps {
 
 export default function GlobalAnimationsWrapper({ children, slug }: GlobalAnimationsWrapperProps) {
   // These bring their own animations
-  if (slug === "shaadi-highway" || slug === "saat-phere" || slug === "punya-framer" || slug === "framer-premium" || isAtelier(slug)) {
+  if (slug === "shaadi-highway" || slug === "saat-phere" || slug === "radha-krishna" || slug === "punya-framer" || slug === "framer-premium" || isAtelier(slug)) {
     return <>{children}</>;
   }
 

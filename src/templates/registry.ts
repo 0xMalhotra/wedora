@@ -7,6 +7,27 @@ import type { TemplateRegistryEntry } from "./types";
 
 export const templateRegistry: TemplateRegistryEntry[] = [
   {
+    id: "radha-krishna",
+    name: "Radha Krishna",
+    slug: "radha-krishna",
+    price: 3999,
+    isNew: true,
+    themeGradient: "linear-gradient(120deg, #2C3F94, #F08F8F)",
+    description:
+      "Moonrise in Vrindavan, in layered paper-cut art. Guests step through an ivory arch to find Radha and Krishna on a flower swing, play the flute, look through a window into each function and cross the Yamuna to your venue.",
+    shortDescription: "Radha and Krishna on a swing, under a Vrindavan moon",
+    features: ["Paper-cut art with real depth", "A flute guests can play", "Lotuses that open as you scroll", "A painted window for each function", "Peacock fan that opens over the countdown", "Couple photos and gallery", "WhatsApp RSVP", "Your own song"],
+    categories: ["Hindu", "Premium"],
+    supportedEvents: ["Engagement", "Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"],
+    hasMusic: true,
+    hasGallery: true,
+    hasRSVP: true,
+    hasCountdown: true,
+    deliveryDays: 0,
+    isActive: true,
+    component: () => import("./radha-krishna"),
+  },
+  {
     id: "saat-phere",
     name: "Saat Phere",
     slug: "saat-phere",
