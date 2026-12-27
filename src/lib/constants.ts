@@ -7,7 +7,7 @@ export const APP_TAGLINE = "Beautiful Digital Wedding Invitations for Modern Cou
 export const APP_DESCRIPTION =
   "Personalized wedding websites crafted with elegance. Browse premium designs, preview with your names, and order your perfect digital invitation.";
 
-export const CONTACT_EMAIL = "hello@wedora.com";
+export const CONTACT_EMAIL = "contact.socialkart@gmail.com";
 export const CONTACT_PHONE = "+91 70159 13300";
 export const CONTACT_WHATSAPP = "917015913300";
 
