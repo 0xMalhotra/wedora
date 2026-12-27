@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-/** The editor fills the screen, so it has no footer. */
+/** The editor and the admin pages fill the screen, so they have no launch strip or footer. */
 export default function FooterGate({ children }: { children: React.ReactNode }) {
-  return /^\/preview\/|\/details$/.test(usePathname()) ? null : children;
+  return /^\/(preview|admin)(\/|$)|\/details$/.test(usePathname()) ? null : children;
 }

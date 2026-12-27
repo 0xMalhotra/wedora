@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AnimatedSection from "@/components/shared/AnimatedSection";
-import GoldDivider from "@/components/shared/GoldDivider";
-import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/constants";
-import { Package, FileText, Clock, Eye, ExternalLink, Loader2 } from "lucide-react";
+import TemplateThumb from "@/components/shared/TemplateThumb";
+import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import { formatPrice } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
@@ -57,107 +57,47 @@ export default function DashboardPage() {
   }, [supabase]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-gold animate-spin" />
-      </div>
-    );
+    return <div className="flex min-h-[70vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Loading" /></div>;
   }
 
   return (
-    <div className="min-h-screen bg-background transition-colors duration-300">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        {/* Header */}
-        <AnimatedSection>
-          <div className="mb-10">
-            <h1 className="font-heading text-3xl font-semibold text-foreground">My Orders</h1>
-            <p className="text-muted-foreground text-sm mt-2">Open, share and edit your invitations</p>
-          </div>
-        </AnimatedSection>
-
-        {/* Orders */}
-        {orders.length === 0 ? (
-          <AnimatedSection>
-            <div className="text-center py-20 bg-muted/30 rounded-2xl border border-border">
-              <Package className="w-12 h-12 mx-auto text-gold/30 mb-4" />
-              <h3 className="font-heading text-xl font-semibold text-foreground mb-2">No orders yet</h3>
-              <p className="text-muted-foreground text-sm mb-6">Browse our designs and create your perfect wedding invitation.</p>
-              <Link href="/templates" className="btn-gold px-6 py-3 rounded-full text-xs font-semibold tracking-widest uppercase">
-                Browse Designs
-              </Link>
-            </div>
-          </AnimatedSection>
-        ) : (
-          <div className="space-y-6">
-            {orders.map((order, i) => (
-              <AnimatedSection key={order.id} delay={i * 0.1}>
-                <div className="bg-background rounded-2xl border border-border overflow-hidden">
-                  {/* Order header */}
-                  <div className="p-6 border-b border-border">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div>
-                        <p className="text-xs text-muted-foreground font-mono">Order {order.id}</p>
-                        <h3 className="font-heading text-xl font-semibold text-foreground mt-1">{order.template_name}</h3>
-                      </div>
-                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${ORDER_STATUS_COLORS[order.order_status] || "bg-gray-100 text-gray-800"}`}>
-                        {ORDER_STATUS_LABELS[order.order_status] || order.order_status}
-                      </span>
-                    </div>
+    <div className="st-wrap st-page" style={{ maxWidth: 900 }}>
+      <h1>My orders</h1>
+      {orders.length === 0 ? (
+        <div className="st-panel mt-8 text-center">
+          <h2 className="text-2xl">No orders yet</h2>
+          <p className="mt-2 text-muted-foreground">Choose a design and see it with your own names first.</p>
+          <Link href="/templates" className="st-btn mt-5">See the designs</Link>
+        </div>
+      ) : (
+        <ul className="mt-8 grid gap-5">
+          {orders.map((order) => {
+            const done = order.order_status === "completed";
+            const unpaid = order.payment_status === "pending";
+            return (
+              <li key={order.id} className="st-panel flex gap-5">
+                <div className="st-thumb hidden h-40 w-28 flex-none rounded-xl sm:block"><TemplateThumb slug={order.template_slug} name={order.template_name} /></div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2 className="text-2xl">{order.template_name}</h2>
+                    <span className={`rounded-full px-3 py-1 text-base font-semibold ${done ? "bg-[#e6f4ea] text-[#0f5130]" : unpaid ? "bg-muted text-muted-foreground" : "bg-[#fff0c9] text-[#6b4700]"}`}>
+                      {done ? "Online" : unpaid ? "Not paid" : ORDER_STATUS_LABELS[order.order_status] || order.order_status}
+                    </span>
                   </div>
-
-                  {/* Order details */}
-                  <div className="p-6">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                      <div>
-                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Design</span>
-                        <p className="text-sm text-foreground mt-1">{order.template_name}</p>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Amount</span>
-                        <p className="text-sm text-foreground mt-1">₹{order.amount}</p>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Payment</span>
-                        <p className="text-sm text-emerald-600 font-medium mt-1 capitalize">{order.payment_status}</p>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-semibold text-gold tracking-widest uppercase">Ordered</span>
-                        <p className="text-sm text-foreground mt-1">{new Date(order.created_at).toLocaleDateString()}</p>
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-wrap gap-3">
-                      {order.order_status === "awaiting_details" && (
-                        <Link href={`/order/${order.id}/details`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
-                          <FileText className="w-3.5 h-3.5" />
-                          Add Your Details
-                        </Link>
-                      )}
-                      {order.order_status === "completed" && (
-                        <Link href={`/order/${order.id}/complete`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          Open and Share Invitation
-                        </Link>
-                      )}
-                      {order.order_status === "completed" && (
-                        <Link href={`/order/${order.id}/details`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
-                          <FileText className="w-3.5 h-3.5" />
-                          Edit Invitation
-                        </Link>
-                      )}
-                      {order.payment_status === "pending" && <Link href={`/preview/${order.template_slug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
-                        <Eye className="w-3.5 h-3.5" />
-                        Continue
-                      </Link>}
-                    </div>
+                  <p className="mt-2 text-muted-foreground">{formatPrice(order.amount)}, ordered {new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+                  <p className="text-base text-muted-foreground [overflow-wrap:anywhere]">Order {order.id}</p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    {done && <Link href={`/order/${order.id}/complete`} className="st-btn">Open and share</Link>}
+                    {done && <Link href={`/order/${order.id}/details`} className="st-btn line">Edit</Link>}
+                    {order.order_status === "awaiting_details" && <Link href={`/order/${order.id}/details`} className="st-btn">Add your details</Link>}
+                    {unpaid && <Link href={`/preview/${order.template_slug}`} className="st-btn line">Continue</Link>}
                   </div>
                 </div>
-              </AnimatedSection>
-            ))}
-          </div>
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

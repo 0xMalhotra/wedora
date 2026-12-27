@@ -8,7 +8,10 @@ import TemplateThumb from "@/components/shared/TemplateThumb";
 import { planUploads, uploadAll } from "@/components/studio/media";
 import { clearDraft, loadDraft, type SavedDraft } from "@/components/studio/useDraft";
 import { draftProblems } from "@/lib/invite/draft";
+import { useLaunch } from "@/components/store/Launch";
+import { priceNow } from "@/lib/price";
 import { createClient } from "@/lib/supabase/client";
+import { track, visitTag } from "@/lib/track";
 import { formatPrice } from "@/lib/utils";
 import { getTemplateBySlug } from "@/templates/registry";
 import { formatDay } from "@/templates/shared/helpers";
@@ -34,12 +37,11 @@ function loadRazorpay(): Promise<void> {
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json();
-  if (!data.success) throw new Error(data.error || "Something went wrong. Please try again.");
+  if (!data.success) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { price: data.price as number | undefined });
   return data;
 };
 
-const inputClass =
-  "block h-12 w-full border border-border bg-background px-3 text-base text-foreground outline-none focus:border-gold focus:ring-1 focus:ring-gold disabled:opacity-60";
+const inputClass = "st-input disabled:bg-muted disabled:text-muted-foreground";
 
 export default function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -53,6 +55,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const shown = priceNow(template?.price ?? 0, useLaunch());
+  const [price, setPrice] = useState(shown);
 
   useEffect(() => {
     (async () => {
@@ -65,6 +69,9 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
       setName((n) => n || session.user.user_metadata?.full_name || "");
       setPhone((p) => p || draft.draft.rsvpWhatsApp);
       setSaved(draft);
+      track("checkout", slug);
+      // The page can be a minute old, and launch places run out
+      fetch("/api/launch").then((r) => r.json()).then((l) => setPrice(priceNow(getTemplateBySlug(slug)?.price ?? 0, l))).catch(() => {});
       const { brideName, groomName } = draft.draft;
       fetch(`/api/invite-link?bride=${encodeURIComponent(brideName)}&groom=${encodeURIComponent(groomName)}`)
         .then((r) => r.json())
@@ -77,7 +84,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
   if (!saved) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gold" aria-label="Loading" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Loading" />
       </div>
     );
   }
@@ -91,7 +98,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
       setStatus("Preparing your invitation...");
       const plan = planUploads(media);
       const [order] = await Promise.all([
-        post("/api/payment/create-order", { templateSlug: slug, customerEmail: email, customerName: name, customerPhone: phone, draft, media: plan.media }),
+        post("/api/payment/create-order", { templateSlug: slug, customerEmail: email, customerName: name, customerPhone: phone, draft, media: plan.media, expected: price, visit: visitTag() }),
         loadRazorpay(),
       ]);
       if (plan.uploads.length) {
@@ -99,6 +106,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         await uploadAll(supabase, order.orderId, plan.uploads);
       }
 
+      track("pay", slug);
       setStatus("Waiting for your payment...");
       const razorpay = new window.Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -108,7 +116,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
         description: `${template.name} wedding invitation`,
         order_id: order.razorpayOrderId,
         prefill: { name, email, contact: phone },
-        theme: { color: "#C9A84C" },
+        theme: { color: "#C4145A" },
         config: {
           display: {
             blocks: { upi: { name: "Pay using UPI", instruments: [{ method: "upi" }] } },
@@ -132,18 +140,20 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
       razorpay.open();
     } catch (e) {
       setStatus(null);
+      const changed = (e as { price?: number }).price;
+      if (changed) setPrice(changed);
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     }
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
+    <div className="st-wrap st-page grid gap-10 lg:grid-cols-2 lg:gap-16">
       <section>
-        <h1 className="font-heading text-3xl font-semibold text-foreground">Check and pay</h1>
+        <h1>Check and pay</h1>
         <p className="mt-2 text-muted-foreground">Your invitation goes online as soon as you pay.</p>
 
         <div className="mt-8 flex gap-5">
-          <div className="relative h-44 w-28 flex-none overflow-hidden border border-border">
+          <div className="relative h-44 w-28 flex-none overflow-hidden rounded-xl">
             <TemplateThumb slug={template.slug} name={template.name} />
           </div>
           <div className="min-w-0">
@@ -152,52 +162,52 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
             </p>
             <p className="mt-2 text-foreground">{formatDay(draft.weddingDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
             <p className="text-muted-foreground">{draft.venue}, {draft.venueCity}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{template.name} design, {draft.events.length} {draft.events.length === 1 ? "function" : "functions"}</p>
-            <Link href={`/preview/${slug}`} className="mt-1 inline-flex h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4">
+            <p className="mt-2 text-base text-muted-foreground">{template.name} design, {draft.events.length} {draft.events.length === 1 ? "function" : "functions"}</p>
+            <Link href={`/preview/${slug}`} className="mt-1 inline-flex h-11 items-center gap-1.5 text-base font-semibold text-foreground underline underline-offset-4">
               <Pencil size={14} aria-hidden /> Change something
             </Link>
           </div>
         </div>
 
         {link && (
-          <div className="mt-6 border border-border bg-muted p-4">
-            <p className="text-sm text-muted-foreground">Your link will be</p>
+          <div className="mt-6 rounded-xl bg-muted p-4">
+            <p className="text-base text-muted-foreground">Your link will be</p>
             <p className="mt-1 font-semibold text-foreground [overflow-wrap:anywhere]">{window.location.host}/{link}</p>
           </div>
         )}
-        <p className="mt-4 text-sm text-muted-foreground">You can correct details after paying too. The link stays the same.</p>
+        <p className="mt-4 text-base text-muted-foreground">You can correct details after paying too. The link stays the same.</p>
       </section>
 
-      <section className="space-y-5">
+      <section className="st-panel space-y-5 self-start">
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-foreground">Your name</label>
+          <label htmlFor="name" className="block font-semibold">Your name</label>
           <input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-foreground">Phone number</label>
+          <label htmlFor="phone" className="block font-semibold">Phone number</label>
           <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="98XXX XXXXX" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
+          <label htmlFor="email" className="block font-semibold">Email</label>
           <input id="email" value={email} disabled className={inputClass} />
-          <p className="mt-1.5 text-sm text-muted-foreground">Your order is saved to this account.</p>
+          <p className="mt-1.5 text-base text-muted-foreground">Your order is saved to this account.</p>
         </div>
 
         <div className="flex items-baseline justify-between border-t border-border pt-5">
           <span className="font-semibold text-foreground">Total</span>
-          <span className="font-heading text-3xl font-semibold text-foreground">{formatPrice(template.price)}</span>
+          <span className="font-heading text-3xl font-semibold text-foreground">{formatPrice(price)}</span>
         </div>
-        {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="st-alert bad">{error}</p>}
         <button
           type="button"
           onClick={pay}
           disabled={Boolean(status) || !name.trim() || !phoneOk || !email}
-          className="btn-gold flex h-14 w-full items-center justify-center gap-2 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="st-btn wide"
         >
           {status ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <CreditCard size={18} aria-hidden />}
-          <span aria-live="polite">{status ?? `Pay ${formatPrice(template.price)}`}</span>
+          <span aria-live="polite">{status ?? `Pay ${formatPrice(price)}`}</span>
         </button>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-base text-muted-foreground">
           UPI, cards and net banking through Razorpay. By paying you agree to our{" "}
           <Link href="/legal/terms" className="underline">terms</Link> and <Link href="/legal/refunds" className="underline">refund policy</Link>.
         </p>

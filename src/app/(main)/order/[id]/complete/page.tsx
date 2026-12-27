@@ -4,8 +4,7 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import AnimatedSection from "@/components/shared/AnimatedSection";
-import { CheckCircle2, Copy, ExternalLink, Sparkles, Loader2 } from "lucide-react";
+import { CheckCircle2, Copy, ExternalLink, Loader2, Send } from "lucide-react";
 
 export default function OrderCompletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -59,7 +58,7 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
       </div>
     );
   }
@@ -74,75 +73,22 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <div className="min-h-screen bg-background py-20 px-4 transition-colors duration-300">
-      <div className="max-w-2xl mx-auto text-center">
-        <AnimatedSection>
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-8">
-            <CheckCircle2 className="w-10 h-10 text-emerald-500" />
-          </div>
-          
-          <h1 className="font-heading text-4xl font-semibold text-foreground mb-4">
-            Your Invitation is Ready!
-          </h1>
-          
-          <p className="text-muted-foreground mb-10 text-lg">
-            It is online now. Share the link with your guests.
-          </p>
-
-          {/* Link Card */}
-          <div className="bg-muted rounded-3xl p-8 border border-gold/20 shadow-xl shadow-gold/5 mb-10 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-              <Sparkles className="w-24 h-24 text-gold" />
-            </div>
-            
-            <h2 className="text-sm font-semibold tracking-widest uppercase text-gold mb-6">Your Live Link</h2>
-            
-            <div className="flex flex-col sm:flex-row items-center gap-3 bg-background rounded-xl p-2 border border-border">
-              <div className="flex-1 px-4 py-3 bg-muted rounded-lg border border-border text-foreground font-medium text-sm truncate w-full sm:w-auto overflow-hidden">
-                {inviteUrl}
-              </div>
-              <button 
-                onClick={copyToClipboard}
-                className="w-full sm:w-auto px-6 py-3 bg-gold text-white rounded-lg font-semibold text-sm hover:bg-gold-dark transition-colors flex items-center justify-center gap-2 flex-shrink-0"
-              >
-                {copied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? "Copied!" : "Copy"}
-              </button>
-            </div>
-            
-            <p className="text-xs text-muted-foreground mt-4">
-              Need to fix something? <Link href={`/order/${id}/details`} className="font-semibold underline underline-offset-4 text-foreground">Edit your invitation</Link>. The link stays the same.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link 
-              href={`/${slug}`} 
-              target="_blank"
-              className="w-full sm:w-auto btn-gold px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2 shadow-lg hover:-translate-y-1 transition-all"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Open Invitation
-            </Link>
-            
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`With joy in our hearts, we invite you to our wedding.\n${inviteUrl}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto btn-gold-outline px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase"
-            >
-              Share on WhatsApp
-            </a>
-
-            <Link 
-              href="/dashboard" 
-              className="w-full sm:w-auto px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase text-foreground border border-border hover:border-foreground transition-all"
-            >
-              Go to Dashboard
-            </Link>
-          </div>
-        </AnimatedSection>
+    <div className="st-wrap st-page" style={{ maxWidth: 640 }}>
+      <CheckCircle2 size={54} className="text-[#17713f]" aria-hidden />
+      <h1 className="mt-4">Your invitation is online</h1>
+      <p className="st-lead">Share this link with your guests.</p>
+      <div className="st-panel mt-7">
+        <p className="text-[21px] font-bold [overflow-wrap:anywhere]">{inviteUrl.replace(/^https?:\/\//, "")}</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <a className="st-btn sm:col-span-2" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`With joy in our hearts, we invite you to our wedding.\n${inviteUrl}`)}`}>
+            <Send size={19} aria-hidden /> Send on WhatsApp
+          </a>
+          <button type="button" className="st-btn line" onClick={copyToClipboard}>{copied ? <CheckCircle2 size={19} aria-hidden /> : <Copy size={19} aria-hidden />}{copied ? "Copied" : "Copy link"}</button>
+          <Link href={`/${slug}`} target="_blank" className="st-btn line"><ExternalLink size={19} aria-hidden /> Open it</Link>
+        </div>
       </div>
+      <p className="mt-6 text-muted-foreground">Something to correct? <Link href={`/order/${id}/details`} className="st-link">Edit your invitation</Link>. The link stays the same.</p>
+      <p className="mt-2"><Link href="/dashboard" className="st-link">My orders</Link></p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { sendInviteReadyEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { getRazorpay } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { saveVisit } from "@/lib/visits";
 import { linkFor } from "./draft";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -101,6 +102,7 @@ export async function settlePayment(orderId: string, razorpayOrderId: string, pa
       .update({ payment_status: "paid", order_status: "awaiting_details" })
       .eq("id", order.id)
       .select("id");
+    await saveVisit(paidOrder.notes, "paid", order.template_slug);
     if (error || !data?.length) {
       console.error("Paid order could not be updated:", order.id, paymentId, error);
       throw new PaymentError(`Your payment was received, but we could not update the order. Please contact us with order ID ${order.id}.`, 500);

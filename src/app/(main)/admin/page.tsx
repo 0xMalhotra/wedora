@@ -42,7 +42,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="p-6 md:p-8 flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
       </div>
     );
   }
@@ -65,28 +65,28 @@ export default function AdminDashboard() {
   return (
     <div className="p-6 md:p-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-charcoal">Dashboard</h1>
-        <p className="text-warm-gray text-sm mt-1">Overview of your wedding invitation business</p>
+        <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
+        <p className="text-muted-foreground text-sm mt-1">Overview of your wedding invitation business</p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {liveStats.map((stat) => (
-          <div key={stat.label} className="bg-warm-white rounded-xl border border-gold/10 p-5">
+          <div key={stat.label} className="bg-background rounded-xl border border-primary/10 p-5">
             <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
               <stat.icon className="w-5 h-5" />
             </div>
-            <p className="text-2xl font-semibold text-charcoal">{stat.value}</p>
-            <p className="text-warm-gray text-xs mt-1">{stat.label}</p>
+            <p className="text-2xl font-semibold text-foreground">{stat.value}</p>
+            <p className="text-muted-foreground text-xs mt-1">{stat.label}</p>
           </div>
         ))}
       </div>
 
       {/* Recent Orders */}
-      <div className="bg-warm-white rounded-xl border border-gold/10 overflow-hidden">
-        <div className="p-5 border-b border-gold/10 flex items-center justify-between">
-          <h2 className="font-semibold text-charcoal">Recent Orders</h2>
-          <Link href="/admin/orders" className="text-gold text-sm font-medium flex items-center gap-1 hover:underline">
+      <div className="bg-background rounded-xl border border-primary/10 overflow-hidden">
+        <div className="p-5 border-b border-primary/10 flex items-center justify-between">
+          <h2 className="font-semibold text-foreground">Recent Orders</h2>
+          <Link href="/admin/orders" className="text-primary text-sm font-medium flex items-center gap-1 hover:underline">
             View All <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs text-warm-gray uppercase tracking-wider border-b border-gold/5">
+              <tr className="text-left text-xs text-muted-foreground uppercase tracking-wider border-b border-primary/5">
                 <th className="px-5 py-3">Order ID</th>
                 <th className="px-5 py-3">Customer</th>
                 <th className="px-5 py-3">Design</th>
@@ -106,23 +106,23 @@ export default function AdminDashboard() {
             <tbody>
               {recentOrdersFeed.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-warm-gray text-sm">
+                  <td colSpan={6} className="px-5 py-8 text-center text-muted-foreground text-sm">
                     No orders yet.
                   </td>
                 </tr>
               ) : (
                 recentOrdersFeed.map((order) => (
-                  <tr key={order.id} className="border-b border-gold/5 hover:bg-cream/30 transition-colors">
-                    <td className="px-5 py-4 text-sm font-mono text-charcoal">{order.id}</td>
-                    <td className="px-5 py-4 text-sm text-charcoal">{order.customer_name || "Guest"}</td>
-                    <td className="px-5 py-4 text-sm text-warm-gray">{order.template_name}</td>
+                  <tr key={order.id} className="border-b border-primary/5 hover:bg-muted transition-colors">
+                    <td className="px-5 py-4 text-sm font-mono text-foreground">{order.id}</td>
+                    <td className="px-5 py-4 text-sm text-foreground">{order.customer_name || "Guest"}</td>
+                    <td className="px-5 py-4 text-sm text-muted-foreground">{order.template_name}</td>
                     <td className="px-5 py-4">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.order_status] || "bg-gray-50 text-gray-600"}`}>
                         {statusLabels[order.order_status] || order.order_status}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-sm text-charcoal">{formatPrice(order.amount)}</td>
-                    <td className="px-5 py-4 text-sm text-warm-gray">
+                    <td className="px-5 py-4 text-sm text-foreground">{formatPrice(order.amount)}</td>
+                    <td className="px-5 py-4 text-sm text-muted-foreground">
                       {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                     </td>
                   </tr>

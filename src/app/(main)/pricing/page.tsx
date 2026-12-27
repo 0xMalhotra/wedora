@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Pricing from "@/components/landing/Pricing";
-import FAQ from "@/components/landing/FAQ";
+import { PriceBox, Questions } from "@/components/store/sections";
 
-export const metadata: Metadata = { title: "Pricing", description: "What a Wedora digital wedding invitation costs and what is included." };
+export const metadata: Metadata = { title: "Price", description: "What a Wedora wedding invitation costs and what is included." };
 
 export default function PricingPage() {
   return (
     <>
-      <Pricing />
-      <FAQ />
+      <PriceBox />
+      <Questions />
     </>
   );
 }

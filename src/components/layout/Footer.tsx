@@ -1,143 +1,38 @@
-"use client";
-
 import Link from "next/link";
-import { DIcons } from "dicons";
-
-import { CONTACT_EMAIL, CONTACT_WHATSAPP } from "@/lib/constants";
-import ThemeToogle from "@/components/ui/footer";
-
-const navigation = {
-  categories: [
-    {
-      id: "wedora",
-      name: "Wedora",
-
-      sections: [
-        {
-          id: "explore",
-          name: "Explore",
-          items: [
-            { name: "Browse Templates", href: "/templates" },
-            { name: "How It Works", href: "/#how-it-works" },
-            { name: "Pricing", href: "/pricing" },
-          ],
-        },
-        {
-          id: "designs",
-          name: "Designs",
-          items: [
-            { name: "Royal Udaivilas", href: "/templates/royal-udaivilas" },
-            { name: "Floral Luxury", href: "/templates/floral-luxury" },
-            { name: "Modern Minimal", href: "/templates/modern-minimal" },
-          ],
-        },
-        {
-          id: "support",
-          name: "Support",
-          items: [
-            { name: "FAQ", href: "/#faq" },
-            { name: "Contact Us", href: "/contact" },
-            { name: "My Orders", href: "/dashboard" },
-          ],
-        },
-        {
-          id: "company",
-          name: "Company",
-          items: [
-            { name: "About Us", href: "/about" },
-            { name: "Terms & Conditions", href: "/legal/terms" },
-            { name: "Privacy Policy", href: "/legal/privacy" },
-            { name: "Refund Policy", href: "/legal/refunds" },
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const Underline = `hover:-translate-y-1 border border-dotted rounded-xl p-2.5 transition-transform `;
+import Logo from "@/components/store/Logo";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_WHATSAPP } from "@/lib/constants";
 
 export default function Footer() {
   return (
-    <footer className="border-ali/20 :px-4 mx-auto w-full border-b   border-t  px-2">
-      <div className="relative mx-auto grid  max-w-7xl items-center justify-center gap-6 p-10 pb-0 md:flex ">
-        <Link href="/">
-          <p className="flex items-center justify-center rounded-full">
-            <span className="font-heading text-4xl font-semibold text-foreground dark:text-white">Wedora</span>
-          </p>
-        </Link>
-        <p className="bg-transparent text-center text-xs leading-5 text-muted-foreground dark:text-muted-foreground md:text-left">
-          Welcome to Wedora, where we bring your dream wedding invitations to life. 
-          We specialize in crafting immersive, interactive digital experiences that completely replace 
-          traditional paper invitations. Share your love story with elegance, track RSVPs effortlessly, 
-          and provide your guests with a beautifully personalized digital journey.
-        </p>
-      </div>
-
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        <div className="border-b border-dotted"> </div>
-        <div className="py-10">
-          {navigation.categories.map((category) => (
-            <div
-              key={category.name}
-              className="grid grid-cols-3 flex-row justify-between gap-6 leading-6 md:flex"
-            >
-              {category.sections.map((section) => (
-                <div key={section.name}>
-                  <ul
-                    role="list"
-                    aria-labelledby={`${category.id}-${section.id}-heading-mobile`}
-                    className="flex flex-col space-y-2"
-                  >
-                    {section.items.map((item) => (
-                      <li key={item.name} className="flow-root">
-                        <Link
-                          href={item.href}
-                          className="text-sm text-slate-600 hover:text-black dark:text-slate-400 hover:dark:text-white md:text-xs"
-                        >
-                          {item.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          ))}
+    <footer className="st-foot">
+      <div className="st-wrap">
+        <div className="cols">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-[34ch]">Wedding invitations for Indian families, shared as one link on WhatsApp.</p>
+          </div>
+          <div>
+            <h2>Shop</h2>
+            <Link href="/templates">All designs</Link>
+            <Link href="/templates?collection=hindu">Hindu weddings</Link>
+            <Link href="/pricing">Price</Link>
+          </div>
+          <div>
+            <h2>Help</h2>
+            <a href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+            <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`}>{CONTACT_PHONE}</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <Link href="/dashboard">My orders</Link>
+          </div>
+          <div>
+            <h2>Company</h2>
+            <Link href="/about">About Wedora</Link>
+            <Link href="/legal/refunds">Refunds</Link>
+            <Link href="/legal/terms">Terms</Link>
+            <Link href="/legal/privacy">Privacy</Link>
+          </div>
         </div>
-        <div className="border-b border-dotted"> </div>
-      </div>
-
-      <div className="flex flex-wrap justify-center gap-y-6">
-        <div className="flex flex-wrap items-center justify-center gap-6 gap-y-4 px-6">
-          <Link
-            aria-label="Email Wedora"
-            href={`mailto:${CONTACT_EMAIL}`}
-            className={Underline}
-          >
-            <DIcons.Mail strokeWidth={1.5} className="h-5 w-5" />
-          </Link>
-          <Link
-            aria-label="WhatsApp Wedora"
-            href={`https://wa.me/${CONTACT_WHATSAPP}`}
-            rel="noreferrer"
-            target="_blank"
-            className={Underline}
-          >
-            <DIcons.WhatsApp className="h-5 w-5" />
-          </Link>
-        </div>
-        <ThemeToogle />
-      </div>
-
-      <div className="mx-auto mb-10 mt-10 flex flex-col justify-between text-center text-xs md:max-w-7xl">
-        <div className="flex flex-row items-center justify-center gap-1 text-slate-600 dark:text-slate-400">
-          <span> © </span>
-          <span>{new Date().getFullYear()}</span>
-          <span>Wedora. Crafted with</span>
-          <DIcons.Heart className="text-red-600 mx-1 h-4 w-4 animate-pulse" />
-          <span> for modern couples.</span>
-        </div>
+        <p className="last">© {new Date().getFullYear()} Wedora. Payments by UPI, card and net banking through Razorpay.</p>
       </div>
     </footer>
   );

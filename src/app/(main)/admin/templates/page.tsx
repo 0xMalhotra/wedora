@@ -20,24 +20,24 @@ export default function AdminTemplatesPage() {
     <div className="p-6 md:p-8">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-semibold text-charcoal">Templates</h1>
-          <p className="text-warm-gray text-sm mt-1">Manage your wedding invitation designs</p>
+          <h1 className="text-2xl font-semibold text-foreground">Templates</h1>
+          <p className="text-muted-foreground text-sm mt-1">Manage your wedding invitation designs</p>
         </div>
-        <button className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold tracking-widest uppercase">
+        <button className="st-btn px-5 py-2.5 rounded-full text-xs font-semibold tracking-widest uppercase">
           + Add Template
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {templates.map((template) => (
-          <div key={template.id} className="bg-warm-white rounded-xl border border-gold/10 overflow-hidden">
+          <div key={template.id} className="bg-background rounded-xl border border-primary/10 overflow-hidden">
             {/* Thumbnail */}
             <div className="aspect-[3/2] flex items-center justify-center relative" style={{ background: template.themeGradient }}>
               <span className="font-heading text-3xl text-white/60 mix-blend-overlay">{template.name.charAt(0)}</span>
               <div className="absolute top-3 right-3">
                 <button
                   onClick={() => toggleActive(template.id)}
-                  className={`${activeStates[template.id] ? "text-emerald-500" : "text-warm-gray/30"}`}
+                  className={`${activeStates[template.id] ? "text-emerald-500" : "text-muted-foreground/30"}`}
                   title={activeStates[template.id] ? "Active" : "Inactive"}
                 >
                   {activeStates[template.id] ? <ToggleRight className="w-7 h-7" /> : <ToggleLeft className="w-7 h-7" />}
@@ -48,12 +48,12 @@ export default function AdminTemplatesPage() {
             {/* Content */}
             <div className="p-5">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-charcoal">{template.name}</h3>
-                <span className="text-sm font-semibold text-charcoal">{formatPrice(template.price)}</span>
+                <h3 className="font-semibold text-foreground">{template.name}</h3>
+                <span className="text-sm font-semibold text-foreground">{formatPrice(template.price)}</span>
               </div>
-              <p className="text-warm-gray text-xs mb-4">{template.shortDescription}</p>
+              <p className="text-muted-foreground text-xs mb-4">{template.shortDescription}</p>
 
-              <div className="flex items-center gap-2 text-xs text-warm-gray mb-4">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
                 <span>{template.deliveryDays === 0 ? "Instant delivery" : `${template.deliveryDays} day delivery`}</span>
                 <span>·</span>
                 <span>{template.features.length} features</span>
@@ -64,10 +64,10 @@ export default function AdminTemplatesPage() {
               </div>
 
               <div className="flex gap-2">
-                <Link href={`/preview/${template.slug}`} className="flex-1 btn-gold-outline py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
+                <Link href={`/preview/${template.slug}`} className="flex-1 st-btn line py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
                   <Eye className="w-3 h-3" /> Preview
                 </Link>
-                <button className="flex-1 btn-gold py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
+                <button className="flex-1 st-btn py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1">
                   <Edit className="w-3 h-3" /> Edit
                 </button>
               </div>

@@ -47,7 +47,7 @@ export default function EditInvitePage({ params }: { params: Promise<{ id: strin
   if (!order) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gold" aria-label="Loading" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Loading" />
       </div>
     );
   }

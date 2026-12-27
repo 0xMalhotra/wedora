@@ -1,15 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT_WHATSAPP } from "@/lib/constants";
 import Link from "next/link";
 
 export default function WhatsAppButton() {
   const path = usePathname();
+  // Stays out of the way of the first screen
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const look = () => setShow(window.scrollY > 500);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
   // The editor and checkout keep their own buttons in this corner
-  if (/^\/(preview|checkout|order)\//.test(path)) return null;
+  if (/^\/((preview|checkout|order)\/|admin|try)/.test(path) || !show) return null;
 
-  const message = encodeURIComponent("Hi Wedora! I'm interested in getting a premium digital invitation.");
+  const message = encodeURIComponent("Hi Wedora, I have a question about a wedding invitation.");
   
   const whatsappUrl = `https://wa.me/${CONTACT_WHATSAPP}?text=${message}`;
 
@@ -18,7 +27,8 @@ export default function WhatsAppButton() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-full shadow-lg shadow-[#25D366]/30 transition-transform hover:scale-110"
+      className="st-wa"
+      data-up={/^\/templates\/./.test(path) || undefined}
       aria-label="Chat with us on WhatsApp"
     >
       {/* Custom WhatsApp Icon SVG for better accuracy than lucide-react */}

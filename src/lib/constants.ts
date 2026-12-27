@@ -5,7 +5,7 @@
 export const APP_NAME = "Wedora";
 export const APP_TAGLINE = "Beautiful Digital Wedding Invitations for Modern Couples";
 export const APP_DESCRIPTION =
-  "Personalized wedding websites crafted with elegance. Browse premium designs, preview with your names, and order your perfect digital invitation.";
+  "Wedding invitations your guests can play with. See yours with your own names, then share one link on WhatsApp.";
 
 export const CONTACT_EMAIL = "hello@wedora.com";
 export const CONTACT_PHONE = "+91 70159 13300";

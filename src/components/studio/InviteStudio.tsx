@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, ImagePlus, Monitor, Music, Plus, Smartphone, Trash2, X } from "lucide-react";
-import { draftProblems, draftToProps, MAX_EVENTS, MAX_GALLERY, type InviteDraft } from "@/lib/invite/draft";
-import { demoInvite } from "@/templates/demo";
-import type { TemplateProps, WeddingEvent } from "@/templates/types";
+import { draftProblems, MAX_EVENTS, MAX_GALLERY, type InviteDraft } from "@/lib/invite/draft";
+import SharePreview from "@/components/store/SharePreview";
+import { withSample } from "@/lib/invite/sample";
+import type { WeddingEvent } from "@/templates/types";
 import { checkSong, shrinkPhoto, type MediaItem, type StudioMedia } from "./media";
 import { useDraft, type SavedDraft } from "./useDraft";
 
@@ -54,28 +55,11 @@ function usePreviewMedia(media: StudioMedia) {
   return urls;
 }
 
-/** The customer's own details, with sample text only where something required is still empty. */
-function previewProps(draft: InviteDraft, media: ReturnType<typeof usePreviewMedia>): TemplateProps {
-  const events = draft.events
-    .filter((e) => e.name.trim())
-    .map((e) => ({ ...e, date: e.date || draft.weddingDate || demoInvite.weddingDate, venue: e.venue || draft.venue }));
-  return {
-    ...draftToProps(draft, media),
-    brideName: draft.brideName || demoInvite.brideName,
-    groomName: draft.groomName || demoInvite.groomName,
-    weddingDate: draft.weddingDate || demoInvite.weddingDate,
-    venue: draft.venue || demoInvite.venue,
-    venueCity: draft.venueCity || (draft.venue ? "" : demoInvite.venueCity),
-    events: events.length ? events : demoInvite.events,
-    isPreview: false,
-  };
-}
-
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-border px-5 py-6">
       <h2 className="font-heading text-lg font-semibold text-foreground">{title}</h2>
-      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-1 text-base text-muted-foreground">{hint}</p>}
       <div className="mt-4 space-y-4">{children}</div>
     </section>
   );
@@ -84,11 +68,11 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Field({ id, label, ...input }: { id: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-base font-medium text-foreground">{label}</label>
       <input
         id={id}
         {...input}
-        className="block h-12 w-full min-w-0 border border-border bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-gold focus:ring-1 focus:ring-gold"
+        className="block h-12 w-full min-w-0 rounded-[10px] border border-input bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/25"
       />
     </div>
   );
@@ -97,7 +81,7 @@ function Field({ id, label, ...input }: { id: string; label: string } & React.In
 function PhotoPicker({ label, src, onPick, onRemove }: { label: string; src?: string; onPick: (files: File[]) => void; onRemove: () => void }) {
   return (
     <div className="relative">
-      <label className="flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden border border-dashed border-border bg-muted/50 text-center text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-gold hover:border-gold">
+      <label className="flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-[10px] border border-dashed border-input bg-muted/50 text-center text-base text-muted-foreground focus-within:ring-2 focus-within:ring-primary hover:border-primary">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={label} className="h-full w-full object-cover" />
@@ -183,7 +167,7 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
   // That message can arrive before this page is listening, so never wait for it.
   useEffect(() => {
     if (!ready || !touched) return;
-    iframe.current?.contentWindow?.postMessage({ type: "UPDATE_PREVIEW", payload: previewProps(draft, urls) }, window.location.origin);
+    iframe.current?.contentWindow?.postMessage({ type: "UPDATE_PREVIEW", payload: withSample(draft, urls) }, window.location.origin);
   }, [draft, urls, ready, touched, frameReady]);
 
   const act = async () => {
@@ -204,13 +188,16 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
   };
 
   return (
-    <div className="flex h-[calc(100svh-4rem)] flex-col bg-background md:h-[calc(100svh-5rem)] lg:flex-row">
+    <div className="flex h-[calc(100svh-var(--head))] flex-col bg-background lg:flex-row">
       {/* ── Form ── */}
       <div className={`min-h-0 flex-1 flex-col lg:flex lg:w-[420px] lg:flex-none lg:border-r lg:border-border ${tab === "edit" ? "flex" : "hidden"}`}>
         <div className="min-h-0 flex-1 overflow-y-auto lg:pb-24" data-lenis-prevent>
           <header className="border-b border-border px-5 py-5">
             <h1 className="font-heading text-2xl font-semibold text-foreground">{title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+            <p className="mt-1 text-base text-muted-foreground">{subtitle}</p>
+            {!initial && (
+              <SharePreview slug={templateSlug} draft={draft} className="st-btn line mt-4 w-full">Send a free preview to family</SharePreview>
+            )}
           </header>
 
           <Section title="The couple">
@@ -229,12 +216,12 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
 
           <Section title="Functions" hint="Each one gets its own card. An empty venue means the main venue.">
             {draft.events.map((event, i) => (
-              <div key={i} className="space-y-3 border border-border p-4">
+              <div key={i} className="space-y-3 rounded-2xl border border-border p-4">
                 <div className="flex items-end gap-2">
                   <div className="min-w-0 flex-1">
                     <Field id={`event-${i}`} label="Function" value={event.name} maxLength={40} onChange={(e) => setEvent(i, { name: e.target.value })} placeholder="Haldi" autoComplete="off" />
                   </div>
-                  <button type="button" onClick={() => set("events", draft.events.filter((_, x) => x !== i))} aria-label={`Remove ${event.name || "function"}`} className="flex h-12 w-12 flex-none items-center justify-center border border-border text-muted-foreground hover:text-destructive">
+                  <button type="button" onClick={() => set("events", draft.events.filter((_, x) => x !== i))} aria-label={`Remove ${event.name || "function"}`} className="flex h-12 w-12 flex-none items-center justify-center rounded-[10px] border border-input text-muted-foreground hover:text-destructive">
                     <Trash2 size={18} />
                   </button>
                 </div>
@@ -249,11 +236,11 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
             {draft.events.length < MAX_EVENTS && (
               <div className="flex flex-wrap gap-2">
                 {SUGGESTED.filter((name) => !draft.events.some((e) => e.name.trim().toLowerCase() === name.toLowerCase())).map((name) => (
-                  <button key={name} type="button" onClick={() => addEvent(name)} className="flex h-11 items-center gap-1.5 border border-border px-3 text-sm text-foreground hover:border-gold">
+                  <button key={name} type="button" onClick={() => addEvent(name)} className="flex h-11 items-center gap-1.5 rounded-full border border-input px-3 text-base text-foreground hover:border-primary">
                     <Plus size={14} aria-hidden /> {name}
                   </button>
                 ))}
-                <button type="button" onClick={() => addEvent("")} className="flex h-11 items-center gap-1.5 border border-border px-3 text-sm text-foreground hover:border-gold">
+                <button type="button" onClick={() => addEvent("")} className="flex h-11 items-center gap-1.5 rounded-full border border-input px-3 text-base text-foreground hover:border-primary">
                   <Plus size={14} aria-hidden /> Other
                 </button>
               </div>
@@ -272,7 +259,7 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
                 />
               ))}
             </div>
-            <p className="text-sm font-medium text-foreground">Gallery, up to {MAX_GALLERY} photos</p>
+            <p className="text-base font-medium text-foreground">Gallery, up to {MAX_GALLERY} photos</p>
             <div className="grid grid-cols-3 gap-3">
               {urls.gallery.map((src, i) => (
                 <PhotoPicker
@@ -295,7 +282,7 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
 
           <Section title="Song" hint="Optional. It starts when a guest first taps the screen.">
             <div className="flex gap-2">
-              <label className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 border border-border text-sm text-foreground focus-within:ring-2 focus-within:ring-gold hover:border-gold">
+              <label className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-input text-base text-foreground focus-within:ring-2 focus-within:ring-primary hover:border-primary">
                 <Music size={16} aria-hidden /> {media.song ? "Song added. Change it" : "Choose a song (MP3, up to 10 MB)"}
                 <input
                   type="file"
@@ -309,7 +296,7 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
                 />
               </label>
               {media.song && (
-                <button type="button" onClick={() => setMedia((m) => ({ ...m, song: null }))} aria-label="Remove song" className="flex h-12 w-12 items-center justify-center border border-border text-muted-foreground">
+                <button type="button" onClick={() => setMedia((m) => ({ ...m, song: null }))} aria-label="Remove song" className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-input text-muted-foreground">
                   <Trash2 size={18} />
                 </button>
               )}
@@ -326,7 +313,7 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
       <div className={`relative min-h-0 flex-1 flex-col items-center bg-muted lg:flex lg:p-5 ${tab === "preview" ? "flex" : "hidden"}`}>
         <div className="mb-3 hidden gap-1 lg:flex">
           {([[false, Smartphone, "Phone view"], [true, Monitor, "Computer view"]] as const).map(([value, Icon, label]) => (
-            <button key={label} type="button" onClick={() => setWide(value)} aria-label={label} aria-pressed={wide === value} className={`flex h-10 w-10 items-center justify-center ${wide === value ? "bg-foreground text-background" : "text-muted-foreground"}`}>
+            <button key={label} type="button" onClick={() => setWide(value)} aria-label={label} aria-pressed={wide === value} className={`flex h-11 w-11 items-center justify-center rounded-lg ${wide === value ? "bg-foreground text-background" : "text-muted-foreground"}`}>
               <Icon size={17} />
             </button>
           ))}
@@ -343,18 +330,18 @@ export default function InviteStudio({ templateSlug, title, subtitle, initial, a
       {/* ── Bottom bar ── */}
       <div className="flex-none border-t border-border bg-background p-3 lg:fixed lg:bottom-0 lg:left-0 lg:z-40 lg:w-[420px] lg:border-r">
         {message && (
-          <p role="status" className={`mb-2 text-sm ${message.good ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}>{message.text}</p>
+          <p role="status" className={`mb-2 text-base ${message.good ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}>{message.text}</p>
         )}
         <div className="flex gap-2">
-          <button type="button" onClick={() => setTab(tab === "edit" ? "preview" : "edit")} className="h-12 flex-1 border border-foreground px-3 text-sm font-semibold text-foreground lg:hidden">
+          <button type="button" onClick={() => setTab(tab === "edit" ? "preview" : "edit")} className="st-btn line flex-1 lg:hidden">
             {tab === "edit" ? "See invitation" : touched ? "Edit details" : "Add your details"}
           </button>
           {liveLink && (
-            <a href={`/${liveLink}`} target="_blank" rel="noopener noreferrer" aria-label="Open the live invitation" className="flex h-12 w-12 flex-none items-center justify-center border border-border text-foreground">
+            <a href={`/${liveLink}`} target="_blank" rel="noopener noreferrer" aria-label="Open the live invitation" className="flex h-12 w-12 flex-none items-center justify-center rounded-[10px] border border-input text-foreground">
               <ExternalLink size={18} />
             </a>
           )}
-          <button type="button" onClick={act} disabled={busy || !ready} className="btn-gold h-12 flex-1 px-3 text-sm font-semibold disabled:opacity-60">
+          <button type="button" onClick={act} disabled={busy || !ready} className="st-btn flex-1">
             {busy ? "Please wait..." : actionLabel}
           </button>
         </div>

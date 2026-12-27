@@ -56,7 +56,7 @@ export default function AdminOrdersPage() {
   if (loading) {
     return (
       <div className="p-6 md:p-8 flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 text-gold animate-spin" />
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
       </div>
     );
   }
@@ -64,26 +64,26 @@ export default function AdminOrdersPage() {
   return (
     <div className="p-6 md:p-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-charcoal">Orders</h1>
-        <p className="text-warm-gray text-sm mt-1">Manage all wedding invitation orders</p>
+        <h1 className="text-2xl font-semibold text-foreground">Orders</h1>
+        <p className="text-muted-foreground text-sm mt-1">Manage all wedding invitation orders</p>
       </div>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-gray" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or order ID..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gold/15 text-sm text-charcoal bg-warm-white focus:border-gold focus:ring-1 focus:ring-gold/20"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-primary/15 text-sm text-foreground bg-background focus:border-primary focus:ring-1 focus:ring-primary/20"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-gold/15 text-sm text-charcoal bg-warm-white"
+          className="px-4 py-2.5 rounded-xl border border-primary/15 text-sm text-foreground bg-background"
         >
           <option value="all">All Statuses</option>
           {Object.entries(statusLabels).map(([key, label]) => (
@@ -93,11 +93,11 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders table */}
-      <div className="bg-warm-white rounded-xl border border-gold/10 overflow-hidden">
+      <div className="bg-background rounded-xl border border-primary/10 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs text-warm-gray uppercase tracking-wider border-b border-gold/5">
+              <tr className="text-left text-xs text-muted-foreground uppercase tracking-wider border-b border-primary/5">
                 <th className="px-5 py-3">Order ID</th>
                 <th className="px-5 py-3">Customer</th>
                 <th className="px-5 py-3">Design</th>
@@ -109,26 +109,26 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody>
               {filtered.map((order) => (
-                <tr key={order.id} className="border-b border-gold/5 hover:bg-cream/30 transition-colors">
-                  <td className="px-5 py-4 text-sm font-mono text-charcoal">{order.id}</td>
+                <tr key={order.id} className="border-b border-primary/5 hover:bg-muted transition-colors">
+                  <td className="px-5 py-4 text-sm font-mono text-foreground">{order.id}</td>
                   <td className="px-5 py-4">
                     <div>
-                      <p className="text-sm text-charcoal">{order.customer_name || "Guest"}</p>
-                      <p className="text-xs text-warm-gray">{order.customer_email || "—"}</p>
+                      <p className="text-sm text-foreground">{order.customer_name || "Guest"}</p>
+                      <p className="text-xs text-muted-foreground">{order.customer_email || "—"}</p>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">{order.template_name}</td>
+                  <td className="px-5 py-4 text-sm text-muted-foreground">{order.template_name}</td>
                   <td className="px-5 py-4">
                     <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold ${statusColors[order.order_status] || "bg-gray-50 text-gray-600"}`}>
                       {statusLabels[order.order_status] || order.order_status}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm text-charcoal font-medium">{formatPrice(order.amount)}</td>
-                  <td className="px-5 py-4 text-sm text-warm-gray">
+                  <td className="px-5 py-4 text-sm text-foreground font-medium">{formatPrice(order.amount)}</td>
+                  <td className="px-5 py-4 text-sm text-muted-foreground">
                     {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </td>
                   <td className="px-5 py-4">
-                    <Link href={`/admin/orders/${order.id}`} className="text-gold hover:text-gold-dark text-sm font-medium flex items-center gap-1">
+                    <Link href={`/admin/orders/${order.id}`} className="text-primary hover:text-primary text-sm font-medium flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" /> View
                     </Link>
                   </td>
@@ -139,7 +139,7 @@ export default function AdminOrdersPage() {
         </div>
 
         {filtered.length === 0 && (
-          <div className="p-12 text-center text-warm-gray text-sm">No orders found matching your filters.</div>
+          <div className="p-12 text-center text-muted-foreground text-sm">No orders found matching your filters.</div>
         )}
       </div>
     </div>

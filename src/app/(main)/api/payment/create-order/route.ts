@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { cleanDraft, draftProblems, draftToRow } from "@/lib/invite/draft";
+import { getLaunch } from "@/lib/launch";
+import { priceNow } from "@/lib/price";
+import { cleanVisit } from "@/lib/visits";
 import { cleanMedia, mediaToRow } from "@/lib/invite/media";
 import { getRazorpay } from "@/lib/razorpay";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
@@ -22,7 +25,7 @@ export async function POST(req: NextRequest) {
       return fail("Payments are not available right now. Please message us on WhatsApp.", 503);
     }
 
-    const { templateSlug, customerEmail, customerName, customerPhone, draft: rawDraft, media: rawMedia } = await req.json();
+    const { templateSlug, customerEmail, customerName, customerPhone, draft: rawDraft, media: rawMedia, expected, visit } = await req.json();
     const template = getTemplateBySlug(templateSlug);
     if (!template?.isActive || !customerEmail || !customerName) return fail("Missing required fields", 400);
 
@@ -30,13 +33,19 @@ export async function POST(req: NextRequest) {
     const problems = draftProblems(draft);
     if (problems.length) return fail(`Please complete your invitation first: ${problems.join(", ")}.`, 400);
 
+    // The price always comes from the server. The browser only says what the customer was shown,
+    // so nobody is charged more than they agreed to when the launch price has just run out.
+    const price = priceNow(template.price, await getLaunch());
+    if (Number(expected) !== price) {
+      return NextResponse.json({ success: false, price, error: `The price has changed to ₹${price.toLocaleString("en-IN")}. Press pay again if that is fine.` }, { status: 409 });
+    }
+
     const orderId = `PI-${Date.now()}-${crypto.randomBytes(5).toString("hex")}`;
-    // The price always comes from the server. A price sent by the browser is ignored.
     const razorpayOrder = await getRazorpay().orders.create({
-      amount: template.price * 100,
+      amount: price * 100,
       currency: "INR",
       receipt: orderId,
-      notes: { templateSlug: template.slug },
+      notes: { templateSlug: template.slug, ...(cleanVisit(visit) ?? {}) },
     });
 
     const admin = createAdminClient();
@@ -48,7 +57,7 @@ export async function POST(req: NextRequest) {
       customer_name: String(customerName).slice(0, 100),
       customer_email: String(customerEmail).slice(0, 200),
       customer_phone: String(customerPhone ?? "").slice(0, 20) || null,
-      amount: template.price,
+      amount: price,
       payment_status: "pending",
       order_status: "pending_payment",
     });
