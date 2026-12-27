@@ -33,7 +33,7 @@ export default function TemplateThumb({ slug, name, large = false }: { slug: str
       src={`/templates/${slug}/preview.jpg`}
       alt={`${name} preview`}
       fill
-      sizes={large ? "(max-width: 1024px) 100vw, 448px" : "200px"}
+      sizes={large ? "(max-width: 1024px) 100vw, 448px" : "(max-width: 700px) 50vw, 380px"}
       className="object-cover object-top"
       priority={large}
     />

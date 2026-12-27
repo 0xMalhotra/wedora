@@ -139,7 +139,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
             </span>
           </div>
           <motion.p
-            className="mt-4 font-sans text-[14px] uppercase tracking-[0.48em] text-gold/85 md:text-sm "
+            className="mt-4 font-sans text-[14px] uppercase tracking-[0.48em] text-[#E8D48B] md:text-sm "
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
@@ -150,7 +150,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
 
         {/* "Together with their families" */}
         <motion.p
-          className="relative -top-10 mb-2 font-sans text-[14px] uppercase tracking-[0.42em] text-gold/45 md:top-0 md:mb-10 md:text-sm "
+          className="relative -top-10 mb-2 font-sans text-[14px] uppercase tracking-[0.42em] text-[#E8D48B] md:top-0 md:mb-10 md:text-sm "
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8 }}
@@ -206,11 +206,11 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 2.2 }}
         >
-          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.38em] text-gold/85 md:text-sm ">
+          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.38em] text-[#E8D48B] md:text-sm ">
             Request the honour of your presence at
           </p>
           <h2
-            className="hero-soft-gold-glow text-xl uppercase tracking-[0.28em] text-gold/75 md:text-2xl "
+            className="hero-soft-gold-glow text-xl uppercase tracking-[0.28em] text-gold md:text-2xl "
             style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}
           >
             Wedding Ceremony
@@ -230,7 +230,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
           <div className="absolute bottom-3 left-3 h-7 w-7 border-b border-l border-gold/24" />
           <div className="absolute bottom-3 right-3 h-7 w-7 border-b border-r border-gold/24" />
 
-          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.48em] text-gold/55 md:text-sm ">
+          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.48em] text-[#E8D48B] md:text-sm ">
             Save The Date
           </p>
           <p

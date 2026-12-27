@@ -1,7 +1,7 @@
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 
 /** The first few buyers pay this for any design. It ends by itself when the places are gone. */
-export const LAUNCH = { price: 1499, places: 5, since: "2026-12-28T00:00:00+05:30" };
+export const LAUNCH = { price: 1499, places: 5, since: "2026-12-28T02:00:00+05:30" };
 
 export interface Launch {
   price: number;
