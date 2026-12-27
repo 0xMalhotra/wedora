@@ -7,6 +7,27 @@ import type { TemplateRegistryEntry } from "./types";
 
 export const templateRegistry: TemplateRegistryEntry[] = [
   {
+    id: "saat-phere",
+    name: "Saat Phere",
+    slug: "saat-phere",
+    price: 3999,
+    isNew: true,
+    themeGradient: "linear-gradient(120deg, #8E2A1E, #FF8A1F)",
+    description:
+      "A Hindu wedding invitation told through its rituals. Guests ring the temple bell to open the doors on Lord Ganesha, walk the seven pheras around the fire with you, and float a diya on the river at dusk.",
+    shortDescription: "Ring the temple bell, walk the seven pheras",
+    features: ["Temple doors that open with a bell", "Seven pheras with Sanskrit vows", "Ganesh shloka and your parents' names", "A picture for each function", "Diyas guests can float", "Couple photos and gallery", "Live countdown and WhatsApp RSVP", "Your own song"],
+    categories: ["Hindu", "Classic"],
+    supportedEvents: ["Engagement", "Haldi", "Mehendi", "Sangeet", "Wedding", "Reception"],
+    hasMusic: true,
+    hasGallery: true,
+    hasRSVP: true,
+    hasCountdown: true,
+    deliveryDays: 0,
+    isActive: true,
+    component: () => import("./saat-phere"),
+  },
+  {
     id: "shaadi-highway",
     name: "Horn OK Please",
     slug: "shaadi-highway",

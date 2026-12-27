@@ -1,5 +1,6 @@
 .hw { background: #1d1033; color: #1d1033; font: 600 4.6cqw/1.45 'Baloo 2', sans-serif; text-align: center; }
-.hw .inv-stage { background: #ffc21a; font-size: 4.8cqw; line-height: 1.4; }
+.hw .inv-stage { background: #ffc21a; }
+.hw .inv-stage > * { font-size: 4.8cqw; line-height: 1.4; }
 .hw h1, .hw h2, .hw p { overflow-wrap: anywhere; text-wrap: balance; }
 /* Sign-painter lettering: a hard drop shade in two enamel colours */
 .hw-paint, .hw-gate h1 span { font-family: 'Rozha One', serif; font-weight: 400; line-height: 1.02; color: #fff3d0; text-shadow: .5cqw .5cqw 0 #c4162f, 1cqw 1cqw 0 #1d1033, 0 0 .3cqw #1d1033; }

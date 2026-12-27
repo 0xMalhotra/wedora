@@ -11,6 +11,7 @@ import GlobalAnimationsWrapper from "@/components/shared/animations/GlobalAnimat
 
 // Lazy-load templates
 const templateComponents: Record<string, React.LazyExoticComponent<React.ComponentType<TemplateProps>>> = {
+  "saat-phere": lazy(() => import("@/templates/saat-phere")),
   "shaadi-highway": lazy(() => import("@/templates/shaadi-highway")),
   "royal-udaivilas": lazy(() => import("@/templates/royal-udaivilas")),
   "floral-luxury": lazy(() => import("@/templates/floral-luxury")),
