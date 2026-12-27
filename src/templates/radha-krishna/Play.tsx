@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState } from "react";
-import { NOTES, chime, createFlute, hush } from "./flute";
+import { NOTES, chime, createFlute, hush, loadFlute, stopFlute } from "./flute";
 
 export const src = (name: string) => `/templates/radha-krishna/${name}.webp`;
 /** A cut-out from the artwork. Decorative, so screen readers skip it. */
@@ -84,7 +84,12 @@ export function FlutePlay() {
   const [note, setNote] = useState(-1);
   const [count, setCount] = useState(0);
   const now = useRef(-1);
-  useEffect(() => () => flute.current?.close(), []);
+  useEffect(() => {
+    const el = body.current;
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); loadFlute().catch(() => {}); } }, { rootMargin: "1200px" });
+    if (el) near.observe(el);
+    return () => { near.disconnect(); flute.current?.close(); flute.current = null; stopFlute(); };
+  }, []);
 
   const sound = (i: number) => {
     flute.current ??= createFlute();
@@ -96,7 +101,7 @@ export function FlutePlay() {
     setNote(i);
     setCount((n) => n + 1);
   };
-  const rest = () => { flute.current?.rest(); hush(false); now.current = -1; setNote(-1); };
+  const rest = () => { if (now.current < 0) return; flute.current?.rest(); hush(false); now.current = -1; setNote(-1); };
   const find = (x: number) => { const r = body.current!.getBoundingClientRect(); return Math.max(0, Math.min(6, Math.floor(((x - r.left) / r.width) * 7))); };
   const near = Math.min(1, count / 7);
   return (

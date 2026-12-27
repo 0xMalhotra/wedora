@@ -1,114 +1,108 @@
-/** A short bansuri phrase, composed for this design and played by the browser. */
-export function playFlute() {
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return;
-  const ctx = new Ctx();
-  const out = ctx.createGain();
-  out.gain.value = 0.22;
-  const echo = ctx.createDelay(1);
-  const back = ctx.createGain();
-  echo.delayTime.value = 0.34;
-  back.gain.value = 0.33;
-  out.connect(ctx.destination);
-  out.connect(echo).connect(back).connect(echo);
-  back.connect(ctx.destination);
-
-  const sa = 329.63;
-  // [semitones above sa, start, length]
-  const tune = [[4, 0, 0.7], [7, 0.7, 0.45], [9, 1.15, 0.9], [7, 2.05, 0.35], [9, 2.4, 0.35], [12, 2.75, 1.35], [14, 4.1, 0.4], [12, 4.5, 0.4], [9, 4.9, 0.5], [7, 5.4, 0.45], [4, 5.85, 0.5], [2, 6.35, 0.4], [0, 6.75, 1.7]];
-  const t0 = ctx.currentTime + 0.05;
-  const end = t0 + 8.45;
-  const tone = ctx.createGain();
-  tone.connect(out);
-  tone.gain.setValueAtTime(0, t0);
-  const wobble = ctx.createOscillator();
-  const depth = ctx.createGain();
-  wobble.frequency.value = 5.2;
-  depth.gain.value = 3.2;
-  wobble.connect(depth);
-  for (const [harmonic, level] of [[1, 0.8], [2, 0.16], [3, 0.07]]) {
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    g.gain.value = level;
-    depth.connect(o.detune);
-    o.frequency.setValueAtTime(sa * 2 ** (tune[0][0] / 12) * harmonic, t0);
-    for (const [note, at] of tune) o.frequency.setTargetAtTime(sa * 2 ** (note / 12) * harmonic, t0 + at, 0.028);
-    o.connect(g).connect(tone);
-    o.start(t0);
-    o.stop(end);
-  }
-  // breath
-  const noise = ctx.createBufferSource();
-  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  noise.buffer = buffer;
-  noise.loop = true;
-  const air = ctx.createBiquadFilter();
-  air.type = "bandpass";
-  air.frequency.value = 2100;
-  const breath = ctx.createGain();
-  breath.gain.value = 0.05;
-  noise.connect(air).connect(breath).connect(tone);
-  noise.start(t0);
-  noise.stop(end);
-  for (const [, at, long] of tune) {
-    tone.gain.setTargetAtTime(0.95, t0 + at, 0.05);
-    tone.gain.setTargetAtTime(0.55, t0 + at + long * 0.72, 0.09);
-  }
-  tone.gain.setTargetAtTime(0, end - 0.6, 0.16);
-  wobble.start(t0);
-  wobble.stop(end);
-  hush(true);
-  setTimeout(() => hush(false), 9000);
-  setTimeout(() => ctx.close(), 11000);
-}
-
+/* The flute is made from real recordings (VSCO 2 Community Edition, CC0), arranged by scripts/madhuban/flute.py */
+const FOLDER = "/templates/radha-krishna/";
 type Win = { webkitAudioContext?: typeof AudioContext };
 const newContext = () => { const Ctx = window.AudioContext ?? (window as unknown as Win).webkitAudioContext; return Ctx ? new Ctx() : null; };
 
-/** Raga Bhupali, so whatever a guest plays sounds sweet. Semitones above sa. */
-export const NOTES: [name: string, semitones: number][] = [["सा", 0], ["रे", 2], ["ग", 4], ["प", 7], ["ध", 9], ["सां", 12], ["रें", 14]];
+let song: HTMLAudioElement | null = null;
+/** The slow alaap that plays under the arch. */
+export function playFlute() {
+  song ??= new Audio(`${FOLDER}alaap.mp3`);
+  song.onended = () => hush(false);
+  song.currentTime = 0;
+  song.volume = 0.9;
+  hush(true);
+  song.play().catch(() => hush(false));
+}
+export function stopFlute() {
+  if (!song || song.paused) return;
+  song.pause();
+  hush(false);
+}
 
-/** A flute that sounds while a finger is on it, and glides between notes. */
+/** Raga Bhupali, so whatever a guest plays sounds sweet: name, then semitones above sa. */
+export const NOTES: [name: string, semitones: number][] = [["सा", 0], ["रे", 2], ["ग", 4], ["प", 7], ["ध", 9], ["सां", 12], ["रें", 14]];
+/** Recorded notes and their semitone. The others are played by the nearest one, at most two semitones away.
+    A held note repeats a stretch of exactly `loop` seconds, printed by flute.py; any other length clicks. */
+const SAMPLES: [file: string, semitones: number, loop: number][] = [["note-e", 2, 4.007007], ["note-a", 7, 4.008526], ["note-d", 12, 4.008186], ["note-ee", 14, 4.008413]];
+const NEAREST = [0, 0, 0, 1, 1, 2, 3];
+
+let files: Promise<ArrayBuffer[]> | null = null;
+/** Fetch the notes before they are needed, so the first touch sounds at once. */
+export const loadFlute = () => (files ??= Promise.all(SAMPLES.map(([f]) => fetch(`${FOLDER}${f}.mp3`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }))).catch((e) => { files = null; throw e; }));
+
+/** The echo of a stone courtyard. */
+function courtyard(ctx: AudioContext) {
+  const long = 2.6, n = Math.floor(ctx.sampleRate * long);
+  const buffer = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buffer.getChannelData(c);
+    let soft = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / ctx.sampleRate;
+      soft += ((Math.random() * 2 - 1) - soft) * (0.1 + 0.25 * Math.exp(-t * 5)); // stone swallows the high notes first
+      d[i] = soft * Math.exp((-t * 6.9) / long) * Math.min(1, t / 0.03);
+    }
+  }
+  const room = ctx.createConvolver();
+  room.buffer = buffer;
+  return room;
+}
+
+/** A flute that sounds while a finger is on it, and glides from note to note. */
 export function createFlute() {
   const ctx = newContext();
   if (!ctx) return null;
   const out = ctx.createGain();
-  out.gain.value = 0;
-  const echo = ctx.createDelay(1);
-  const back = ctx.createGain();
-  echo.delayTime.value = 0.3;
-  back.gain.value = 0.32;
+  const wet = ctx.createGain();
+  out.gain.value = 0.62;
+  wet.gain.value = 0.42;
   out.connect(ctx.destination);
-  out.connect(echo).connect(back).connect(echo);
-  back.connect(ctx.destination);
-  const wobble = ctx.createOscillator();
-  const depth = ctx.createGain();
-  wobble.frequency.value = 5.2;
-  depth.gain.value = 5;
-  wobble.connect(depth);
-  wobble.start();
-  const voices = [[1, 0.8], [2, 0.16], [3, 0.07]].map(([harmonic, level]) => {
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    g.gain.value = level;
-    depth.connect(o.detune);
-    o.connect(g).connect(out);
-    o.start();
-    return { o, harmonic };
-  });
-  let sounding = false;
+  out.connect(courtyard(ctx)).connect(wet).connect(ctx.destination);
+
+  let notes: AudioBuffer[] | null = null;
+  let now: { source: AudioBufferSourceNode; gain: GainNode; sample: number; semitones: number } | null = null;
+  let wanted = -1;
+  const rate = (semitones: number, sample: number) => 2 ** ((semitones - SAMPLES[sample][1]) / 12);
+
+  const start = (i: number) => {
+    if (!notes) return;
+    const t = ctx.currentTime, semitones = NOTES[i][1], sample = NEAREST[i], before = now;
+    if (before && before.sample === sample) {
+      before.source.playbackRate.setTargetAtTime(rate(semitones, sample), t, 0.035);
+      before.semitones = semitones;
+      return;
+    }
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = notes[sample];
+    source.loop = true;
+    source.loopStart = 1.75;
+    source.loopEnd = 1.75 + SAMPLES[sample][2];
+    // a slide begins a little way towards the old note; a fresh note keeps its breathy start
+    const from = before ? semitones + Math.max(-3, Math.min(3, before.semitones - semitones)) : semitones;
+    source.playbackRate.setValueAtTime(rate(from, sample), t);
+    source.playbackRate.setTargetAtTime(rate(semitones, sample), t, 0.035);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(1, t + (before ? 0.09 : 0.03));
+    source.connect(gain).connect(out);
+    source.start(t, before ? 0.7 : 0);
+    if (before) release(before, 0.035);
+    now = { source, gain, sample, semitones };
+  };
+  const release = (voice: NonNullable<typeof now>, soft: number) => {
+    const t = ctx.currentTime;
+    voice.gain.gain.cancelScheduledValues(t);
+    voice.gain.gain.setTargetAtTime(0, t, soft);
+    voice.source.stop(t + soft * 8);
+  };
+  loadFlute()
+    .then((raw) => Promise.all(raw.map((b) => ctx.decodeAudioData(b.slice(0)))))
+    .then((all) => { notes = all; if (wanted >= 0) start(wanted); })
+    .catch(() => { /* no sound without the recordings; the scene still plays along */ });
+
   return {
-    play(i: number) {
-      void ctx.resume();
-      const pitch = 329.63 * 2 ** (NOTES[i][1] / 12);
-      for (const { o, harmonic } of voices) o.frequency.setTargetAtTime(pitch * harmonic, ctx.currentTime, sounding ? 0.03 : 0.001);
-      out.gain.cancelScheduledValues(ctx.currentTime);
-      out.gain.setTargetAtTime(0.2, ctx.currentTime, 0.04);
-      sounding = true;
-    },
-    rest() { out.gain.setTargetAtTime(0, ctx.currentTime, 0.12); sounding = false; },
+    play(i: number) { stopFlute(); void ctx.resume(); wanted = i; start(i); },
+    rest() { wanted = -1; if (now) release(now, 0.14); now = null; },
     close() { void ctx.close(); },
   };
 }
