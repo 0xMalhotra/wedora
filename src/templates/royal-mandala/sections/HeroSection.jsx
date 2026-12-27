@@ -19,7 +19,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
     <section
       id="hero"
       ref={containerRef}
-      className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 pb-16 pt-4 md:px-8 md:pb-20 md:pt-36"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 pb-16 pt-24 md:px-8 md:pb-20 md:pt-36"
     >
       {/* 1. Cinematic Background Layers */}
       <motion.div

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import TemplateThumb from "@/components/shared/TemplateThumb";
+import { getTemplateBySlug } from "@/templates/registry";
 import { ORDER_STATUS_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
@@ -90,7 +91,7 @@ export default function DashboardPage() {
                     {done && <Link href={`/order/${order.id}/complete`} className="st-btn">Open and share</Link>}
                     {done && <Link href={`/order/${order.id}/details`} className="st-btn line">Edit</Link>}
                     {order.order_status === "awaiting_details" && <Link href={`/order/${order.id}/details`} className="st-btn">Add your details</Link>}
-                    {unpaid && <Link href={`/preview/${order.template_slug}`} className="st-btn line">Continue</Link>}
+                    {unpaid && getTemplateBySlug(order.template_slug)?.isActive && <Link href={`/preview/${order.template_slug}`} className="st-btn line">Continue</Link>}
                   </div>
                 </div>
               </li>

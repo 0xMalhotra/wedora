@@ -8,6 +8,7 @@ import { PREVIEW_DAYS } from "@/lib/invite/preview";
 import { withSample } from "@/lib/invite/sample";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTemplateBySlug } from "@/templates/registry";
+import { posterOf } from "@/lib/playable";
 import InviteExtras from "@/templates/shared/InviteExtras";
 import "./preview.css";
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { draft, template } = preview;
   const title = `${draft.brideName} & ${draft.groomName}: invitation preview`;
   const description = `How your invitation could look in the ${template.name} design.`;
-  return { title: { absolute: title }, description, openGraph: { title, description, images: [`/templates/${template.slug}/preview.jpg`] }, robots: { index: false, follow: false } };
+  return { title: { absolute: title }, description, openGraph: { title, description, images: posterOf(template.slug) }, robots: { index: false, follow: false } };
 }
 
 /** What a couple sends to each other before buying. */

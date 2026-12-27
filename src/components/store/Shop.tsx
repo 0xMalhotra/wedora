@@ -3,17 +3,20 @@
 import { useEffect, useState } from "react";
 import DesignCard, { type CardDesign } from "./DesignCard";
 
-const KINDS = ["All", "Hindu", "Royal", "Floral", "Nature", "Classic", "Modern"];
+const KINDS = ["Hindu", "Royal", "Floral", "Nature", "Classic", "Modern"];
 
 export default function Shop({ designs }: { designs: CardDesign[] }) {
+  // Only kinds that hold a real choice
+  const kinds = ["All", ...KINDS.filter((k) => designs.filter((d) => d.categories.includes(k)).length > 1)];
   const [kind, setKind] = useState("All");
   const [sort, setSort] = useState("featured");
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("collection")?.toLowerCase();
-    const match = KINDS.find((k) => k.toLowerCase() === wanted);
+    const match = kinds.find((k) => k.toLowerCase() === wanted);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (match) setKind(match);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pick = (k: string) => {
@@ -30,7 +33,7 @@ export default function Shop({ designs }: { designs: CardDesign[] }) {
         <p className="st-lead">Open any design and type your names. You pay only when you like what you see.</p>
         <div className="st-bar">
           <div className="st-chips" role="group" aria-label="Type of design">
-            {KINDS.map((k) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => pick(k)}>{k}</button>)}
+            {kinds.map((k) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => pick(k)}>{k}</button>)}
           </div>
           <label className="st-sort">Sort
             <select value={sort} onChange={(e) => setSort(e.target.value)}>

@@ -16,7 +16,7 @@ export default function CreateInvitePage({ params }: { params: Promise<{ slug: s
   const launch = useLaunch();
   const template = getTemplateBySlug(slug);
   useEffect(() => track("editor", slug), [slug]);
-  if (!template) notFound();
+  if (!template?.isActive) notFound();
 
   return (
     <InviteStudio

@@ -4,14 +4,13 @@ import DesignCard, { forCard } from "@/components/store/DesignCard";
 import { Price } from "@/components/store/Launch";
 import NameTry from "@/components/store/NameTry";
 import { Arrives, Facts, PriceBox, Questions, Steps } from "@/components/store/sections";
-import { PLAYABLE } from "@/lib/playable";
+import { PLAYABLE, place } from "@/lib/playable";
 import { getActiveTemplates } from "@/templates/registry";
-
-const MORE = ["midnight-palace", "blush-garden", "crimson-silk", "golden-glamour", "ocean-breeze", "emerald-forest", "neon-nights", "vintage-bloom"];
 
 export default function HomePage() {
   const all = getActiveTemplates();
   const find = (slug: string) => all.find((t) => t.slug === slug)!;
+  const more = all.filter((t) => !PLAYABLE.some((p) => p.slug === t.slug)).sort((a, b) => place(a.slug) - place(b.slug));
   return (
     <>
       <NameTry
@@ -47,8 +46,8 @@ export default function HomePage() {
       <section className="st-sec" style={{ paddingTop: 0 }}>
         <div className="st-wrap">
           <h2>More designs</h2>
-          <div className="st-grid">{MORE.map((slug) => <DesignCard key={slug} design={forCard(find(slug))} />)}</div>
-          <Link href="/templates" className="st-btn line mt-9">See all {all.length} designs</Link>
+          <div className="st-grid">{more.slice(0, 8).map((t) => <DesignCard key={t.slug} design={forCard(t)} />)}</div>
+          {more.length > 8 && <Link href="/templates" className="st-btn line mt-9">See all {all.length} designs</Link>}
         </div>
       </section>
 

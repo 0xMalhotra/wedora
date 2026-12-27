@@ -6,6 +6,7 @@ import DesignCard, { forCard } from "@/components/store/DesignCard";
 import { Price } from "@/components/store/Launch";
 import LivePhone from "@/components/store/LivePhone";
 import { Questions } from "@/components/store/sections";
+import { place, posterOf } from "@/lib/playable";
 import { getActiveTemplates, getAllTemplateSlugs, getTemplateBySlug } from "@/templates/registry";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,13 +16,13 @@ export const generateStaticParams = () => getAllTemplateSlugs().map((slug) => ({
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const design = getTemplateBySlug((await params).slug);
   if (!design) return {};
-  return { title: `${design.name} wedding invitation`, description: design.description, openGraph: { title: `${design.name} wedding invitation`, description: design.description, images: [`/templates/${design.slug}/preview.jpg`] } };
+  return { title: `${design.name} wedding invitation`, description: design.description, openGraph: { title: `${design.name} wedding invitation`, description: design.description, images: posterOf(design.slug) } };
 }
 
 export default async function DesignPage({ params }: Props) {
   const design = getTemplateBySlug((await params).slug);
   if (!design?.isActive) notFound();
-  const others = getActiveTemplates().filter((t) => t.slug !== design.slug);
+  const others = getActiveTemplates().sort((a, b) => place(a.slug) - place(b.slug)).filter((t) => t.slug !== design.slug);
   const alike = [...others.filter((t) => t.categories.some((c) => design.categories.includes(c))), ...others].filter((t, i, all) => all.indexOf(t) === i).slice(0, 4);
 
   return (
