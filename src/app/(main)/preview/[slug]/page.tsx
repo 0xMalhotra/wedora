@@ -11,7 +11,7 @@ export default function CreateInvitePage({ params }: { params: Promise<{ slug: s
   const { slug } = use(params);
   const router = useRouter();
   const template = getTemplateBySlug(slug);
-  if (!template) notFound();
+  if (!template?.isActive) notFound();
 
   return (
     <InviteStudio

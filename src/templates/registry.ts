@@ -5,6 +5,9 @@
 
 import type { TemplateRegistryEntry } from "./types";
 
+// isActive: false takes a design off the shop. It can no longer be bought, but
+// invitations already ordered with it keep working, so don't delete its files.
+
 export const templateRegistry: TemplateRegistryEntry[] = [
   {
     id: "radha-krishna",
@@ -180,7 +183,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasRSVP: true,
     hasCountdown: true,
     deliveryDays: 0,
-    isActive: true,
+    isActive: false,
     component: () => import("./floral-luxury"),
   },
   {
@@ -209,7 +212,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasRSVP: true,
     hasCountdown: true,
     deliveryDays: 0,
-    isActive: true,
+    isActive: false,
     component: () => import("./modern-minimal"),
   },
   {
@@ -254,7 +257,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasRSVP: true,
     hasCountdown: true,
     deliveryDays: 0,
-    isActive: true,
+    isActive: false,
     component: () => import("./blush-garden"),
   },
   {
@@ -273,7 +276,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasRSVP: true,
     hasCountdown: true,
     deliveryDays: 0,
-    isActive: true,
+    isActive: false,
     component: () => import("./midnight-palace"),
   },
   {
@@ -292,7 +295,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hasRSVP: true,
     hasCountdown: true,
     deliveryDays: 0,
-    isActive: true,
+    isActive: false,
     component: () => import("./ethereal-ivory"),
   },
   {
@@ -306,7 +309,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names on the artwork", "Terracotta arch cards", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Modern"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./desert-terracotta"),
   },
   {
@@ -320,7 +323,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names in a gold frame", "Drifting fireflies", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Floral"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./emerald-forest"),
   },
   {
@@ -334,7 +337,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names on the artwork", "Stamped postcard cards", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Modern"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./ocean-breeze"),
   },
   {
@@ -348,7 +351,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names between deco columns", "Sunburst plates", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Premium", "Classic"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./golden-glamour"),
   },
   {
@@ -362,7 +365,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names in an antique frame", "Printed programme", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Floral", "Classic"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./vintage-bloom"),
   },
   {
@@ -376,7 +379,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Neon names", "Lit-up function signs", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Modern"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./neon-nights"),
   },
   {
@@ -390,7 +393,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Script names in the clouds", "Falling lilac petals", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Floral"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./lavender-haze"),
   },
   {
@@ -404,7 +407,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names on the artwork", "Luggage tag cards", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Classic"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./rustic-charm"),
   },
   {
@@ -418,7 +421,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names on a gold medallion", "Temple-border cards", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Royal", "Classic"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./crimson-silk"),
   },
   {
@@ -432,7 +435,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     features: ["Names on a frosted card", "Falling snow", "Couple photos and gallery", "Live countdown", "WhatsApp RSVP", "One-tap directions", "Your own song"],
     categories: ["Nature", "Winter"],
     supportedEvents: ["Engagement", "Haldi", "Mehendi", "Wedding", "Reception"],
-    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: true,
+    hasMusic: true, hasGallery: true, hasRSVP: true, hasCountdown: true, deliveryDays: 0, isActive: false,
     component: () => import("./winter-wonderland"),
   },
 ];

@@ -27,8 +27,8 @@ const navigation = {
           name: "Designs",
           items: [
             { name: "Royal Udaivilas", href: "/templates/royal-udaivilas" },
-            { name: "Floral Luxury", href: "/templates/floral-luxury" },
-            { name: "Modern Minimal", href: "/templates/modern-minimal" },
+            { name: "Radha Krishna", href: "/templates/radha-krishna" },
+            { name: "Royal Mandala", href: "/templates/royal-mandala" },
           ],
         },
         {

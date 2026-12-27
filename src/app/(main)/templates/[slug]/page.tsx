@@ -25,7 +25,7 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
   const { slug } = use(params);
   const template = getTemplateBySlug(slug);
 
-  if (!template) {
+  if (!template?.isActive) {
     notFound();
   }
 

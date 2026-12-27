@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { useState, useMemo, useEffect } from "react";
 import { ProductCard } from "@/components/ui/product-card-1";
 
-const CATEGORIES = ["All", "Hindu", "Premium", "Royal", "Floral", "Modern", "Nature", "Classic", "Winter"];
+const CATEGORIES = ["All", "Hindu", "Premium", "Royal", "Modern"];
 
 export default function TemplatesPage() {
   const allTemplates = getActiveTemplates();
