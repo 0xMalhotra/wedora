@@ -7,10 +7,13 @@ import { Heart } from "lucide-react";
 interface EnvelopeWrapperProps {
   children: React.ReactNode;
   slug: string;
+  /** The editor skips the envelope, so changes are visible while typing. */
+  startOpen?: boolean;
 }
 
-export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function EnvelopeWrapper({ children, slug, startOpen = false }: EnvelopeWrapperProps) {
+  const [tapped, setTapped] = useState(false);
+  const isOpen = tapped || startOpen;
 
   const getTheme = (slug: string) => {
     const themes: Record<string, { bg: string, flap: string, bottomFlap: string, wax: string, waxBorder: string, waxText: string, textureOpacity: number }> = {
@@ -123,7 +126,7 @@ export default function EnvelopeWrapper({ children, slug }: EnvelopeWrapperProps
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               exit={{ scale: 1.5, opacity: 0, filter: "blur(10px)", transition: { duration: 0.5 } }}
-              onClick={() => setIsOpen(true)}
+              onClick={() => setTapped(true)}
               style={{
                 boxShadow: "inset 0 0 15px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.4)",
                 background: theme.wax,

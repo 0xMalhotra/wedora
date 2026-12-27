@@ -2,7 +2,8 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { isAdminEmail } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { sendOrderCompletedEmail } from "@/lib/email";
+import { deliverInvite } from "@/lib/invite/deliver";
+import { sendInviteReadyEmail } from "@/lib/email";
 
 // POST /api/admin/update-order
 export async function POST(req: NextRequest) {
@@ -45,15 +46,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Failed to update order" }, { status: 500 });
     }
 
-    // 4. Send email if status just changed to 'completed'
-    if (status === 'completed' && orderData.order_status !== 'completed') {
-      if (orderData.customer_email) {
-        after(() => sendOrderCompletedEmail(
-          orderData.customer_email,
-          orderData.customer_name || "Customer",
-          orderId,
-          orderData.template_name
-        ));
+    // 4. "Completed" means delivered, so give the invitation its link and send it
+    if (status === "completed" && orderData.order_status !== "completed" && orderData.payment_status === "paid") {
+      const { link } = await deliverInvite(orderId);
+      if (link && orderData.customer_email) {
+        after(() => sendInviteReadyEmail(orderData.customer_email, orderData.customer_name || "there", orderData.template_name, orderId, link));
       }
     }
 

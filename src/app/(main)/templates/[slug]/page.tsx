@@ -85,18 +85,19 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Link
-                    href={`/preview/${template.slug}`}
+                    href={`/render/${template.slug}`}
+                    target="_blank"
                     className="btn-gold-outline px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2"
                   >
                     <Eye className="w-4 h-4" />
-                    View Live Demo
+                    See Live Demo
                   </Link>
                   <Link
-                    href={`/checkout/${template.slug}`}
+                    href={`/preview/${template.slug}`}
                     className="btn-gold px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    Order This Design
+                    Create Yours
                   </Link>
                 </div>
               </div>
@@ -185,23 +186,24 @@ export default function TemplateDetailPage({ params }: { params: Promise<{ slug:
         <div className="max-w-2xl mx-auto px-4">
           <AnimatedSection>
             <h2 className="font-heading text-3xl md:text-4xl font-semibold text-warm-white mb-4">
-              Ready to Order?
+              Ready to make yours?
             </h2>
             <p className="text-warm-white/60 mb-8">
-              Preview your invitation with your names first, then order when you&apos;re ready.
+              See it with your own names first. Pay only when you&apos;re happy with it.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href={`/preview/${template.slug}`}
+                href={`/render/${template.slug}`}
+                target="_blank"
                 className="btn-gold-outline px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase"
               >
                 Try Live Demo
               </Link>
               <Link
-                href={`/checkout/${template.slug}`}
+                href={`/preview/${template.slug}`}
                 className="btn-gold px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase"
               >
-                Order Now — {formatPrice(template.price)}
+                Create Yours, {formatPrice(template.price)}
               </Link>
             </div>
           </AnimatedSection>

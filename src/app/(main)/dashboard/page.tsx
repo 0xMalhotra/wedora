@@ -32,6 +32,20 @@ export default function DashboardPage() {
 
         if (error) throw error;
         setOrders(data || []);
+
+        // If a payment went through but this site never heard back, deliver it now
+        const recent = Date.now() - 7 * 86_400_000;
+        const unpaid = (data || []).filter((o) => o.payment_status === "pending" && Date.parse(o.created_at) > recent).slice(0, 5);
+        const checks = await Promise.all(
+          unpaid.map((o) =>
+            fetch("/api/payment/recover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: o.id }) })
+              .then((r) => r.json())
+              .then((r) => ({ id: o.id, ...r }))
+              .catch(() => ({ id: o.id, paid: false })),
+          ),
+        );
+        const found = new Map(checks.filter((c) => c.paid).map((c) => [c.id, c.link ? "completed" : "awaiting_details"]));
+        if (found.size) setOrders((all) => all.map((o) => (found.has(o.id) ? { ...o, payment_status: "paid", order_status: found.get(o.id) } : o)));
       } catch (err) {
         console.error("Error fetching orders:", err);
       } finally {
@@ -57,7 +71,7 @@ export default function DashboardPage() {
         <AnimatedSection>
           <div className="mb-10">
             <h1 className="font-heading text-3xl font-semibold text-foreground">My Orders</h1>
-            <p className="text-muted-foreground text-sm mt-2">Track your wedding invitation orders</p>
+            <p className="text-muted-foreground text-sm mt-2">Open, share and edit your invitations</p>
           </div>
         </AnimatedSection>
 
@@ -112,31 +126,12 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    {/* Status Timeline */}
-                    <div className="bg-muted rounded-xl p-4 mb-6">
-                      <p className="text-xs font-semibold text-foreground mb-3">Order Progress</p>
-                      <div className="flex items-center gap-2 overflow-x-auto">
-                        {["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].map((status, si) => {
-                          const isActive = si <= ["pending_payment", "awaiting_details", "information_received", "in_progress", "completed"].indexOf(order.order_status);
-                          return (
-                            <div key={status} className="flex items-center gap-2 flex-shrink-0">
-                              <div className={`w-3 h-3 rounded-full ${isActive ? "bg-gold" : "bg-gold/15"} transition-colors`} />
-                              <span className={`text-[10px] ${isActive ? "text-foreground font-medium" : "text-muted-foreground/50"}`}>
-                                {ORDER_STATUS_LABELS[status]}
-                              </span>
-                              {si < 4 && <div className={`w-4 h-0.5 ${isActive ? "bg-gold" : "bg-gold/15"}`} />}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
                     {/* Actions */}
                     <div className="flex flex-wrap gap-3">
                       {order.order_status === "awaiting_details" && (
                         <Link href={`/order/${order.id}/details`} className="btn-gold px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
                           <FileText className="w-3.5 h-3.5" />
-                          Submit Details
+                          Add Your Details
                         </Link>
                       )}
                       {order.order_status === "completed" && (
@@ -145,10 +140,16 @@ export default function DashboardPage() {
                           Open and Share Invitation
                         </Link>
                       )}
-                      <Link href={`/preview/${order.template_slug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                      {order.order_status === "completed" && (
+                        <Link href={`/order/${order.id}/details`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
+                          <FileText className="w-3.5 h-3.5" />
+                          Edit Invitation
+                        </Link>
+                      )}
+                      {order.payment_status === "pending" && <Link href={`/preview/${order.template_slug}`} className="btn-gold-outline px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2">
                         <Eye className="w-3.5 h-3.5" />
-                        View Design
-                      </Link>
+                        Continue
+                      </Link>}
                     </div>
                   </div>
                 </div>

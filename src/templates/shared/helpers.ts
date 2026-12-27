@@ -64,3 +64,14 @@ export function fitName(name: string, max: number, available = 84, glyph = 0.62)
   const shrinkLong = Math.max(0.5, Math.min(1, 24 / name.length));
   return `${Math.min(max * shrinkLong, available / (longest * glyph)).toFixed(2)}cqw`;
 }
+
+/**
+ * Size for the two big names on an opening screen. Each full name stays on one
+ * line until that would make it too small to read. After that it may wrap.
+ */
+export function fitCouple(a: string, b: string, max: number, available = 82, glyph = 0.62) {
+  const full = Math.max(a.length, b.length, 1);
+  const word = Math.max(1, ...`${a} ${b}`.split(/\s+/).map((w) => w.length));
+  const size = Math.min(max, Math.max(available / (full * glyph), 8), available / (word * glyph));
+  return `${size.toFixed(2)}cqw`;
+}

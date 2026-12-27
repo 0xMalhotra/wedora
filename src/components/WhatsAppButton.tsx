@@ -1,7 +1,14 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { CONTACT_WHATSAPP } from "@/lib/constants";
 import Link from "next/link";
 
 export default function WhatsAppButton() {
+  const path = usePathname();
+  // The editor and checkout keep their own buttons in this corner
+  if (/^\/(preview|checkout|order)\//.test(path)) return null;
+
   const message = encodeURIComponent("Hi Wedora! I'm interested in getting a premium digital invitation.");
   
   const whatsappUrl = `https://wa.me/${CONTACT_WHATSAPP}?text=${message}`;

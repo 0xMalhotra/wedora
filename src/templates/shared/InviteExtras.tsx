@@ -24,6 +24,10 @@ const COLOURS: Record<string, [string, string, string]> = {
   "rustic-charm": ["#FAEDDF", "#5C4033", "#8C6C4B"],
   "vintage-bloom": ["#FAF5ED", "#4A3B32", "#8A705B"],
   "winter-wonderland": ["#0B1726", "#F0F8FF", "#7DD3FC"],
+  "punya-framer": ["#06101F", "#F1DFA6", "#F1DFA6"],
+  "framer-premium": ["#F6E6C4", "#8F1F1B", "#8F1F1B"],
+  "royal-udaivilas": ["#0A0E1A", "#FFF8E7", "#C9A84C"],
+  "royal-mandala": ["#361C24", "#F5DEB3", "#D4AF37"],
 };
 
 /** RSVP and music for every design, so what the shop lists as included really is. */
@@ -32,6 +36,19 @@ export default function InviteExtras({ slug, invite }: { slug: string; invite: T
   const [bg, text, accent] = COLOURS[slug] ?? ["#FFFFFF", "#222222", "#8A6D1F"];
   return (
     <>
+      {invite.photos?.length > 0 && (
+        <section style={{ background: bg, color: text, padding: "72px 20px", position: "relative" }}>
+          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(28px, 8vw, 40px)", lineHeight: 1.2, textAlign: "center", marginBottom: 28 }}>
+            Our moments
+          </div>
+          <div style={{ maxWidth: 720, margin: "0 auto", columns: invite.photos.length === 1 ? 1 : 2, columnGap: 10 }}>
+            {invite.photos.map((src, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt={`${invite.brideName} and ${invite.groomName}, photo ${i + 1}`} loading="lazy" style={{ width: "100%", display: "block", marginBottom: 10, breakInside: "avoid" }} />
+            ))}
+          </div>
+        </section>
+      )}
       {showRsvp && (
         <section style={{ background: bg, color: text, padding: "72px 24px 96px", textAlign: "center", position: "relative" }}>
           <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(28px, 8vw, 40px)", lineHeight: 1.2 }}>

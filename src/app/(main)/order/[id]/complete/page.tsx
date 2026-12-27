@@ -21,7 +21,7 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
-          router.push("/login");
+          router.push(`/login?redirect=${encodeURIComponent(`/order/${id}/complete`)}`);
           return;
         }
 
@@ -42,7 +42,11 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
           ? (orderData as any).wedding_details[0]?.url_slug 
           : (orderData as any).wedding_details?.url_slug;
           
-        setSlug(fetchedSlug || id);
+        if (!fetchedSlug) {
+          router.replace(`/order/${id}/details`);
+          return;
+        }
+        setSlug(fetchedSlug);
         setLoading(false);
       } catch (err) {
         console.error(err);
@@ -61,7 +65,7 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
   }
 
   // Option B logic: URL is /i/[url_slug]
-  const inviteUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/i/${slug}`;
+  const inviteUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/${slug}`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(inviteUrl);
@@ -82,7 +86,7 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
           </h1>
           
           <p className="text-muted-foreground mb-10 text-lg">
-            We've magically woven your details into your beautiful new wedding invitation.
+            It is online now. Share the link with your guests.
           </p>
 
           {/* Link Card */}
@@ -107,18 +111,18 @@ export default function OrderCompletePage({ params }: { params: Promise<{ id: st
             </div>
             
             <p className="text-xs text-muted-foreground mt-4">
-              Share this link on WhatsApp, Instagram, or email. It looks perfect on every device.
+              Need to fix something? <Link href={`/order/${id}/details`} className="font-semibold underline underline-offset-4 text-foreground">Edit your invitation</Link>. The link stays the same.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link 
-              href={`/i/${slug}`} 
+              href={`/${slug}`} 
               target="_blank"
               className="w-full sm:w-auto btn-gold px-8 py-4 rounded-full text-sm font-semibold tracking-widest uppercase flex items-center justify-center gap-2 shadow-lg hover:-translate-y-1 transition-all"
             >
               <ExternalLink className="w-4 h-4" />
-              Preview Invitation
+              Open Invitation
             </Link>
             
             <a

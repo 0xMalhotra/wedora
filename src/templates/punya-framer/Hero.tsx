@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import "../shared/stage.css";
 import { art } from "../shared/art";
-import { fitName } from "../shared/helpers";
+import { fitCouple } from "../shared/helpers";
 import { Fonts, Lanterns, type Lantern } from "../shared/Scenery";
 
 const LANTERNS: Lantern[] = [
@@ -10,7 +10,7 @@ const LANTERNS: Lantern[] = [
 ];
 
 export default function LuminaHero({ brideName, groomName }: { brideName: string; groomName: string }) {
-  const size = fitName(`${groomName} ${brideName}`, 16);
+  const size = fitCouple(groomName, brideName, 16);
   return (
     <header className="lum-hero">
       <Fonts />

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import "../shared/stage.css";
 import { art } from "../shared/art";
-import { fitName } from "../shared/helpers";
+import { fitCouple } from "../shared/helpers";
 import { Fonts, Lanterns, type Lantern } from "../shared/Scenery";
 
 const LANTERNS: Lantern[] = [
@@ -15,7 +15,7 @@ export default function HeritageHero({ brideName, groomName }: { brideName: stri
       <img className="sky" src={art.sunset} alt="" />
       <Lanterns items={LANTERNS} />
       <img className="pair" src={art.coupleOnWall} alt="Radha and Krishna sitting together at sunset" />
-      <h1 className="her-names" style={{ fontSize: fitName(`${groomName} ${brideName}`, 13, 82, 0.55) }}>
+      <h1 className="her-names" style={{ fontSize: fitCouple(groomName, brideName, 13, 82, 0.55) }}>
         <em lang="hi">॥ श्री राधे ॥</em>
         <span>{groomName}</span>
         <small>weds</small>

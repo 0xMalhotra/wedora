@@ -10,11 +10,11 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** The card guests see on WhatsApp before they open the invitation. */
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function Image({ params }: { params: Promise<{ invite: string }> }) {
+  const { invite } = await params;
   const supabase = createAdminClient();
   const [{ data }, font] = await Promise.all([
-    supabase.from("wedding_details").select("bride_name, groom_name, wedding_date, venue_city").eq("url_slug", slug).maybeSingle(),
+    supabase.from("wedding_details").select("bride_name, groom_name, wedding_date, venue_city").eq("url_slug", invite).maybeSingle(),
     readFile(join(process.cwd(), "src/assets/CormorantGaramond-SemiBold.ttf")),
   ]);
 

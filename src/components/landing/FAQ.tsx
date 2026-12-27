@@ -18,22 +18,22 @@ const faqs = [
   {
     question: "How does the live preview work?",
     answer:
-      "When you click 'View Demo' on any design, you can enter your names, wedding date, and venue. The invitation updates instantly in real-time — no page reload needed. This helps you visualize exactly how your invitation will look before purchasing.",
+      "Choose a design and type your details. Names, functions, photos and your song all appear in the invitation as you add them, before you pay anything.",
   },
   {
     question: "What happens after I make a payment?",
     answer:
-      "After successful payment via Razorpay, you'll be redirected to a form where you can submit all your wedding details — couple names, photos, events, venue information, and media. Our team then personalizes your selected design with your details.",
+      "Your invitation goes online straight away and you get its link, with your own names in it. You can send it on WhatsApp from the same screen.",
   },
   {
     question: "How long does delivery take?",
     answer:
-      "Most designs are delivered within 2-3 business days. Once your invitation is ready, you'll receive a link that you can share with your guests via WhatsApp, email, or any social media platform.",
+      "It is instant. You create the invitation yourself, so it is ready the moment your payment goes through.",
   },
   {
-    question: "Can I request revisions?",
+    question: "Can I change something after paying?",
     answer:
-      "Absolutely! We offer revisions to ensure your invitation is perfect. You can request changes through your customer dashboard, and our team will update the design accordingly.",
+      "Yes. Open My Orders, press Edit Invitation and save. Guests see the change right away and the link stays the same.",
   },
   {
     question: "Is my data secure?",
@@ -43,7 +43,7 @@ const faqs = [
   {
     question: "Can I add more events to my invitation?",
     answer:
-      "Yes! You can add unlimited events — Engagement, Haldi, Mehendi, Sangeet, Wedding, Reception, or any custom event. Each event can have its own date, time, venue, and description.",
+      "Yes! You can add up to 10 functions, such as Engagement, Haldi, Mehendi, Sangeet, Wedding and Reception, or name your own. Each has its own date, time, venue and dress code.",
   },
   {
     question: "What payment methods do you accept?",

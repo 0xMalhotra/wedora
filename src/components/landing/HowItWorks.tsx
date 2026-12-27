@@ -27,7 +27,7 @@ const steps = [
     icon: Heart,
     step: "04",
     title: "Get Your Invitation",
-    description: "Submit your wedding details and receive your personalized digital invitation, ready to share.",
+    description: "Pay, and your invitation goes online at once with its own link, ready to share.",
   },
 ];
 

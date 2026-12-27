@@ -46,18 +46,20 @@ export default function TemplateRenderPage({ params }: { params: Promise<{ slug:
   }
 
   const [previewData, setPreviewData] = useState<TemplateProps>(demoInvite);
+  const [editing, setEditing] = useState(false);
 
   // Listen for messages from parent window to update preview data
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === "UPDATE_PREVIEW") {
-        setPreviewData((prev) => ({ ...prev, ...event.data.payload }));
+      if (event.origin === window.location.origin && event.data?.type === "UPDATE_PREVIEW") {
+        setPreviewData(event.data.payload);
+        setEditing(true);
       }
     };
     window.addEventListener("message", handleMessage);
 
     // Tell parent we're ready
-    window.parent.postMessage({ type: "RENDER_READY" }, "*");
+    window.parent.postMessage({ type: "RENDER_READY" }, window.location.origin);
 
     return () => window.removeEventListener("message", handleMessage);
   }, []);
@@ -73,7 +75,7 @@ export default function TemplateRenderPage({ params }: { params: Promise<{ slug:
         </div>
       }
     >
-      <EnvelopeWrapper slug={slug}>
+      <EnvelopeWrapper slug={slug} startOpen={editing}>
         <GlobalAnimationsWrapper slug={slug}>
           <TemplateComponent {...previewData} />
           <InviteExtras slug={slug} invite={previewData} />
