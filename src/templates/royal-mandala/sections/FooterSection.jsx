@@ -36,7 +36,7 @@ export default function FooterSection({ brideName, groomName, weddingDate, venue
               {initial(brideName)}
             </span>
             <motion.span
-              className="inline-block mx-3 text-gold/50 text-2xl"
+              className="inline-block mx-3 text-gold/85 text-2xl"
               animate={{ rotate: [0, 360] }}
               transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
             >
@@ -65,14 +65,14 @@ export default function FooterSection({ brideName, groomName, weddingDate, venue
             With Love & Gratitude
           </h3>
           <p
-            className="text-ivory/50 text-lg max-w-xl mx-auto mb-2"
+            className="text-ivory/80 text-lg max-w-xl mx-auto mb-2"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
             We are honored by your love and presence.
             Thank you for being a part of our beautiful journey.
           </p>
           <p
-            className="text-ivory/30 text-sm italic"
+            className="text-ivory/80 text-sm italic"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
             &quot;Two souls with but a single thought, two hearts that beat as one.&quot;
@@ -152,13 +152,13 @@ export default function FooterSection({ brideName, groomName, weddingDate, venue
           transition={{ delay: 0.8 }}
         >
           <p
-            className="text-ivory/20 text-xs tracking-[0.2em] uppercase"
+            className="text-ivory/20 text-sm tracking-[0.2em] uppercase"
             style={{ fontFamily: 'var(--font-sans)' }}
           >
             Made with love for {brideName} & {groomName}
           </p>
           <p
-            className="text-ivory/15 text-xs mt-2"
+            className="text-ivory/15 text-sm mt-2"
             style={{ fontFamily: 'var(--font-sans)' }}
           >
             {[formatDay(weddingDate), venueCity].filter(Boolean).join(' · ')}

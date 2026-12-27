@@ -4,18 +4,22 @@ import SectionHeading from '../components/SectionHeading'
 import OrnamentDivider from '../components/OrnamentDivider'
 
 /** @param {import("../../types").TemplateProps} props */
-export default function FamilyBlessings({ brideName, groomName, brideParentsNames, groomParentsNames }) {
+export default function FamilyBlessings({ brideName, groomName, brideParentsNames, groomParentsNames, bridePhoto, groomPhoto }) {
   const blessings = [
     {
-      names: brideParentsNames,
-      relation: "Bride's Parents",
-      message: `With hearts full of joy and eyes brimming with happy tears, we celebrate our daughter ${brideName}'s beautiful new chapter.`,
+      names: brideParentsNames || (bridePhoto && brideName),
+      relation: brideParentsNames ? "Bride's Parents" : "The Bride",
+      photo: bridePhoto,
+      alt: brideName,
+      message: brideParentsNames && `With hearts full of joy and eyes brimming with happy tears, we celebrate our daughter ${brideName}'s beautiful new chapter.`,
       icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-gold mx-auto"><path d="M12 22c4.97-4 8-9.67 8-14 0-4.42-3.58-8-8-8s-8 3.58-8 8c0 4.33 3.03 10 8 14z"/><path d="M12 22c-4.97-4-8-9.67-8-14 0-2.21 1.79-4 4-4s4 1.79 4 4"/><path d="M12 22c4.97-4 8-9.67 8-14 0-2.21-1.79-4-4-4s-4 1.79-4 4"/></svg>,
     },
     {
-      names: groomParentsNames,
-      relation: "Groom's Parents",
-      message: `We are blessed to welcome ${brideName} into our family. May this union with ${groomName} be filled with love, laughter, and prosperity.`,
+      names: groomParentsNames || (groomPhoto && groomName),
+      relation: groomParentsNames ? "Groom's Parents" : "The Groom",
+      photo: groomPhoto,
+      alt: groomName,
+      message: groomParentsNames && `We are blessed to welcome ${brideName} into our family. May this union with ${groomName} be filled with love, laughter, and prosperity.`,
       icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-gold mx-auto"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
     },
   ].filter((blessing) => blessing.names)
@@ -23,7 +27,7 @@ export default function FamilyBlessings({ brideName, groomName, brideParentsName
   if (blessings.length === 0) return null
 
   return (
-    <section id="blessings" className="relative pt-96 pb-32 md:py-48 section-bg">
+    <section id="blessings" className="relative pt-28 pb-32 md:py-48 section-bg">
       <SectionHeading
         subtitle="With the Blessings of"
         title="Our Beloved Family"
@@ -76,17 +80,20 @@ export default function FamilyBlessings({ brideName, groomName, brideParentsName
                   } : {}}
                   transition={blessing.isMemorial ? { duration: 3, repeat: Infinity } : {}}
                 >
-                  {blessing.icon}
+                  {blessing.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={blessing.photo} alt={blessing.alt} className="h-56 w-44 rounded-t-full border border-gold/60 object-cover" />
+                  ) : blessing.icon}
                 </motion.div>
-                <p className="text-gold/60 text-sm tracking-[0.35em] uppercase mb-6" style={{ fontFamily: 'var(--font-sans)' }}>
+                <p className="text-gold/85 text-sm tracking-[0.15em] uppercase mb-6" style={{ fontFamily: 'var(--font-sans)' }}>
                   {blessing.relation}
                 </p>
                 <h3 className="text-3xl lg:text-4xl gold-text mb-10 leading-snug flex-grow" style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, letterSpacing: '-0.02em' }}>
                   {blessing.names}
                 </h3>
-                <p className="text-ivory/60 text-base leading-[1.8] italic border-t border-gold/10 pt-8 mt-auto w-full" style={{ fontFamily: 'var(--font-serif)' }}>
+                {blessing.message && <p className="text-ivory/80 text-base leading-[1.8] italic border-t border-gold/10 pt-8 mt-auto w-full" style={{ fontFamily: 'var(--font-serif)' }}>
                   &quot;{blessing.message}&quot;
-                </p>
+                </p>}
               </div>
             </motion.div>
           ))}

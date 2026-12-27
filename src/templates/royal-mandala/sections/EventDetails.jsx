@@ -100,7 +100,7 @@ export default function EventDetails({ brideName, groomName, weddingDate, venue,
                   </div>
 
                   <div className="flex flex-col items-center" style={{ marginTop: '-10px' }}>
-                    <p className="text-base tracking-[0.45em] uppercase text-gold/50 font-sans mb-4 pl-[0.45em]">
+                    <p className="text-base tracking-[0.15em] uppercase text-gold/85 font-sans mb-4 ">
                       {detail.title}
                     </p>
                     
@@ -115,7 +115,7 @@ export default function EventDetails({ brideName, groomName, weddingDate, venue,
                         {detail.primarySub}
                       </p>
                     )}
-                    <p className="text-sm md:text-base text-ivory/50 font-serif italic tracking-wide leading-relaxed">
+                    <p className="text-sm md:text-base text-ivory/80 font-serif italic tracking-wide leading-relaxed">
                       {detail.secondary}
                     </p>
                   </div>

@@ -94,3 +94,19 @@ export function MusicButton({ src }: { src?: string }) {
     </>
   );
 }
+
+/** The couple's photos, two columns, each at its own height. Nothing when there are none. */
+export function Gallery({ invite, className, title, style }: { invite: TemplateProps; className?: string; title: string; style?: React.CSSProperties }) {
+  if (!invite.photos?.length) return null;
+  return (
+    <section className={className} style={style}>
+      <h2>{title}</h2>
+      <div style={{ columns: invite.photos.length === 1 ? 1 : 2, columnGap: 10, maxWidth: 720, margin: "0 auto" }}>
+        {invite.photos.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt={`${invite.brideName} and ${invite.groomName}, photo ${i + 1}`} loading="lazy" style={{ width: "100%", display: "block", marginBottom: 10, breakInside: "avoid" }} />
+        ))}
+      </div>
+    </section>
+  );
+}

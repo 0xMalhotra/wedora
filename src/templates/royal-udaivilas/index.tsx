@@ -376,8 +376,8 @@ const namesContainerStyles: React.CSSProperties = {
 
 const namesLabelStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "10px",
-  letterSpacing: "6px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
   textTransform: "uppercase",
 };
@@ -385,8 +385,10 @@ const namesLabelStyles: React.CSSProperties = {
 const nameStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontWeight: 400,
-  fontSize: "clamp(36px, 10vw, 56px)",
-  letterSpacing: "8px",
+  fontSize: "clamp(30px, 9vw, 56px)",
+  overflowWrap: "anywhere",
+  textAlign: "center",
+  letterSpacing: "0.09em",
   color: "#FFF8E7",
   textShadow: "0 2px 30px rgba(201, 168, 76, 0.3)",
   lineHeight: 1.1,
@@ -401,8 +403,8 @@ const ampersandStyles: React.CSSProperties = {
 
 const dateTagStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "11px",
-  letterSpacing: "6px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
   marginTop: "12px",
 };
@@ -436,7 +438,7 @@ const invitationHeadingStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontWeight: 400,
   fontSize: "clamp(20px, 6vw, 28px)",
-  letterSpacing: "4px",
+  letterSpacing: "0.09em",
   color: "#C9A84C",
   textAlign: "center",
   lineHeight: 1.6,
@@ -464,7 +466,7 @@ const coupleNamesBlockStyles: React.CSSProperties = {
 const coupleHighlightStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontSize: "clamp(28px, 8vw, 40px)",
-  letterSpacing: "6px",
+  letterSpacing: "0.09em",
   color: "#FFF8E7",
   textShadow: "0 0 40px rgba(201, 168, 76, 0.25)",
 };
@@ -487,8 +489,8 @@ const dateBlockStyles: React.CSSProperties = {
 
 const dateMonthStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "10px",
-  letterSpacing: "6px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
 };
 
@@ -497,14 +499,14 @@ const dateDayStyles: React.CSSProperties = {
   fontSize: "clamp(60px, 18vw, 80px)",
   color: "#FFF8E7",
   lineHeight: 1,
-  letterSpacing: "4px",
+  letterSpacing: "0.09em",
   textShadow: "0 0 60px rgba(201, 168, 76, 0.2)",
 };
 
 const dateYearStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "10px",
-  letterSpacing: "6px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
 };
 
@@ -518,8 +520,8 @@ const venueBlockStyles: React.CSSProperties = {
 
 const venueLabelStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "9px",
-  letterSpacing: "6px",
+  fontSize: "13px",
+  letterSpacing: "0.09em",
   color: "#C8BFA0",
 };
 
@@ -544,8 +546,8 @@ const eventsSectionStyles: React.CSSProperties = {
 
 const sectionLabelStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "10px",
-  letterSpacing: "6px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
   textTransform: "uppercase",
 };
@@ -554,7 +556,7 @@ const sectionTitleStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontWeight: 400,
   fontSize: "clamp(24px, 7vw, 34px)",
-  letterSpacing: "5px",
+  letterSpacing: "0.09em",
   color: "#C9A84C",
   textAlign: "center",
 };
@@ -581,14 +583,14 @@ const eventNameStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontWeight: 400,
   fontSize: "20px",
-  letterSpacing: "5px",
+  letterSpacing: "0.09em",
   color: "#C9A84C",
 };
 
 const eventDateStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "10px",
-  letterSpacing: "4px",
+  fontSize: "14px",
+  letterSpacing: "0.09em",
   color: "#E8D48B",
 };
 
@@ -606,8 +608,8 @@ const eventVenueStyles: React.CSSProperties = {
 
 const eventDresscodeStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "8px",
-  letterSpacing: "4px",
+  fontSize: "13px",
+  letterSpacing: "0.09em",
   color: "#C8BFA0",
   marginTop: "4px",
   paddingTop: "12px",
@@ -656,7 +658,7 @@ const portraitInitialStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontSize: "64px",
   color: "rgba(201, 168, 76, 0.2)",
-  letterSpacing: "4px",
+  letterSpacing: "0.09em",
 };
 
 const portraitNameStyles: React.CSSProperties = {
@@ -669,7 +671,7 @@ const portraitNameStyles: React.CSSProperties = {
 
 const portraitBioStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Infant', serif",
-  fontSize: "13px",
+  fontSize: "14px",
   color: "#C8BFA0",
   textAlign: "center",
 };
@@ -692,7 +694,7 @@ const rsvpHeadingStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontWeight: 400,
   fontSize: "clamp(22px, 6.5vw, 32px)",
-  letterSpacing: "4px",
+  letterSpacing: "0.09em",
   color: "#C9A84C",
   textAlign: "center",
   lineHeight: 1.5,
@@ -731,7 +733,7 @@ const timerUnitStyles: React.CSSProperties = {
 
 const timerNumberStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
-  fontSize: "clamp(36px, 10vw, 52px)",
+  fontSize: "clamp(26px, 7.5vw, 52px)",
   color: "#F5E6B8",
   lineHeight: 1,
   letterSpacing: "2px",
@@ -739,7 +741,7 @@ const timerNumberStyles: React.CSSProperties = {
 
 const timerLabelStyles: React.CSSProperties = {
   fontFamily: "'Aboreto', sans-serif",
-  fontSize: "8px",
+  fontSize: "13px",
   letterSpacing: "3px",
   color: "#C8BFA0",
 };
@@ -783,7 +785,7 @@ const footerStyles: React.CSSProperties = {
 
 const footerTextStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Infant', serif",
-  fontSize: "12px",
+  fontSize: "14px",
   color: "#C8BFA0",
   letterSpacing: "2px",
 };
@@ -792,6 +794,6 @@ const footerMonogramStyles: React.CSSProperties = {
   fontFamily: "'Cormorant Unicase', serif",
   fontSize: "18px",
   color: "#C9A84C",
-  letterSpacing: "6px",
+  letterSpacing: "0.09em",
   opacity: 0.7,
 };

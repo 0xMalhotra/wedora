@@ -12,6 +12,7 @@ import MouseGlow from "./components/MouseGlow";
 import HeroSection from "./sections/HeroSection";
 import CountdownSection from "./sections/CountdownSection";
 import FamilyBlessings from "./sections/FamilyBlessings";
+import FunctionsSection from "./sections/FunctionsSection";
 import EventDetails from "./sections/EventDetails";
 import VenueSection from "./sections/VenueSection";
 import RSVPSection from "./sections/RSVPSection";
@@ -80,6 +81,7 @@ export default function RoyalMandalaTemplate(props: TemplateProps) {
             <HeroSection {...props} />
             <CountdownSection {...props} />
             <FamilyBlessings {...props} />
+            <FunctionsSection {...props} />
             <EventDetails {...props} />
             <VenueSection {...props} />
             <RSVPSection {...props} />

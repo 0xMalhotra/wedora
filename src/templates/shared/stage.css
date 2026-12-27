@@ -54,7 +54,7 @@
 .lum-count > img { display: block; width: 100cqw; margin: 4cqw -5cqw 0; -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
 .lum-count .lum-btn { background: #f1dfa6; color: #2b1a05; position: relative; z-index: 2; }
 .lum-clock { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 7cqw; font: 500 12cqw/1 'Cormorant Infant', serif; font-variant-numeric: tabular-nums; }
-.lum-clock span { display: block; margin-top: 2cqw; font: 500 3cqw/1 'Cinzel', serif; }
+.lum-clock span { display: block; margin-top: 2cqw; font: 500 3.5cqw/1 'Cinzel', serif; }
 
 /* ── Heritage ── */
 .her { background: #e9d3a8; font-family: 'Cinzel', serif; color: #5b2a20; text-align: center; }
@@ -72,9 +72,9 @@
 .her-main { position: relative; background: #f6e6c4; }
 .her-arch { position: relative; overflow: hidden; background: center / cover no-repeat; min-height: 236cqw; display: flex; align-items: center; justify-content: center; }
 .her-arch > img { position: absolute; top: -4cqw; left: -75cqw; width: 250cqw; height: 250cqw; }
-.her-arch > div { position: relative; width: 62cqw; padding: 50cqw 0 16cqw; font-size: 3.4cqw; line-height: 1.7; }
+.her-arch > div { position: relative; width: 62cqw; padding: 50cqw 0 16cqw; font-size: 3.8cqw; line-height: 1.7; }
 .her-arch h2 { margin: 4cqw 0 0; font-weight: 700; line-height: 1.1; color: #b4560b; overflow-wrap: anywhere; }
-.her-arch h2 + p { font-size: 3.2cqw; }
+.her-arch h2 + p { font-size: 3.6cqw; line-height: 1.45; }
 .her-title { font-size: 8cqw; font-weight: 500; line-height: 1.2; color: #8f1f1b; }
 .her-events { display: flex; gap: 4cqw; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8cqw 11cqw 14cqw; scrollbar-width: none; }
 .her-events::-webkit-scrollbar { display: none; }
@@ -95,8 +95,10 @@
 .her-plaque small { display: block; font-size: 3.6cqw; margin-top: 1cqw; }
 .her-btn { display: inline-block; padding: 3.6cqw 7cqw; border-radius: 99px; background: #8f1f1b; color: #fff1cf; font-size: 3.8cqw; font-weight: 600; }
 .her-clock { display: grid; grid-template-columns: repeat(4, 1fr); margin: 6cqw 0 10cqw; font: 600 12cqw/1 'Cormorant Garamond', serif; color: #8f1f1b; font-variant-numeric: tabular-nums; }
-.her-clock span { display: block; margin-top: 2cqw; font: 500 3cqw/1 'Cinzel', serif; color: #5b2a20; }
+.her-clock span { display: block; margin-top: 2cqw; font: 500 3.5cqw/1 'Cinzel', serif; color: #5b2a20; }
 
 /* ── Royal Udaivilas card ── */
 .uda-poster { height: 100%; background: #0a0e1a center / cover no-repeat; display: flex; flex-direction: column; align-items: center; padding-top: 22cqw; font: 400 14cqw/1.15 'Cormorant Unicase', serif; letter-spacing: .06em; color: #fff8e7; }
 .uda-poster small { font-size: 5cqw; color: #c9a84c; }
+
+.inv-moments h2 { margin: 0 0 28px; }

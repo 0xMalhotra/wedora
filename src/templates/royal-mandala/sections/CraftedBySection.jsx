@@ -6,7 +6,7 @@ export default function CraftedBySection() {
     <section className="relative pt-12 pb-[150px] flex flex-col items-center justify-center">
       <div className="max-w-xl mx-auto px-6 text-center">
         <motion.p 
-          className="text-[12px] sm:text-sm tracking-[0.25em] uppercase font-sans text-white/90 font-bold"
+          className="text-[14px] sm:text-sm tracking-[0.25em] uppercase font-sans text-white/90 font-bold"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ duration: 1 }}

@@ -49,10 +49,10 @@ export default function Navbar({ activeSection, onNavigate, initials }) {
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className={`group relative whitespace-nowrap px-1 py-2 font-serif text-[12px] uppercase tracking-[0.15em] transition-all duration-500 ${
+                className={`group relative whitespace-nowrap px-1 py-2 font-serif text-[14px] uppercase tracking-[0.15em] transition-all duration-500 ${
                   activeSection === item.id 
                     ? 'text-gold drop-shadow-[0_0_8px_rgba(201,168,76,0.4)]' 
-                    : 'text-ivory/60 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(201,168,76,0.3)]'
+                    : 'text-ivory/80 hover:text-gold hover:drop-shadow-[0_0_6px_rgba(201,168,76,0.3)]'
                 }`}
               >
                 {item.label}

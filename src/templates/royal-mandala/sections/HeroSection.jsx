@@ -139,7 +139,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
             </span>
           </div>
           <motion.p
-            className="mt-4 font-sans text-[10px] uppercase tracking-[0.48em] text-gold/50 md:text-xs pl-[0.48em]"
+            className="mt-4 font-sans text-[14px] uppercase tracking-[0.48em] text-gold/85 md:text-sm "
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
@@ -150,7 +150,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
 
         {/* "Together with their families" */}
         <motion.p
-          className="relative -top-10 mb-2 font-sans text-[10px] uppercase tracking-[0.42em] text-gold/45 md:top-0 md:mb-10 md:text-xs pl-[0.42em]"
+          className="relative -top-10 mb-2 font-sans text-[14px] uppercase tracking-[0.42em] text-gold/45 md:top-0 md:mb-10 md:text-sm "
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8 }}
@@ -206,11 +206,11 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 2.2 }}
         >
-          <p className="mb-5 font-sans text-[10px] uppercase tracking-[0.38em] text-gold/40 md:text-xs pl-[0.38em]">
+          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.38em] text-gold/85 md:text-sm ">
             Request the honour of your presence at
           </p>
           <h2
-            className="hero-soft-gold-glow text-xl uppercase tracking-[0.28em] text-gold/75 md:text-2xl pl-[0.28em]"
+            className="hero-soft-gold-glow text-xl uppercase tracking-[0.28em] text-gold/75 md:text-2xl "
             style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}
           >
             Wedding Ceremony
@@ -230,7 +230,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
           <div className="absolute bottom-3 left-3 h-7 w-7 border-b border-l border-gold/24" />
           <div className="absolute bottom-3 right-3 h-7 w-7 border-b border-r border-gold/24" />
 
-          <p className="mb-5 font-sans text-[10px] uppercase tracking-[0.48em] text-gold/55 md:text-xs pl-[0.48em]">
+          <p className="mb-5 font-sans text-[14px] uppercase tracking-[0.48em] text-gold/55 md:text-sm ">
             Save The Date
           </p>
           <p
@@ -239,7 +239,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
           >
             {formatDay(weddingDate)}
           </p>
-          <p className="font-serif text-base tracking-widest text-ivory/60 md:text-lg">
+          <p className="font-serif text-base tracking-widest text-ivory/80 md:text-lg">
             {[formatDay(weddingDate, { weekday: 'long' }), findWeddingEvent(events)?.time].filter(Boolean).join(' · ')}
           </p>
         </motion.div>
@@ -263,7 +263,7 @@ export default function HeroSection({ brideName, groomName, weddingDate, events 
             transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             onClick={() => document.getElementById('countdown')?.scrollIntoView({ behavior: 'smooth' })}
           >
-            <p className="font-sans text-[10px] uppercase tracking-[0.4em] text-gold/65 transition-colors group-hover:text-gold pl-[0.4em]">
+            <p className="font-sans text-[14px] uppercase tracking-[0.15em] text-gold/65 transition-colors group-hover:text-gold ">
               Scroll to explore
             </p>
             <div className="flex h-12 w-8 justify-center rounded-full border border-gold/30 p-2">

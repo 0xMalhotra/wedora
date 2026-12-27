@@ -82,7 +82,7 @@ export default function LoadingScreen({ brideName = "Priya", groomName = "Rahul"
         >
           <span className="loading-initials gold-text">{groomName}</span>
           <motion.span
-            className="text-gold/50"
+            className="text-gold/85"
             style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem' }}
             animate={{ rotate: [0, 360] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
@@ -94,7 +94,7 @@ export default function LoadingScreen({ brideName = "Priya", groomName = "Rahul"
 
         {/* Tagline */}
         <motion.p
-          className="text-gold/60 text-sm tracking-[0.3em] uppercase"
+          className="text-gold/85 text-sm tracking-[0.15em] uppercase"
           style={{ fontFamily: 'var(--font-sans)' }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

@@ -1,9 +1,9 @@
 "use client";
 import React from 'react';
-import ScrollProgress from './ScrollProgress';
 import MouseGlow from './MouseGlow';
 import DynamicParticles from './DynamicParticles';
 import TextRevealAnimations from './TextRevealAnimations';
+import { isAtelier } from '@/templates/atelier/themes';
 import { getTemplateBySlug } from '@/templates/registry';
 
 interface GlobalAnimationsWrapperProps {
@@ -12,8 +12,8 @@ interface GlobalAnimationsWrapperProps {
 }
 
 export default function GlobalAnimationsWrapper({ children, slug }: GlobalAnimationsWrapperProps) {
-  // Lumina and Heritage have their own animations
-  if (slug === "punya-framer" || slug === "framer-premium") {
+  // These bring their own animations
+  if (slug === "punya-framer" || slug === "framer-premium" || isAtelier(slug)) {
     return <>{children}</>;
   }
 
@@ -22,9 +22,8 @@ export default function GlobalAnimationsWrapper({ children, slug }: GlobalAnimat
 
   return (
     <>
-      <ScrollProgress />
       <MouseGlow />
-      <DynamicParticles categories={categories} />
+      <DynamicParticles look={categories.includes("Floral") || categories.includes("Nature") ? "petal" : "dust"} />
       <TextRevealAnimations />
       {children}
     </>

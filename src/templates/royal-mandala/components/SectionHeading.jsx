@@ -3,10 +3,10 @@ import { motion } from 'framer-motion'
 
 export default function SectionHeading({ subtitle, title, description }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center mb-48 md:mb-32 px-6 md:px-8 w-full">
+    <div className="flex flex-col items-center justify-center text-center mb-14 md:mb-24 px-6 md:px-8 w-full">
       {subtitle && (
         <motion.p
-          className="text-gold/70 tracking-[0.4em] uppercase text-base md:text-lg pl-[0.4em]"
+          className="text-gold/70 tracking-[0.15em] uppercase text-base md:text-lg "
           style={{ fontFamily: 'var(--font-sans)', marginBottom: '32px' }}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -28,7 +28,7 @@ export default function SectionHeading({ subtitle, title, description }) {
       </motion.h2>
       {description && (
         <motion.p
-          className="text-ivory/60 max-w-xl text-lg md:text-xl leading-relaxed text-center"
+          className="text-ivory/80 max-w-xl text-lg md:text-xl leading-relaxed text-center"
           style={{ fontFamily: 'var(--font-serif)' }}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

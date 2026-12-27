@@ -28,6 +28,18 @@ export default function EnvelopeWrapper({ children, slug, startOpen = false }: E
       "desert-terracotta": { bg: "#ffedd5", flap: "#fed7aa", bottomFlap: "#ffedd5", wax: "radial-gradient(circle at 35% 35%, #f97316, #c2410c 40%, #9a3412)", waxBorder: "#7c2d12", waxText: "#ffffff", textureOpacity: 0.3 },
     };
 
+    const wax = (light: string, mid: string, dark: string) => `radial-gradient(circle at 35% 35%, ${light}, ${mid} 40%, ${dark})`;
+    const gold = { wax: wax("#ffd700", "#daa520", "#b8860b"), waxBorder: "#8b6508" };
+    Object.assign(themes, {
+      "crimson-silk": { bg: "#6e0813", flap: "#7f0f1c", bottomFlap: "#6e0813", ...gold, waxText: "#4a0208", textureOpacity: 0.2 },
+      "golden-glamour": { bg: "#121213", flap: "#1c1b1a", bottomFlap: "#121213", ...gold, waxText: "#121213", textureOpacity: 0.1 },
+      "vintage-bloom": { bg: "#e9d6b0", flap: "#dfc99c", bottomFlap: "#e9d6b0", wax: wax("#a3683a", "#7a4722", "#573015"), waxBorder: "#4a2811", waxText: "#fbeed3", textureOpacity: 0.4 },
+      "lavender-haze": { bg: "#ece3f6", flap: "#dfd1ef", bottomFlap: "#ece3f6", wax: wax("#a27fca", "#7a53a6", "#5a3685"), waxBorder: "#4e2e75", waxText: "#ffffff", textureOpacity: 0.1 },
+      "neon-nights": { bg: "#100823", flap: "#1b0e38", bottomFlap: "#100823", wax: wax("#ff8fe6", "#ff4fd2", "#b81f96"), waxBorder: "#5df0f5", waxText: "#16031a", textureOpacity: 0 },
+      "rustic-charm": { bg: "#c9a87c", flap: "#ba9768", bottomFlap: "#c9a87c", wax: wax("#a3683a", "#6b4023", "#472812"), waxBorder: "#3a200e", waxText: "#fff3d2", textureOpacity: 0.4 },
+      "winter-wonderland": { bg: "#dce9f3", flap: "#c8dbea", bottomFlap: "#dce9f3", wax: wax("#7fa9cc", "#33658f", "#1f4568"), waxBorder: "#173854", waxText: "#ffffff", textureOpacity: 0.1 },
+    });
+
     return themes[slug] || { bg: "#E5DFD3", flap: "#DCD4C5", bottomFlap: "#E5DFD3", wax: "radial-gradient(circle at 35% 35%, #a50000, #7a0000 40%, #4a0000)", waxBorder: "#5a0000", waxText: "#ffd700", textureOpacity: 0.2 };
   };
 
