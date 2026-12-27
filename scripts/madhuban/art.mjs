@@ -152,15 +152,19 @@ function mandap() {
   const post = (x) => cut(P(`M${x - 7} 92H${x + 7}V232H${x - 7}Z`, "#f3c34e"), R(9).map((i) => L(`M${x - 7} ${106 + i * 14}L${x + 7} ${98 + i * 14}`, "#c81f48", 3)));
   return [300, 260, "", post(48), post(252), cut(P("M24 94C36 46 96 40 150 8C204 40 264 46 276 94Z", "#c81f48"), R(7).map((i) => L(`M150 8Q${60 + i * 30} 50 ${36 + i * 38} 94`, "#ffd76a", 1.600)), P("M20 92H280V104Q264 118 248 104Q232 118 216 104Q199 118 183 104Q166 118 150 104Q134 118 117 104Q101 118 84 104Q68 118 52 104Q36 118 20 104Z", "#f3c34e")), G(at(150, 12, 0.6), lotus(0, 0, 1)), fine(garland(48, 116, 100, 172, 150, 116, 17, 5.500), garland(150, 116, 200, 172, 252, 116, 17, 5.500), [48, 252].map((x) => R(12).map((k) => flower(x, 118 + k * 9.500, 5, k % 2 ? "#ef6f97" : "#ff9a2e", k % 2 ? "#ffd3de" : "#ffd04d")))), cut(P("M14 232H286V248H14Z", "#fff1d4"), P("M4 246H296V262H4Z", "#ecd3a8")), cut(P("M118 206H182L174 234H126Z", "#b4532a"), L("M120 214H180", "#ffd76a", 2)), fine(P("M150 150C156 170 176 180 170 202Q164 210 150 210Q134 210 130 200C126 182 142 174 150 150Z", "#f2601b"), P("M150 172C156 184 164 190 160 202Q150 210 140 202C138 190 146 184 150 172Z", "#ffc53a"))];
 }
-function matki() { // the butter pots Krishna could never leave alone
+function matki(broken = false) { // the butter pots Krishna could never leave alone
   const pot = (x, y, s, c, b) => G(at(x, y, s), L("M0 -110L0 -58M-22 -40L0 -70L22 -40", "#8a5a2a", 3), cut(P("M-24 -40H24L20 -28C48 -18 52 26 0 40C-52 26 -48 -18 -20 -28Z", c)), cut(P("M-27 -46Q0 -40 27 -46L24 -36Q0 -30 -24 -36Z", b)), fine(P("M-22 -46C-18 -62 -4 -56 0 -62C6 -54 20 -60 22 -46Q0 -40 -22 -46Z", "#fffaf0"), P("M10 -42C14 -30 10 -20 13 -14C18 -20 17 -34 19 -43Z", "#fffaf0")), L("M-38 -4Q0 12 38 -4", "#fff1d4", 2.200), R(9).map((i) => C(-32 + i * 8, 8 + Math.sin((i / 8) * 3.140) * 5, 2, "#ffd76a")));
-  return [260, 240, "", pot(66, 150, 1, "#c8552a", "#e8912a"), pot(194, 138, 1, "#19808a", "#f3c34e"), pot(130, 190, 1.080, "#c81f48", "#f3c34e"), fine(garland(0, 26, 130, 92, 260, 26, 28, 6))];
+  return [260, 240, "", pot(66, 150, 1, "#c8552a", "#e8912a"), pot(194, 138, 1, "#19808a", "#f3c34e"), broken ? smashed(130, 190, 1.080) : pot(130, 190, 1.080, "#c81f48", "#f3c34e"), fine(garland(0, 26, 130, 92, 260, 26, 28, 6))];
 }
 function boat() {
   reseed(23);
   return [360, 220, "", G(at(292, 124, 0.75), peacockBody(false)), cut(P("M20 128C60 190 280 200 336 116C318 126 300 128 280 130H74C52 130 34 130 20 128Z", "#8a3a1e"), P("M20 128C52 146 300 150 336 116C330 142 316 158 300 166C230 180 110 178 62 162C44 154 28 142 20 128Z", "#c81f48"), L("M34 144C90 162 270 166 320 140", "#ffd76a", 2.600)), R(9).map((i) => G(at(70 + i * 27, 166 - Math.abs(i - 4) * 1.200, 0.4), lotus(0, 0, 1, ["#e8912a", "#f3c34e", "#ffe08a", "#fff6d8"]))), cut(P("M104 128V70H112V128ZM222 128V70H230V128Z", "#f3c34e"), P("M88 72C98 40 140 34 167 14C194 34 236 40 246 72Q230 84 214 72Q199 84 183 72Q167 84 151 72Q135 84 119 72Q104 84 88 72Z", "#f0a828"), R(5).map((i) => L(`M167 14Q${127 + i * 20} 44 ${104 + i * 31} 74`, "#c81f48", 1.600))), fine(garland(108, 78, 167, 116, 226, 78, 18, 4.600), R(16).map((i) => flower(98 + i * 9, 126 + (i % 2) * 3, 5.500, ...pick([["#ff9a2e", "#ffd04d"], ["#ef6f97", "#ffd3de"]]))))];
 }
 
+const smashed = (x, y, s) => G(at(x, y, s), L("M0 -110L0 -58M-22 -40L0 -70L22 -40", "#8a5a2a", 3),
+  fine(P("M-16 -20C-20 6 -14 22 -9 34C-6 22 -4 14 0 20C2 40 6 52 10 40C12 22 14 8 17 -18Z", "#fffaf0"), E(-24, 44, 4, 6, "#fffaf0"), E(20, 58, 3.500, 5, "#fffaf0")),
+  cut(P("M-24 -40H24L20 -28C38 -21 48 -6 44 8L30 0L22 -12L12 -2L2 -16L-8 -4L-18 -14L-28 2L-44 8C-48 -6 -38 -21 -20 -28Z", "#c81f48")), cut(P("M-27 -46Q0 -40 27 -46L24 -36Q0 -30 -24 -36Z", "#f3c34e")),
+  cut(P("M-46 20L-26 14L-30 34Z", "#c81f48"), P("M28 22L46 26L36 42Z", "#a8143a"), P("M-6 46L10 50L-2 60Z", "#c81f48")));
 /* ── picture border for the letter: night-blue cloth, lotuses, cows and peacocks ── */
 const BW = 390;
 function borderGround(h) { return P(`M0 0H${BW}V${h}H0Z`, "#142052") + R(Math.round(h / 5)).map(() => G(at(rnd(0, BW), rnd(0, h), rnd(0.2, 0.36), rnd(0, 360)), R(5).map((k) => P(leaf(4, 11), "#3c56a8", `transform="rotate(${k * 72})"`)))).join(""); }
@@ -184,4 +188,12 @@ function jharokha() {
   const o = "M44 300V150C44 128 62 128 66 112C86 112 96 96 112 84C132 84 146 66 160 44C174 66 188 84 208 84C224 96 234 112 254 112C258 128 276 128 276 150V300Z";
   return [320, 330, lin("iv", [[0, "#fff6e2"], [1, "#f1dcb8"]]), deep(`<path fill-rule="evenodd" fill="url(#iv)" d="M16 24Q160 -16 304 24V318H16Z ${o}"/>`), L(o, "#dfa02f", 4), L(o, "#8e1238", 1.100), inlay(40, 104, 0.78, -10), inlay(280, 104, 0.78, 10, -1), inlay(92, 62, 0.62, -46), inlay(228, 62, 0.62, 46, -1), G(at(160, 40, 0.62), lotus(0, 0, 1)), [30, 290].map((x) => R(3).map((i) => fine(flower(x, 172 + i * 44, 5.500, ...(i % 2 ? ["#ef6f97", "#ffd3de"] : ["#ff9a2e", "#ffd04d"]))))), cut(P("M4 298H316V322H4Z", "#fff1d4"), P("M10 318H310V328H10Z", "#ecd3a8")), L("M8 310H312", "#c81f48", 2)];
 }
-export const pieces = { couple, "arch-top": archTop, "arch-base": archBase, peacock, feather, cow: () => cow1, mor: () => { reseed(3); return [70, 150, "", G(at(28, 92, 1.050), peacockBody(false))]; }, tree: kadambaTree, hills, river, bank, lotus: lotusOpen, bud: lotusBud, moon, cloud, mandap, matki, boat, "border-top": borderTop, "border-mid": borderMid, "border-end": borderEnd, jharokha };
+/* one leaf of the painted shutters; the site flips it for the other side */
+function shutter() {
+  const panel = (y, h, body) => cut(P(`M16 ${y}H108V${y + h}H16Z`, "#1b4f8f"), L(`M20 ${y + 4}H104V${y + h - 4}H20Z`, "#f3c34e", 1.400), ...body);
+  return [124, 290, lin("sh", [[0, "#2a6fb0"], [1, "#17407c"]]), P("M0 0H124V290H0Z", "url(#sh)"), L("M5 5H119V285H5Z", "#f3c34e", 2.200),
+    panel(20, 112, [G(at(62, 124, 0.95), featherEye()), G(at(56, 124, 0.72, -26), featherEye()), G(at(68, 124, 0.72, 26), featherEye())]),
+    panel(148, 122, [G(at(62, 232, 1.250), lotus(0, 0, 1)), pad(62, 238, 34), fine(flower(30, 164, 5), flower(94, 164, 5), flower(30, 254, 5), flower(94, 254, 5))]),
+    R(6).map((i) => C(11, 16 + i * 51.600, 2.400, "#f3c34e")), R(6).map((i) => C(113, 16 + i * 51.600, 2.400, "#f3c34e"))];
+}
+export const pieces = { shutter, couple, "arch-top": archTop, "arch-base": archBase, peacock, feather, cow: () => cow1, mor: () => { reseed(3); return [70, 150, "", G(at(28, 92, 1.050), peacockBody(false))]; }, tree: kadambaTree, hills, river, bank, lotus: lotusOpen, bud: lotusBud, moon, cloud, mandap, matki, "matki-broken": () => { reseed(17); return matki(true); }, boat, "border-top": borderTop, "border-mid": borderMid, "border-end": borderEnd, jharokha };

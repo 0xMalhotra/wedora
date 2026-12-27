@@ -6,17 +6,11 @@ import type { TemplateProps } from "../types";
 import { fitCouple, fitName, formatDay, mapsLink, weddingMoment } from "../shared/helpers";
 import { Gallery, Reveal, RsvpButton, useCountdown } from "../shared/Interactive";
 import { playFlute } from "./flute";
+import { Bloom, Boat, Cow, Cut, Dance, FlutePlay, Stars, Swing, Window, src } from "./Play";
 import "../shared/stage.css";
 import "./vrindavan.css";
 
-const src = (name: string) => `/templates/radha-krishna/${name}.webp`;
-/** A cut-out from the artwork. Decorative, so screen readers skip it. */
-const Cut = ({ n, className, style, lazy }: { n: string; className?: string; style?: React.CSSProperties; lazy?: boolean }) => (
-  <img src={src(n)} alt="" aria-hidden className={className} style={style} loading={lazy ? "lazy" : undefined} draggable={false} />
-);
-const Stars = () => <i className="rk-stars" aria-hidden />;
-
-type Piece = [art: string, left: number, bottom: number, width: number, flip?: boolean];
+type Piece = [art: string, left: number, bottom: number, width: number];
 /** What guests see through each window. Positions are percent of the window. */
 const VIEWS: [RegExp, string, Piece[]][] = [
   [/haldi|pithi|ubtan|mangal ?snan/i, "gold", [["bank", -8, -14, 116], ["matki", 12, 30, 76]]],
@@ -61,6 +55,18 @@ export default function RadhaKrishna(props: TemplateProps) {
     };
   }, []);
 
+  // The layers shift as the phone tilts or the mouse moves. iPhones ask permission for tilt, so there it stays still.
+  useEffect(() => {
+    const el = scene.current;
+    if (!el) return;
+    const lean = (x: number) => el.style.setProperty("--m", Math.max(-1, Math.min(1, x)).toFixed(3));
+    const mouse = (e: PointerEvent) => { if (e.pointerType === "mouse") lean((e.clientX / window.innerWidth) * 2 - 1); };
+    const tilt = (e: DeviceOrientationEvent) => { if (e.gamma != null) lean(e.gamma / 28); };
+    el.addEventListener("pointermove", mouse);
+    window.addEventListener("deviceorientation", tilt);
+    return () => { el.removeEventListener("pointermove", mouse); window.removeEventListener("deviceorientation", tilt); };
+  }, []);
+
   const play = () => { playFlute(); setSongs((n) => n + 1); };
   const family = [
     { name: brideName, photo: bridePhoto, line: brideParentsNames && `Daughter of ${brideParentsNames}` },
@@ -81,10 +87,10 @@ export default function RadhaKrishna(props: TemplateProps) {
             <Cut n="moon" className="rk-moon" />
             <Cut n="river" className="rk-river" />
             {[[10, 32, 21], [68, 37, 18], [60, 24, 14]].map(([x, y, w], i) => (
-              <div key={i} className="rk-bloom" style={{ left: `${x}%`, bottom: `calc(${y} * var(--u))`, width: `calc(${w} * var(--u))` }}><Cut n="bud" /><Cut n="lotus" /></div>
+              <Bloom key={i} style={{ left: `${x}%`, bottom: `calc(${y} * var(--u))`, width: `calc(${w} * var(--u))` }} />
             ))}
             <div className="rk-hang">
-              <div className="rk-swing"><img src={src("couple")} alt="Radha and Krishna on a flower swing, looking at the moon over the Yamuna" draggable={false} /></div>
+              <Swing />
               <Cut n="tree" className="rk-tree" />
             </div>
             <Cut n="bank" className="rk-bank" />
@@ -125,6 +131,8 @@ export default function RadhaKrishna(props: TemplateProps) {
           <Cut n="border-end" className="rk-edge" lazy />
         </section>
 
+        <FlutePlay />
+
         {/* ── A window for each function ── */}
         {!!events?.length && (
           <section className="rk-windows">
@@ -133,13 +141,7 @@ export default function RadhaKrishna(props: TemplateProps) {
               const [, sky, pieces] = VIEWS.find(([r]) => r.test(e.name)) ?? [null, ...PLAIN];
               return (
                 <Reveal key={i} className="rk-window">
-                  <div className="rk-view">
-                    <div className={`rk-inside ${sky}`} aria-hidden>
-                      {sky === "night" && <Stars />}
-                      {pieces.map(([n, left, bottom, width], j) => <Cut key={j} n={n} lazy className={n === "cow" || n === "peacock" ? "rk-nod" : undefined} style={{ left: `${left}%`, bottom: `${bottom}%`, width: `${width}%` }} />)}
-                    </div>
-                    <Cut n="jharokha" className="rk-frame" lazy />
-                  </div>
+                  <Window name={e.name} sky={sky} pieces={pieces} />
                   <div className="rk-plate">
                     <h3 style={{ fontSize: fitName(e.name, 9.5, 68, 0.6) }}>{e.name}</h3>
                     <p><b>{formatDay(e.date, { weekday: "long", day: "numeric", month: "long" })}{e.time && <>, <span>{e.time}</span></>}</b></p>
@@ -162,25 +164,22 @@ export default function RadhaKrishna(props: TemplateProps) {
             {venue && venueCity && <p>{venueCity}</p>}
             <a className="rk-btn" href={mapsLink(props)} target="_blank" rel="noopener noreferrer">Get directions</a>
           </Reveal>
-          <div className="rk-water" aria-hidden>
-            <Cut n="hills" lazy /><Cut n="river" lazy /><Cut n="boat" className="rk-boat" lazy /><Cut n="lotus" className="rk-l1" lazy /><Cut n="lotus" className="rk-l2" lazy />
+          <div className="rk-water">
+            <Cut n="hills" lazy /><Cut n="river" lazy /><Cut n="mandap" className="rk-far" lazy /><Cut n="lotus" className="rk-l1" lazy /><Cut n="lotus" className="rk-l2" lazy />
+            <Boat />
           </div>
         </section>
 
         {/* ── The peacock dances ── */}
         <footer className="rk-end">
           <Stars />
-          <div className="rk-fan" ref={fan} aria-hidden>
-            {Array.from({ length: 13 }, (_, i) => <Cut key={`b${i}`} n="feather" lazy style={{ "--a": (i - 6) * 14.5, "--h": 1 } as React.CSSProperties} />)}
-            {Array.from({ length: 10 }, (_, i) => <Cut key={`f${i}`} n="feather" lazy style={{ "--a": (i - 4.5) * 15.5, "--h": 0.72 } as React.CSSProperties} />)}
-            <Cut n="mor" className="rk-mor" lazy />
-          </div>
+          <div className="rk-fan" ref={fan}><Dance /></div>
           <h2>{clock.over ? "Two souls, one song" : "Until we say yes"}</h2>
           {!clock.over && <div className="rk-clock">{clock.units.map((u) => <div key={u.label}><b>{u.text}</b><small>{u.label}</small></div>)}</div>}
           <RsvpButton invite={props} className="rk-btn" />
           <p className="rk-bye" lang="hi">राधे राधे</p>
           <Cut n="bank" className="rk-ground" lazy />
-          <Cut n="cow" className="rk-cow rk-nod" lazy />
+          <Cow />
         </footer>
       </main>
     </div>

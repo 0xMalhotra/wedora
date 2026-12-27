@@ -47,9 +47,9 @@ export function playFlute() {
   const air = ctx.createBiquadFilter();
   air.type = "bandpass";
   air.frequency.value = 2100;
-  const hush = ctx.createGain();
-  hush.gain.value = 0.05;
-  noise.connect(air).connect(hush).connect(tone);
+  const breath = ctx.createGain();
+  breath.gain.value = 0.05;
+  noise.connect(air).connect(breath).connect(tone);
   noise.start(t0);
   noise.stop(end);
   for (const [, at, long] of tune) {
@@ -59,5 +59,82 @@ export function playFlute() {
   tone.gain.setTargetAtTime(0, end - 0.6, 0.16);
   wobble.start(t0);
   wobble.stop(end);
+  hush(true);
+  setTimeout(() => hush(false), 9000);
   setTimeout(() => ctx.close(), 11000);
+}
+
+type Win = { webkitAudioContext?: typeof AudioContext };
+const newContext = () => { const Ctx = window.AudioContext ?? (window as unknown as Win).webkitAudioContext; return Ctx ? new Ctx() : null; };
+
+/** Raga Bhupali, so whatever a guest plays sounds sweet. Semitones above sa. */
+export const NOTES: [name: string, semitones: number][] = [["सा", 0], ["रे", 2], ["ग", 4], ["प", 7], ["ध", 9], ["सां", 12], ["रें", 14]];
+
+/** A flute that sounds while a finger is on it, and glides between notes. */
+export function createFlute() {
+  const ctx = newContext();
+  if (!ctx) return null;
+  const out = ctx.createGain();
+  out.gain.value = 0;
+  const echo = ctx.createDelay(1);
+  const back = ctx.createGain();
+  echo.delayTime.value = 0.3;
+  back.gain.value = 0.32;
+  out.connect(ctx.destination);
+  out.connect(echo).connect(back).connect(echo);
+  back.connect(ctx.destination);
+  const wobble = ctx.createOscillator();
+  const depth = ctx.createGain();
+  wobble.frequency.value = 5.2;
+  depth.gain.value = 5;
+  wobble.connect(depth);
+  wobble.start();
+  const voices = [[1, 0.8], [2, 0.16], [3, 0.07]].map(([harmonic, level]) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    g.gain.value = level;
+    depth.connect(o.detune);
+    o.connect(g).connect(out);
+    o.start();
+    return { o, harmonic };
+  });
+  let sounding = false;
+  return {
+    play(i: number) {
+      void ctx.resume();
+      const pitch = 329.63 * 2 ** (NOTES[i][1] / 12);
+      for (const { o, harmonic } of voices) o.frequency.setTargetAtTime(pitch * harmonic, ctx.currentTime, sounding ? 0.03 : 0.001);
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setTargetAtTime(0.2, ctx.currentTime, 0.04);
+      sounding = true;
+    },
+    rest() { out.gain.setTargetAtTime(0, ctx.currentTime, 0.12); sounding = false; },
+    close() { void ctx.close(); },
+  };
+}
+
+/** Small sounds for the things guests touch. */
+export function chime(kind: "bell" | "pot" | "wood" | "drop") {
+  const ctx = newContext();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+  const tones = { bell: [[1760, 0.16, 0.9], [2637, 0.09, 0.6], [3951, 0.05, 0.3]], pot: [[260, 0.3, 0.12], [610, 0.2, 0.09], [1430, 0.14, 0.16]], wood: [[150, 0.35, 0.14], [310, 0.14, 0.08]], drop: [[880, 0.14, 0.18], [1318, 0.08, 0.22]] }[kind];
+  for (const [pitch, loud, fade] of tones) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.setValueAtTime(pitch, t);
+    if (kind === "drop") o.frequency.exponentialRampToValueAtTime(pitch * 1.5, t + 0.08);
+    if (kind === "pot") o.type = "triangle";
+    g.gain.setValueAtTime(loud, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + fade);
+  }
+  setTimeout(() => ctx.close(), 1500);
+}
+
+/** Turns the couple's own song down while a guest plays. */
+export function hush(quiet: boolean) {
+  document.querySelectorAll("audio").forEach((a) => { a.volume = quiet ? 0.12 : 1; });
 }
